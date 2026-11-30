@@ -1,10 +1,10 @@
-// The five approved states, live, in both themes: `npx vite demo` to look, or build it and screenshot it.
+// The five approved states, live, in both themes: `npx vite demo/voice-field` to look, or build it and screenshot it.
 // Each state is driven with fakes (a microphone that opens at once, a transcriber that never answers, one that is
 // always away), so the page shows exactly the moment the mockup shows.
 import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
-import '../src/styles.css'
-import { fieldTakesKey, memoryStore, pressVoice, VoiceField, type StartTake, type VoiceStore } from '../src/index.js'
+import '../../src/voice-field/styles.css'
+import { fieldTakesKey, memoryStore, pressVoice, VoiceField, type StartTake, type VoiceStore } from '../../src/voice-field/index.js'
 
 const mic: StartTake = async (_s, key) => {
   const started = Date.now() - 8200

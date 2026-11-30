@@ -1,14 +1,18 @@
 {
-  "name": "@supersuit/voice-field",
+  "name": "@supersuit/components",
   "version": "0.1.0",
-  "description": "One text box that can also be spoken: a React text field with a microphone inside it, that keeps every recording on the device until it is safely turned into words.",
+  "description": "The Supersuit component library: one folder per component, each with an approved spec and mockup, a React implementation and a conformance test. First component: voice-field, one text box that can also be spoken.",
   "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./styles.css": "./dist/styles.css",
+    "./voice-field": {
+      "types": "./dist/voice-field/index.d.ts",
+      "import": "./dist/voice-field/index.js"
+    },
+    "./voice-field/styles.css": "./dist/voice-field/styles.css",
     "./package.json": "./package.json"
   },
   "sideEffects": [
@@ -21,7 +25,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json && cp src/styles.css dist/styles.css && node scripts/check-dist.mjs",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/copy-css.mjs && node scripts/check-dist.mjs",
     "prepack": "npm run build",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -34,13 +38,14 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/SupersuitUp/voice-field.git"
+    "url": "git+https://github.com/SupersuitUp/components.git"
   },
   "publishConfig": {
     "access": "public"
   },
   "keywords": [
     "supersuit",
+    "components",
     "voice",
     "microphone",
     "text-field",

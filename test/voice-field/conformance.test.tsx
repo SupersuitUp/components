@@ -7,9 +7,9 @@ import { resolve } from 'node:path'
 import { useState } from 'react'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fieldTakesKey, memoryStore, type StartTake, VoiceField } from '../src/index.js'
+import { fieldTakesKey, memoryStore, type StartTake, VoiceField } from '../../src/voice-field/index.js'
 
-const css = readFileSync(resolve(__dirname, '../src/styles.css'), 'utf8')
+const css = readFileSync(resolve(__dirname, '../../src/voice-field/styles.css'), 'utf8')
 afterEach(() => vi.useRealTimers())
 
 function Field(p: Partial<Parameters<typeof VoiceField>[0]> & { initial?: string }) {

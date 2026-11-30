@@ -1,0 +1,97 @@
+# Voice field: the spec
+
+One text box that can also be spoken. The words, the microphone and Send sit inside one box. Every recording stays on the device until it is safely turned into words.
+
+- **Approved:** by Gary, 2026-11-30.
+- **Mockup:** [approved-2026-11-30.png](approved-2026-11-30.png), from [its HTML source](approved-2026-11-30.html). It shows the five states in the Dawn theme and the night theme.
+- **React implementation:** [`src/voice-field/`](../../src/voice-field/), imported as `@supersuit/components/voice-field`.
+- **Conformance test:** [`test/voice-field/conformance.test.tsx`](../../test/voice-field/conformance.test.tsx). It renders every state below in both themes.
+
+Any stack can build this component. Follow this page and the mockup. Where the two disagree, the mockup wins, and this page is fixed.
+
+## States
+
+| # | State | What the box shows |
+| --- | --- | --- |
+| 1 | Empty | A quiet mic waits inside the box, at the right. The placeholder shows. |
+| 2 | Recording | The mic turns red with a stop square. A ring around it grows with the voice. A red dot and the time (`0:08`) show in the box. The box edge turns a soft red. |
+| 3 | Turning speech into words | The box is read-only. It says "Writing down what you said" and shows a thin progress line at its foot. Send waits. |
+| 4 | Words filled in | The heard words are added after what was typed. Send sits inside the box, beside the mic. |
+| 5 | Saved, not sent yet | A kept recording sits in the box: play, its waveform, its length and remove, over "Will send when you're back online". The empty text area shrinks under it. |
+
+## Sizes
+
+| Part | Size |
+| --- | --- |
+| Box corner radius | 18 px |
+| Box padding | 4 px 4 px 4 px 16 px on one line; 12 px 8 px 8 px 16 px multiline |
+| Text | 17 px on a 24 px line. Status text 14 px. The time 15 px, semibold, tabular figures. |
+| Text area | At least 44 px tall (48 px multiline, 24 px under a kept recording). Grows to 164 px, or 308 px when `rows` is set, then scrolls. |
+| Mic inside the box | 44 px circle, no fill until it records |
+| Mic on its own | 48 px (small), 80 px (large) |
+| Stop square | 14 px (inline), 16 px (small), 28 px (large), corner radius 3 px |
+| Send | 44 px |
+| Recording dot | 8 px |
+| Progress line | 3 px, 16 px in from each side, 7 px from the foot |
+| Kept recording waveform | 28 px tall, bars at least 3 px |
+
+Every tap target is at least 44 px.
+
+## Behaviour
+
+- **Tap to start, tap again to stop. Or hold, and let go to stop.** A release before the take has run 350 ms was a tap, and the take keeps going. Time it from when the take started, never from the press: a phone opens its microphone slowly.
+- **A cancelled touch never stops a take.** The take keeps going until the next tap.
+- **Ask for the microphone inside the press**, before anything is awaited, so iPhone Safari counts the press as the gesture.
+- **The mic is `aria-pressed` while it records.** Its name is "Say it: {label}", and while recording, "Recording, 0:08. Tap to stop" (or "Let go to stop").
+- **A take shorter than 600 ms is thrown away.** A take stops itself at ten minutes. If nothing above silence is heard for 3 seconds, the person is told.
+- **Nothing said is lost.** Every second of a take is written to the device as it is recorded. A take is deleted only after the transcriber answered with its words. A refused or unreachable take is kept and sent again on the next open, when the network comes back, and every 15 seconds.
+- **No transcriber:** every take is kept in the box with play and remove.
+- **The box is held while words are written down.** Typing waits until the words arrive.
+- **Typed words are saved as they are typed** (250 ms after the last key) and put back on the next open, with "Restored your unsent note". The words a screen opens with are not a draft. A clear deletes the draft at once.
+
+## Words
+
+Each sentence can be replaced by the app. These are the defaults.
+
+| When | Words |
+| --- | --- |
+| The mic's name | Say it: {label} |
+| A note put back on open | Restored your unsent note |
+| A take kept on the device | Saved on this phone. It will send when you're back online |
+| The transcriber refused | The recording wasn't taken ({why}). It's kept on this phone |
+| No words heard | Couldn't transcribe, your recording is kept |
+| Too short | Too short to keep. Tap the mic once to start, and again to stop. |
+| Silence | No speech heard yet. Is the microphone covered or muted? |
+| Mic blocked | Microphone blocked: Settings > Safari > Microphone |
+| No mic | No microphone found on this phone |
+| Mic busy | The microphone is busy in another app. Close it and try again |
+| Mic failed | The microphone didn't start. Try again |
+| Cancelled | Recording stopped. Nothing was kept. |
+| Opening | Opening the microphone |
+| Writing down | Writing down what you said |
+| Under a kept take | Will send when you're back online |
+| Buttons | Play recording, Pause recording, Remove recording, Send |
+
+## Maison tokens
+
+Two themes. The recording red and the answering teal are the same in both.
+
+| Token | Dawn (member screens) | Night (artifacts pages) |
+| --- | --- | --- |
+| Ground | `#F3E5D5` | `#17171A` |
+| Card | `#FAF7F2` | mist `#D8D1C4` 4% into night |
+| Field | `#FFFFFF` | mist 6% into night |
+| Text | ink `#2A231B` | marble `#F4F1EC` |
+| Mute | `#665B4D` | mist 62% into night |
+| Placeholder | `#A39C93` | mist 46% into night |
+| Line | `#D9CDBB` | mist 12% into night |
+| Border | `#C5B399` | mist 28% into night |
+| Focus | slate `#2B3B50` | bronze `#A8834F` |
+| What you press | navy `#22324A` | bronze `#A8834F` |
+| On what you press | paper `#F3EDE3` | night `#17171A` |
+| Recording | `#DE6152` | `#DE6152` |
+| Recording text | `#9F4B3F` | `#E38877` |
+| Answering | `#58E1D1` | `#58E1D1` |
+| Font | DM Sans | DM Sans |
+
+The React implementation draws all of these from `--vf-*` variables, listed in the README.

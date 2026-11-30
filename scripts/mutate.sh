@@ -10,8 +10,8 @@ trap restore EXIT
 try() {
   local name="$1" file="$2" from="$3" to="$4"
   restore
-  if ! grep -qF -- "$from" "src/$file"; then echo "MUTATION NOT APPLIED: $name"; return; fi
-  FROM="$from" TO="$to" perl -0pi -e 's/\Q$ENV{FROM}\E/$ENV{TO}/' "src/$file"
+  if ! grep -qF -- "$from" "src/voice-field/$file"; then echo "MUTATION NOT APPLIED: $name"; return; fi
+  FROM="$from" TO="$to" perl -0pi -e 's/\Q$ENV{FROM}\E/$ENV{TO}/' "src/voice-field/$file"
   if npx vitest run >/dev/null 2>&1; then echo "SURVIVED: $name"; else echo "caught: $name"; fi
 }
 try "blob deleted before the transcriber answers" voice-field.tsx "    const run = cb.current.transcribe" "    const run = cb.current.transcribe; void store.del('blobs', r.key)"
