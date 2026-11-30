@@ -235,7 +235,8 @@ export function VoiceField({ store, id, label, value, onChange, placeholder, mul
     const max = parseFloat(getComputedStyle(el).maxHeight) || Infinity
     el.style.height = `${Math.min(el.scrollHeight || 0, max) || ''}px`
     if (!el.scrollHeight) el.style.height = ''
-  }, [value])
+    // A kept recording shrinks the empty box's floor, so its height is measured again when one comes or goes.
+  }, [value, kept.length])
 
   const held = hearing > 0
   const typed = (v: string) => { if (!held) onChange(v) }
