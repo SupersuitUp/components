@@ -1,0 +1,161 @@
+/* @supersuit/voice-field: the box, the mic, the saved recording and the toasts.
+ *
+ * Everything is drawn from --vf-* variables, so an app restyles the box by setting variables, never by
+ * overriding rules. Two themes ship, both from the Maison tokens of the approved mockup (2026-11-30):
+ *
+ *   .vf-theme-dawn   the member interior: Dawn ground, paper card, navy to press, slate focus. The default.
+ *   .vf-theme-night  the Maison night of the artifacts pages: night ground, mist lines, bronze to press.
+ *
+ * Put the class (or data-vf-theme="dawn|night") on the field or on any element above it.
+ */
+
+:where(:root),
+.vf-theme-dawn,
+[data-vf-theme="dawn"] {
+  --vf-ground: #F3E5D5;      /* day.ground: dawn #F1C7A2 22% into paper #F3EDE3 */
+  --vf-card: #FAF7F2;        /* day.card: paper 45% into white */
+  --vf-field: #FFFFFF;
+  --vf-text: #2A231B;        /* ink */
+  --vf-mute: #665B4D;        /* day.mute: umber 92% into paper */
+  --vf-placeholder: #A39C93; /* day.placeholder: ink 40% into paper */
+  --vf-line: #D9CDBB;        /* day.line: edge #A88F6C 34% into paper */
+  --vf-border: #C5B399;      /* day.border: edge 62% into paper */
+  --vf-accent: #2B3B50;      /* slate: focus */
+  --vf-filled: #22324A;      /* navy: what you press */
+  --vf-on-filled: #F3EDE3;   /* paper */
+  --vf-rec: #DE6152;         /* gem live-rec: the microphone recording */
+  --vf-rec-text: #9F4B3F;    /* day.bad: rec made legible on the card */
+  --vf-on: #58E1D1;          /* gem live-on: the computer answering */
+  --vf-on-live: #111A22;     /* the glyph on a live gem */
+  --vf-toast-bg: #2A231B;
+  --vf-toast-text: #F3E5D5;
+  --vf-radius: 18px;
+  --vf-font: "DM Sans", system-ui, -apple-system, sans-serif;
+  --vf-trace-tail: var(--vf-filled);
+  --vf-trace-head: var(--vf-on);
+  --vf-trace-rec-tail: var(--vf-accent);
+  --vf-trace-rec-head: var(--vf-rec);
+}
+
+.vf-theme-night,
+[data-vf-theme="night"] {
+  --vf-ground: #17171A;                                     /* night */
+  --vf-card: color-mix(in srgb, #D8D1C4 4%, #17171A);       /* artifacts --a-surface */
+  --vf-field: color-mix(in srgb, #D8D1C4 6%, #17171A);
+  --vf-text: #F4F1EC;                                       /* marble */
+  --vf-mute: color-mix(in srgb, #D8D1C4 62%, #17171A);      /* mist, quieted */
+  --vf-placeholder: color-mix(in srgb, #D8D1C4 46%, #17171A);
+  --vf-line: color-mix(in srgb, #D8D1C4 12%, #17171A);      /* artifacts --a-line */
+  --vf-border: color-mix(in srgb, #D8D1C4 28%, #17171A);    /* artifacts --a-line-strong */
+  --vf-accent: #A8834F;                                     /* bronze */
+  --vf-filled: #A8834F;                                     /* bronze: what you press */
+  --vf-on-filled: #17171A;                                  /* artifacts --a-on-accent */
+  --vf-rec: #DE6152;
+  --vf-rec-text: #E38877;                                   /* night.bad: rec 70% into stone */
+  --vf-on: #58E1D1;
+  --vf-on-live: #17171A;
+  --vf-toast-bg: #F4F1EC;
+  --vf-toast-text: #17171A;
+}
+
+/* ---------- the box ---------- */
+.vf-box {
+  position: relative; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0;
+  padding: 4px 4px 4px 16px; border-radius: var(--vf-radius);
+  background: var(--vf-field); color: var(--vf-text); font-family: var(--vf-font);
+  box-shadow: inset 0 0 0 1px var(--vf-border);
+}
+.vf-box[data-multiline] { padding: 12px 8px 8px 16px; }
+.vf-box:focus-within { box-shadow: inset 0 0 0 2px var(--vf-accent); }
+.vf-box[data-state="recording"], .vf-box[data-state="opening"] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--vf-rec) 55%, var(--vf-field)); }
+
+.vf-input {
+  box-sizing: border-box; flex: 1 1 0; min-width: 0; min-height: 44px; margin: 0; padding: 10px 4px; border: 0; outline: none;
+  background: transparent; color: var(--vf-text); font: inherit; font-size: 17px; line-height: 24px; resize: none;
+}
+.vf-input::placeholder { color: var(--vf-placeholder); opacity: 1; }
+textarea.vf-input { overflow-y: auto; max-height: 164px; }
+textarea.vf-input[data-rows] { max-height: 308px; }
+.vf-box[data-multiline] .vf-input { flex-basis: 100%; min-height: 48px; padding: 0 10px 0 0; }
+.vf-box[data-multiline][data-has-takes] .vf-input { min-height: 24px; }
+/* Held while recording or writing down: a token colour, never opacity. */
+.vf-box:is([data-state="recording"], [data-state="busy"]) .vf-input { color: var(--vf-placeholder); }
+
+/* The status: the time while recording, the wait while writing down, the note under a kept recording. */
+.vf-status { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; line-height: 1.3; color: var(--vf-mute); }
+.vf-box:not([data-multiline]) .vf-status { order: 5; flex-basis: 100%; }
+.vf-box:not([data-multiline]) .vf-status:empty { display: none; }
+.vf-box[data-multiline] .vf-status { flex: 1 1 0; min-height: 44px; }
+.vf-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--vf-rec); }
+.vf-clock { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 15px; color: var(--vf-rec-text); }
+.vf-cloud { flex: none; }
+
+.vf-progress { position: absolute; left: 16px; right: 16px; bottom: 7px; height: 3px; border-radius: 2px; background: var(--vf-line); overflow: hidden; pointer-events: none; }
+.vf-progress i { position: absolute; top: 0; bottom: 0; left: 0; width: 46%; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--vf-accent) 30%, var(--vf-accent) 70%, transparent);
+  animation: vf-slide 1.4s ease-in-out infinite; }
+@keyframes vf-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(220%); } }
+
+/* ---------- the mic ---------- */
+.vf-mic {
+  position: relative; flex: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+  width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; user-select: none;
+  background: var(--vf-filled); color: var(--vf-on-filled);
+}
+.vf-mic[data-size="large"] { width: 80px; height: 80px; }
+.vf-mic[data-size="inline"] { width: 44px; height: 44px; background: transparent; color: var(--vf-mute); }
+.vf-mic[data-size="inline"]:active { background: var(--vf-line); }
+.vf-mic[data-rec-state="recording"] { background: var(--vf-rec); color: var(--vf-on-live); }
+.vf-mic[data-size="inline"][data-rec-state="recording"] { margin: 4px 8px 4px 0; }
+.vf-mic[data-rec-state="busy"] { color: var(--vf-placeholder); cursor: default; }
+.vf-mic:disabled:not([data-rec-state="busy"]) { opacity: 0.4; cursor: default; }
+.vf-mic:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 2px; }
+.vf-mic > svg { position: relative; z-index: 1; }
+
+/* The ring that swells with the live input level (--lvl, 0..1, set by the mic as it listens). */
+.vf-level { position: absolute; inset: -4px; border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vf-rec) 45%, transparent);
+  transform: scale(calc(1 + var(--lvl, 0) * 0.22)); transition: transform 80ms linear; }
+.vf-mic[data-rec-state="recording"]::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--vf-rec) 22%, transparent) 55%, transparent 72%); }
+.vf-stop { position: relative; z-index: 1; width: 14px; height: 14px; border-radius: 3px; background: currentColor; }
+.vf-mic[data-size="small"] .vf-stop { width: 16px; height: 16px; }
+.vf-mic[data-size="large"] .vf-stop { width: 28px; height: 28px; }
+
+.vf-spin { position: absolute; inset: 3px; border-radius: 50%; pointer-events: none; border: 2px solid transparent;
+  border-top-color: var(--vf-accent); border-right-color: var(--vf-accent); animation: vf-spin 0.9s linear infinite; }
+.vf-mic:not([data-size="inline"]) .vf-spin { inset: -4px; border-width: 3px; }
+@keyframes vf-spin { to { transform: rotate(360deg); } }
+
+.vf-clock-badge { position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); z-index: 2; pointer-events: none;
+  padding: 1px 6px; border-radius: 999px; background: var(--vf-text); color: var(--vf-field);
+  font-size: 10px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+
+/* ---------- Send ---------- */
+.vf-send { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0 0 0 2px;
+  padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: var(--vf-filled); color: var(--vf-on-filled); }
+.vf-send:disabled { opacity: 0.4; cursor: default; }
+.vf-send:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 2px; }
+
+/* ---------- a recording kept on this device ---------- */
+.vf-takes { flex-basis: 100%; display: flex; flex-direction: column; gap: 6px; margin: 0 0 2px -8px; }
+.vf-take { display: flex; align-items: center; gap: 10px; padding: 6px 2px 6px 6px; border-radius: 14px;
+  background: color-mix(in srgb, var(--vf-line) 45%, var(--vf-field)); }
+.vf-play { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0;
+  border-radius: 50%; cursor: pointer; background: var(--vf-filled); color: var(--vf-on-filled); }
+.vf-wave { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; height: 28px; }
+.vf-wave span { flex: 1; min-height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--vf-text) 38%, var(--vf-field)); }
+.vf-dur { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--vf-text); }
+.vf-remove { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0;
+  border-radius: 50%; cursor: pointer; background: transparent; color: var(--vf-mute); }
+
+/* ---------- toasts ---------- */
+.vf-toasts { position: fixed; left: 0; right: 0; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 50; display: flex; flex-direction: column;
+  align-items: center; gap: 8px; pointer-events: none; font-family: var(--vf-font); }
+.vf-toast { max-width: calc(100vw - 32px); padding: 11px 16px; border-radius: 999px; background: var(--vf-toast-bg); color: var(--vf-toast-text);
+  font-size: 14px; font-weight: 500; line-height: 1.35; pointer-events: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vf-spin, .vf-progress i { animation-duration: 0s; }
+  .vf-level { transition: none; }
+}
