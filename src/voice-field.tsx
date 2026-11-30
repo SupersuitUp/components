@@ -82,10 +82,12 @@ export interface VoiceFieldProps {
   Mic?: ComponentType<RecorderProps>
   /** Extra classes on the box, the words and Send, for an app that draws them with its own CSS. */
   className?: string; inputClassName?: string; sendClassName?: string
+  /** Extra classes on the label, which is always drawn visually hidden (an app's own `sr-only`, say). */
+  labelClassName?: string
   retryMs?: number
 }
 
-export function VoiceField({ store, id, label, value, onChange, placeholder, multiline = false, rows, type = 'text', transcribe, onHeard, onKept, onHearing, disabled, persist = true, startTake, onSend, sendDisabled, sendLabel, leading, autoFocus, micKey, toast = voiceToast, words: wordsIn, reach = defaultReach, isUnreachable = () => true, newKey = newTakeKey, status = true, savedTakes = true, Mic = Recorder, className, inputClassName, sendClassName, retryMs = RETRY_MS }: VoiceFieldProps) {
+export function VoiceField({ store, id, label, value, onChange, placeholder, multiline = false, rows, type = 'text', transcribe, onHeard, onKept, onHearing, disabled, persist = true, startTake, onSend, sendDisabled, sendLabel, leading, autoFocus, micKey, toast = voiceToast, words: wordsIn, reach = defaultReach, isUnreachable = () => true, newKey = newTakeKey, status = true, savedTakes = true, Mic = Recorder, className, inputClassName, sendClassName, labelClassName, retryMs = RETRY_MS }: VoiceFieldProps) {
   const words = wordsWith(wordsIn)
   const [hearing, setHearingState] = useState(0)
   const [done, setDone] = useState(false)
@@ -254,7 +256,7 @@ export function VoiceField({ store, id, label, value, onChange, placeholder, mul
     <div data-voice-field="" data-composer="" data-state={boxState} data-multiline={multiline ? '' : undefined} data-has-takes={savedTakes && kept.length ? '' : undefined}
       className={`vf-box${className ? ` ${className}` : ''}`}>
       {leading}
-      <label htmlFor={`vf-${id}`} style={visuallyHidden}>{label}</label>
+      <label htmlFor={`vf-${id}`} style={visuallyHidden} className={`vf-label${labelClassName ? ` ${labelClassName}` : ''}`}>{label}</label>
       {savedTakes && kept.length ? (
         <div className="vf-takes">
           {kept.map((t) => <SavedTake key={t.key} blob={t.blob} ms={t.ms} words={words} onRemove={() => void remove(t.key)} />)}

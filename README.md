@@ -85,7 +85,7 @@ export function Note() {
 | `Mic` | A component in place of the package's `Recorder`, for an app that wraps it with its own defaults. |
 | `micKey` | Sets `data-key-hint` on the mic, for an app that draws a keyboard hint. |
 | `leading` | Drawn inside the box before the words (a search magnifier). |
-| `className`, `inputClassName`, `sendClassName` | Extra classes, for an app that draws the box with its own CSS. |
+| `className`, `inputClassName`, `sendClassName`, `labelClassName` | Extra classes, for an app that draws the box with its own CSS. The label is always visually hidden. |
 
 `Recorder` is the mic on its own, with the same rules. Its extra props: `size` (`inline`, `small`, `large`), `badge` (the time on the button), `onState`, `inlineWait` (`ring` or `trace`), `keyEvent` (the event `pressVoice(el, 'toggle' | 'cancel', event)` sends) and `classNames`.
 

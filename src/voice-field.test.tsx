@@ -22,6 +22,15 @@ it('a voice field is a text field with the voice control inside it, in one conta
   expect(v).toBe('hi')
 })
 
+it('the label is visually hidden with no stylesheet, and carries the app\'s own class when given one', () => {
+  render(<VoiceField store={memoryStore()} id="l" label="Your note" value="" onChange={() => {}} Mic={FakeMic} labelClassName="sr-only" />)
+  const label = screen.getByText('Your note')
+  expect(label.tagName).toBe('LABEL')
+  expect(label.className.split(' ')).toEqual(['vf-label', 'sr-only'])
+  expect(label.style.position).toBe('absolute')
+  expect(label.style.width).toBe('1px')
+})
+
 it('while a take is being written down the words are held and Send waits; then the heard words are added', async () => {
   let resolve!: (h: { audio: string; text: string }) => void
   const transcribe = () => new Promise<{ audio: string; text: string }>((r) => { resolve = r })
