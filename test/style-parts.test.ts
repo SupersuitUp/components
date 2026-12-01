@@ -131,3 +131,35 @@ test('own-parts.mjs refuses when an anchor is gone, naming the file and the anch
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+// shadcn's source draws icons through IconPlaceholder, a component that exists only inside shadcn's own
+// website. A part shipped with it does not compile in anyone's app, so own-parts.mjs swaps every
+// placeholder for the lucide-react icon it names.
+test.each(PARTS)('%s imports nothing from shadcn\'s own site', (part) => {
+  const text = read(part)
+  expect(text).not.toContain('IconPlaceholder')
+  expect(text).not.toContain('@/app/(create)')
+})
+
+test('sonner draws lucide-react icons', () => {
+  const s = read('sonner')
+  expect(s).toContain('import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon } from "lucide-react"')
+  expect(s).toContain('<CircleCheckIcon className="size-4" />')
+  expect(s).toContain('<Loader2Icon className="size-4 animate-spin" />')
+})
+
+test('spinner keeps its props on the lucide icon', () => {
+  const s = read('spinner')
+  expect(s).toContain('import { Loader2Icon } from "lucide-react"')
+  expect(s).toMatch(/<Loader2Icon\n\s+data-slot="spinner"[\s\S]*\{\.\.\.props\}\n\s+\/>/)
+})
+
+test('a part with no placeholder icon left gets a lucide-only close icon', () => {
+  expect(read('dialog')).toMatch(/<XIcon\s*\/>/)
+})
+
+test('swapIcons refuses a placeholder with no lucide name, naming the file', async () => {
+  const { swapIcons } = await import('../scripts/own-parts.mjs')
+  const text = 'import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"\n<IconPlaceholder tabler="IconX" />'
+  expect(() => swapIcons('x.tsx', text)).toThrow(/x\.tsx: an IconPlaceholder names no lucide icon/)
+})

@@ -10,7 +10,7 @@
 //   - both gone: refused, exit 1, naming the file and the anchor. shadcn changed under us; re-anchor by hand.
 // The depth classes (elev-*, sheen-*, well, pressed) are the depth utilities; a part never sets depth itself.
 // The spike's `container` prop on dialog and sheet was for its gallery only and is not ported.
-import { readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -67,6 +67,31 @@ export const EDITS = {
   ],
 };
 
+// shadcn's source draws icons through IconPlaceholder, which lives only inside shadcn's own website
+// (`@/app/(create)/components/icon-placeholder`), so a part shipped with it compiles in nobody's app.
+// Every placeholder becomes the lucide-react icon its `lucide` prop names; the other icon libraries'
+// props are dropped and every other prop is kept. A file with no placeholder is returned unchanged.
+const PLACEHOLDER_IMPORT = /^import \{ IconPlaceholder \} from "@\/app\/\(create\)\/components\/icon-placeholder"\n/m;
+const LIBRARY_PROP = /\s+(lucide|tabler|hugeicons|phosphor|remixicon)="([^"]*)"/g;
+
+export function swapIcons(file, text) {
+  if (!text.includes("IconPlaceholder")) return text;
+  const names = new Set();
+  const swapped = text.replace(/<IconPlaceholder\b([\s\S]*?)\/>/g, (_, props) => {
+    const lucide = /\slucide="([^"]+)"/.exec(props)?.[1];
+    if (!lucide) throw new Error(`${file}: an IconPlaceholder names no lucide icon`);
+    names.add(lucide);
+    const rest = props.replace(LIBRARY_PROP, "");
+    const kept = rest.trim();
+    // No prop left, or one line of them: one line. Several lines: kept as they were laid out.
+    return kept === "" ? `<${lucide} />` : kept.includes("\n") ? `<${lucide}${rest}/>` : `<${lucide} ${kept} />`;
+  });
+  if (!PLACEHOLDER_IMPORT.test(swapped)) throw new Error(`${file}: anchor not found: the IconPlaceholder import`);
+  const out = swapped.replace(PLACEHOLDER_IMPORT, `import { ${[...names].sort().join(", ")} } from "lucide-react"\n`);
+  if (out.includes("IconPlaceholder")) throw new Error(`${file}: an IconPlaceholder is left after the swap`);
+  return out;
+}
+
 export function applyEdits(file, text, edits) {
   let s = text;
   for (const [from, to] of edits) {
@@ -82,10 +107,12 @@ async function main() {
   const dir = i >= 0 ? resolve(args[i + 1]) : join(dirname(fileURLToPath(import.meta.url)), "..", "registry", "style");
   // Check every file before writing any, so a refusal leaves the folder as it was.
   const out = [];
-  for (const [file, edits] of Object.entries(EDITS)) {
+  const files = (await readdir(dir)).filter((f) => f.endsWith(".tsx")).sort();
+  for (const file of Object.keys(EDITS)) if (!files.includes(file)) throw new Error(`${file}: not found in ${dir}`);
+  for (const file of files) {
     const path = join(dir, file);
     const before = await readFile(path, "utf8");
-    out.push([path, before, applyEdits(file, before, edits)]);
+    out.push([path, before, applyEdits(file, swapIcons(file, before), EDITS[file] ?? [])]);
   }
   let changed = 0;
   for (const [path, before, after] of out) {
