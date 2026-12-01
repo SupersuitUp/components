@@ -5,3 +5,7 @@
 // The root imports no component on purpose. It names the components this version ships.
 export const components = ['voice-field'] as const
 export type ComponentName = (typeof components)[number]
+// The modules: shared behaviour with no part of its own (no spec, no mockup), each its own subpath too.
+//   import { sound } from '@supersuit/components/sound'
+export const modules = ['sound'] as const
+export type ModuleName = (typeof modules)[number]
