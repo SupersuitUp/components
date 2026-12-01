@@ -1,0 +1,6 @@
+{
+  "note": "A bar that demands the impossible: every threshold 100. The depth check's red run (Task 4 step 4): DEPTH_BAR=test/depth/fixtures/impossible-bar.json npx playwright test test/depth/depth.spec.ts -g 'round 3'",
+  "light": { "ledge": 100, "drop": 100, "top": 100, "well": 100, "pressMove": 100, "pressLedgeOfLedge": 0.5 },
+  "dark": { "ledge": 100, "drop": 100, "top": 100, "well": 100, "pressMove": 100, "pressLedgeOfLedge": 0.5, "raise": 100 },
+  "diff": 100
+}

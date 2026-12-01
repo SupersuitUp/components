@@ -7,5 +7,7 @@ export const components = ['voice-field'] as const
 export type ComponentName = (typeof components)[number]
 // The modules: shared behaviour with no part of its own (no spec, no mockup), each its own subpath too.
 //   import { sound } from '@supersuit/components/sound'
-export const modules = ['sound'] as const
+//   import { compileTheme } from '@supersuit/components/theme'
+//   import { checkDepth } from '@supersuit/components/check/depth'
+export const modules = ['sound', 'theme', 'check/depth'] as const
 export type ModuleName = (typeof modules)[number]

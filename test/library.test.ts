@@ -5,7 +5,7 @@
 //   - its own subpath in package.json `exports` (and its stylesheet's, when it has one),
 //   - its name in the root `components` list.
 // A folder named in the root `modules` list (shared behaviour, like the sound engine) is not a component: it
-// needs only its own subpath export.
+// needs only its own subpath export. A module may be a subpath of a folder (`check/depth`).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { components, modules } from '../src/index.js'
@@ -13,7 +13,8 @@ import { components, modules } from '../src/index.js'
 const ROOT = resolve(__dirname, '..')
 const SRC = join(ROOT, 'src')
 const dirs = readdirSync(SRC).filter((n) => statSync(join(SRC, n)).isDirectory()).sort()
-const folders = dirs.filter((n) => !(modules as readonly string[]).includes(n))
+const moduleDirs = (modules as readonly string[]).map((m) => m.split('/')[0])
+const folders = dirs.filter((n) => !moduleDirs.includes(n))
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
 const code = (text: string) => text.replace(/^\s*\/\/.*$/gm, '')
 
@@ -23,7 +24,7 @@ test('the root lists exactly the component folders', () => {
 
 test('every module is a folder and its own subpath export', () => {
   for (const name of modules) {
-    expect(dirs).toContain(name)
+    expect(existsSync(join(SRC, name))).toBe(true)
     expect(pkg.exports[`./${name}`]).toEqual({ types: `./dist/${name}/index.d.ts`, import: `./dist/${name}/index.js` })
   }
 })
