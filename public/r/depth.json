@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "depth",
+  "type": "registry:item",
+  "title": "Depth",
+  "description": "The 11 depth utilities (elev-1, elev-3, elev-primary, elev-btn, well, pressed, sheen-surface, sheen-popover, sheen-primary, sheen-quiet, sheen-tint). They read variables a theme item sets.",
+  "css": {
+    "@utility elev-1": {
+      "--tw-shadow": "var(--elev-1)",
+      "box-shadow": "var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)"
+    },
+    "@utility elev-3": {
+      "--tw-shadow": "var(--elev-3)",
+      "box-shadow": "var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)"
+    },
+    "@utility elev-primary": {
+      "--tw-shadow": "var(--btn-primary)",
+      "box-shadow": "var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)"
+    },
+    "@utility elev-btn": {
+      "--tw-shadow": "var(--btn-quiet)",
+      "box-shadow": "var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)"
+    },
+    "@utility well": {
+      "--tw-shadow": "var(--well)",
+      "box-shadow": "var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)"
+    },
+    "@utility pressed": {
+      "--tw-shadow": "var(--press)",
+      "box-shadow": "var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)",
+      "transform": "translateY(var(--press-move))",
+      "filter": "brightness(0.95)"
+    },
+    "@utility sheen-surface": {
+      "background-image": "var(--sheen-surface)"
+    },
+    "@utility sheen-popover": {
+      "background-image": "var(--sheen-popover)"
+    },
+    "@utility sheen-primary": {
+      "background-image": "var(--sheen-primary)"
+    },
+    "@utility sheen-quiet": {
+      "background-image": "var(--sheen-quiet)"
+    },
+    "@utility sheen-tint": {
+      "background-image": "var(--sheen-tint)"
+    }
+  }
+}

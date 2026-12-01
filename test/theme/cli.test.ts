@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { appendFileSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
@@ -67,6 +67,13 @@ describe('supersuit-theme', () => {
   it('usage: --help is 0, no command or a bad flag is 2', () => {
     expect(run('--help').status).toBe(0)
     expect(run('--help').stdout).toContain('supersuit-theme build')
+    // The spec has no public URL yet, so the help names the file, and the file is there.
+    const spec = /The spec: (\S+SPEC\.md)/.exec(run('--help').stdout)?.[1]
+    expect(spec, 'the help names the spec file').toBeTruthy()
+    expect(existsSync(spec!)).toBe(true)
+    expect(run('--help').stdout).not.toContain('standards.supersuit.co')
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+    expect(pkg.files).toContain('specs/brand-theme/')
     expect(run().status).toBe(2)
     expect(run('build', 'fixtures/garden/garden.theme.json', '--nope').status).toBe(2)
     expect(run('build', 'fixtures/garden/garden.theme.json', '--only', 'colour').status).toBe(2)

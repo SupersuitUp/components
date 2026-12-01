@@ -76,6 +76,11 @@ const UTILITIES: Array<[string, Array<[string, string]>]> = [
 ]
 export const UTILITY_NAMES = UTILITIES.map(([n]) => n)
 
+/** The utilities in a shadcn registry item's `css` shape: { '@utility elev-1': { '--tw-shadow': ... } }. */
+export function utilityCss(): Record<string, Record<string, string>> {
+  return Object.fromEntries(UTILITIES.map(([n, decls]) => [`@utility ${n}`, Object.fromEntries(decls)]))
+}
+
 /** The utilities as plain CSS rules (class selectors), for a page with no Tailwind build. */
 export function utilityRules(prefix = '.'): string {
   return UTILITIES.map(([n, decls]) => `${prefix}${n} { ${decls.map(([p, v]) => `${p}: ${v};`).join(' ')} }`).join('\n')
@@ -152,7 +157,7 @@ export function compileTheme(r: BrandTheme, o: CompileOptions = {}): Compiled {
       },
       [r.ground]: vars,
     },
-    css: Object.fromEntries(UTILITIES.map(([n, decls]) => [`@utility ${n}`, Object.fromEntries(decls)])),
+    css: utilityCss(),
   }
   return { css, registryItem, sounds: { ...r.sounds } }
 }

@@ -4,15 +4,19 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+const here = dirname(fileURLToPath(import.meta.url))
+// The spec has no public URL yet: it ships in this package, beside the bin.
+const SPEC = join(here, '..', 'specs', 'brand-theme', 'v1', 'SPEC.md')
 const HELP = `supersuit-theme build <record> [--out <dir>] [--flat] [--only depth] [--scope <selector>]
                      [--map <role>=<css value>]... [--check] [--json]
 
-Compile a brand-theme/v1 record (https://standards.supersuit.co/brand-theme) into three files:
+Compile a brand-theme/v1 record into three files:
   <id>.css             the variables and the depth utilities
   <id>.registry.json   a shadcn registry:theme item
   <id>.sounds.json     the sound recipe
 --flat writes round 1 (every depth setting at zero) as <id>.flat.*; --only depth writes only the depth
 variables and --raised, no colour roles and no utilities, as <id>.depth.*.
+The spec: ${SPEC} (no public URL yet)
 
   --out <dir>        where to write (default: the current folder)
   --scope <sel>      the selector the variables sit under (default .theme-<id>, [data-theme="<id>"])
@@ -22,7 +26,6 @@ variables and --raised, no colour roles and no utilities, as <id>.depth.*.
 
 Exit codes: 0 done, 1 refused record or an output differs, 2 usage.`
 
-const here = dirname(fileURLToPath(import.meta.url))
 async function loadTheme() {
   const built = join(here, '..', 'dist', 'theme', 'index.js')
   if (existsSync(built)) return import(built)

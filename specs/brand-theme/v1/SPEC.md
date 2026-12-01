@@ -10,6 +10,8 @@ approved: 2026-12-01 (component library on shadcn superarchitecture, call early-
 
 **Everything a screen needs to look and sound like one brand.**
 
+**Where this spec lives.** This file is the spec: `specs/brand-theme/v1/SPEC.md` in the `@supersuit/components` repo, and the same path inside the installed package (`node_modules/@supersuit/components/specs/brand-theme/v1/SPEC.md`). It has no public URL yet: `standards.supersuit.co/brand-theme` does not exist. When the spec gets a public page, this line and `supersuit-theme --help` change to point at it.
+
 One JSON file per theme. It holds no part: the parts read the variables it compiles to.
 `validateTheme` (`@supersuit/components/theme`) checks a record; `supersuit-theme build` compiles it.
 

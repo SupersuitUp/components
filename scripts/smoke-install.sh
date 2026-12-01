@@ -30,6 +30,20 @@ const lean = !/\bfrom\s+['"]|\bimport\s*\(/.test(root)
 const listed = components.includes('voice-field')
 console.log(`voice-field: ${Object.keys(vf).length} exports; render ${ok ? 'ok' : 'BAD'}; styles.css ${existsSync(css) ? 'ok' : 'BAD'}; root ${lean && listed ? 'lists components, loads none' : 'BAD'}`)
 if (!ok || !existsSync(css) || !lean || !listed) process.exit(1)
+
+// 0.2.0's subpaths: each imports with no extra install (./check/depth/playwright needs the optional pngjs).
+const theme = await import('@supersuit/components/theme')
+const snd = await import('@supersuit/components/sound')
+const depth = await import('@supersuit/components/check/depth')
+const sub = typeof theme.compileTheme === 'function' && theme.validateTheme({}).length > 0
+  && typeof snd.sound.install === 'function' && snd.SOUND_NAMES.includes('success')
+  && typeof depth.checkDepth === 'function' && typeof depth.measureParts === 'function'
+console.log(`theme, sound, check/depth: ${sub ? 'ok' : 'BAD'}`)
+if (!sub) process.exit(1)
 JS
 node smoke.mjs
+# The bin, as its help says, and the spec file the help names.
+SPEC="$(npx --no-install supersuit-theme --help | sed -n 's/^The spec: \([^ ]*\).*/\1/p')"
+[ -f "$SPEC" ] || { echo "supersuit-theme --help names no spec file that exists: '$SPEC'"; exit 1; }
+echo "supersuit-theme: help ok; spec at $SPEC"
 echo "installed in $T"
