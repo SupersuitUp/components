@@ -19,11 +19,15 @@
     },
     "./package.json": "./package.json"
   },
+  "bin": {
+    "supersuit-theme": "bin/supersuit-theme.mjs"
+  },
   "sideEffects": [
     "*.css"
   ],
   "files": [
     "dist/",
+    "bin/",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
