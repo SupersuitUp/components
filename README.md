@@ -195,7 +195,7 @@ npm run check:depth                     # Chromium and WebKit: round 3 passes, r
 node scripts/calibrate-depth.mjs --json # measure without judging (calibration)
 ```
 
-The default bar is `specs/brand-theme/v1/default-bar.json`. It changes only with Gary's yes. A brand's own `depthBar` belongs to that brand's owner.
+The default bar is `specs/brand-theme/v1/default-bar.json`. It changes only with the maintainer's yes. A brand's own `depthBar` belongs to that brand's owner.
 
 ## The registry
 
@@ -234,13 +234,13 @@ npx vite demo/voice-field # the five states, live, in both themes
 
 1. **Spec first.** Write `specs/<name>/SPEC.md`: its states, sizes, behaviour, words and Maison tokens.
 2. **Mockup next.** Put the mockup beside the spec, as an image and its HTML source, every state in both themes.
-3. **Get Gary's approval.** Write the approval date into the spec and the mockup's file name. No code before this.
+3. **Get the maintainer's approval.** Write the approval date into the spec and the mockup's file name. No code before this.
 4. **Then the code.** Build `src/<name>/` with an `index.ts`, and a `styles.css` if it has styles.
 5. **Write the conformance test.** `test/<name>/conformance.test.tsx` renders every state the spec names.
 6. **Wire it in.** Add `<name>` to `components` in `src/index.ts`, and add `./<name>` (and `./<name>/styles.css`) to `exports` in `package.json`.
 7. **Run `npm run check`.** `test/library.test.ts` fails until steps 1, 2, 5 and 6 are done.
 
-A change to an approved component changes its spec and mockup first, with Gary's approval, then the code.
+A change to an approved component changes its spec and mockup first, with the maintainer's approval, then the code.
 
 ### Releasing
 

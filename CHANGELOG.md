@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-01)
 
-Brand themes, one sound engine, a measured depth check and the `@supersuit` registry. Approved in the component library on shadcn superarchitecture (2026-12-01). Not on npm yet: the first publish waits for Gary's yes.
+Brand themes, one sound engine, a measured depth check and the `@supersuit` registry. Approved in the component library on shadcn superarchitecture (2026-12-01). The first version on npm; 0.1.0 was never published.
 
 ### theme (`@supersuit/components/theme`) and `supersuit-theme`
 

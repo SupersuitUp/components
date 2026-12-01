@@ -4,10 +4,11 @@
 // a regenerated universe not copied over, cannot pass unnoticed. Fix it by copying the universe's out/
 // files into themes/, never by editing the copy.
 //
-// Where the universe is: UNIVERSE_DIR, else the first wilsongary-repos/continental-works-universe found
-// beside this repo or beside any folder above it (the checkouts sit side by side under github-repos/).
+// Where the universe is: UNIVERSE_DIR, else the first continental-works-universe checkout found beside
+// this repo or beside any folder above it, directly or one folder down (checkouts often sit side by side
+// in grouping folders).
 // With no universe checkout on this machine the test passes and prints why.
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -18,8 +19,14 @@ const THEMES = ['maison-dawn.theme.json', 'maison-night.theme.json']
 function findUniverse(): string | undefined {
   if (process.env.UNIVERSE_DIR) return resolve(process.env.UNIVERSE_DIR)
   for (let dir = dirname(ROOT); ; dir = dirname(dir)) {
-    const candidate = join(dir, 'wilsongary-repos', 'continental-works-universe')
-    if (existsSync(join(candidate, OUT))) return candidate
+    const direct = join(dir, 'continental-works-universe')
+    if (existsSync(join(direct, OUT))) return direct
+    let entries: string[] = []
+    try { entries = readdirSync(dir) } catch { entries = [] }
+    for (const entry of entries) {
+      const candidate = join(dir, entry, 'continental-works-universe')
+      if (existsSync(join(candidate, OUT))) return candidate
+    }
     if (dirname(dir) === dir) return undefined
   }
 }
