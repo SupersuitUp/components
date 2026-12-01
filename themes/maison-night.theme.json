@@ -1,0 +1,82 @@
+{
+  "format": "brand-theme/v1",
+  "id": "maison-night",
+  "name": "Maison Night",
+  "essence": "Everything a screen needs to look and sound like one brand.",
+  "ground": "dark",
+  "tokens": {
+    "night": "#17171A",
+    "mist": "#D8D1C4",
+    "marble": "#F4F1EC",
+    "bronze": "#A8834F",
+    "bad": "#E38877",
+    "ember": "#DE6152",
+    "abyss": "#060608",
+    "pitch": "#08080A",
+    "candle": "#FFF4E1",
+    "black": "#000000"
+  },
+  "colors": {
+    "background": "night",
+    "foreground": "marble",
+    "card": "mix(night, mist 4%)",
+    "card-foreground": "marble",
+    "popover": "mix(night, mist 7%)",
+    "popover-foreground": "marble",
+    "primary": "bronze",
+    "primary-foreground": "night",
+    "secondary": "mix(night, mist 10%)",
+    "secondary-foreground": "marble",
+    "muted": "mix(night, mist 11%)",
+    "muted-foreground": "mix(night, mist 62%)",
+    "accent": "mix(night, mist 10%)",
+    "accent-foreground": "marble",
+    "destructive": "bad",
+    "destructive-foreground": "night",
+    "border": "mix(night, mist 12%)",
+    "input": "mix(night, mist 28%)",
+    "ring": "bronze",
+    "field": "mix(night, mist 6%)",
+    "raised": "mix(night, mist 10%)",
+    "skeleton": "mix(night, mist 13%)",
+    "scrim": "abyss / 62%",
+    "placeholder": "mix(night, mist 46%)",
+    "accent-ink": "bronze",
+    "rec": "ember",
+    "rec-text": "bad",
+    "on-rec": "night",
+    "eyebrow": "mix(mist, bronze 80%)"
+  },
+  "type": {
+    "display": "\"DM Serif Display\", Georgia, serif",
+    "text": "\"DM Sans\", system-ui, sans-serif",
+    "displayWeight": 400,
+    "displayTracking": "-0.005em"
+  },
+  "radius": "10px",
+  "depth": {
+    "shade": { "color": "black", "strength": 2.4 },
+    "lift": { "surface": "marble / 18%", "button": "candle / 45%" },
+    "sheen": { "color": "marble", "amount": 9 },
+    "edge": { "primary": 55, "quiet": "pitch" },
+    "raise": {
+      "card": "mix(night, mist 8%)",
+      "popover": "mix(night, mist 11%)",
+      "raised": "mix(night, mist 19%)",
+      "secondary": "mix(night, mist 20%)"
+    },
+    "glow": "black"
+  },
+  "sounds": { "family": "wood", "pitch": 1050, "brightness": 1, "success": "marimba", "level": -12 },
+  "depthBar": "default",
+  "approval": {
+    "by": "gary-sheng",
+    "at": "2026-12-01",
+    "words": "Looks too flat ... I'd like more dimension. Then approved round 3 of the vibe check.",
+    "pass": "component-vibe-check-mx412zaf-s6o2ik"
+  },
+  "contrastExceptions": [
+    { "pair": "muted-foreground on muted", "contrast": 3.9, "why": "As approved in the vibe check round 3 (2026-12-01). Under 4.5, so it waits on the owner's call to lighten the muted text or keep it." },
+    { "pair": "muted-foreground on card", "contrast": 4.16, "why": "As approved in the vibe check round 3 (2026-12-01): the raised card is lighter, so muted text on it falls under 4.5. It waits on the owner's call." }
+  ]
+}

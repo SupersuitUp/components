@@ -1,0 +1,82 @@
+{
+  "format": "brand-theme/v1",
+  "id": "garden",
+  "name": "Garden",
+  "essence": "Everything a screen needs to look and sound like one brand.",
+  "ground": "light",
+  "tokens": {
+    "white": "#FFFFFF",
+    "forest": "#12301E",
+    "dew": "#F5FAF6",
+    "leaf": "#1B8A4C",
+    "sprout": "#E4F4EA",
+    "pine": "#14532D",
+    "haze": "#EEF6F0",
+    "moss": "#557566",
+    "wash": "#E8F5EC",
+    "poppy": "#D6453A",
+    "vein": "#DCEBE1",
+    "stem": "#C4DCCB",
+    "frost": "#E3F0E7",
+    "lichen": "#93AA9C",
+    "berry": "#E5534B",
+    "rust": "#C2372E",
+    "bark": "#BCD6C4"
+  },
+  "colors": {
+    "background": "white",
+    "foreground": "forest",
+    "card": "dew",
+    "card-foreground": "forest",
+    "popover": "white",
+    "popover-foreground": "forest",
+    "primary": "leaf",
+    "primary-foreground": "white",
+    "secondary": "sprout",
+    "secondary-foreground": "pine",
+    "muted": "haze",
+    "muted-foreground": "moss",
+    "accent": "wash",
+    "accent-foreground": "forest",
+    "destructive": "poppy",
+    "destructive-foreground": "white",
+    "border": "vein",
+    "input": "stem",
+    "ring": "leaf",
+    "field": "white",
+    "raised": "white",
+    "skeleton": "frost",
+    "scrim": "forest / 30%",
+    "placeholder": "lichen",
+    "accent-ink": "leaf",
+    "rec": "berry",
+    "rec-text": "rust",
+    "on-rec": "white",
+    "eyebrow": "leaf"
+  },
+  "type": {
+    "display": "\"Nunito\", system-ui, sans-serif",
+    "text": "\"Nunito\", system-ui, sans-serif",
+    "displayWeight": 800,
+    "displayTracking": "-0.02em"
+  },
+  "radius": "16px",
+  "depth": {
+    "shade": { "color": "forest", "strength": 1 },
+    "lift": { "surface": 0.95, "button": 0.45 },
+    "sheen": { "color": "white", "amount": 70 },
+    "edge": { "primary": 40, "quiet": "bark" },
+    "raise": 0,
+    "glow": "leaf"
+  },
+  "sounds": { "family": "bubble", "pitch": 1500, "brightness": 1, "success": "bell", "level": -12 },
+  "depthBar": "default",
+  "approval": {
+    "by": "fixture",
+    "at": "2026-12-01",
+    "words": "Garden is an invented brand that proves the compiler and the check take any brand."
+  },
+  "contrastExceptions": [
+    { "pair": "primary-foreground on primary", "contrast": 4.39, "why": "As drawn in the vibe check (2026-12-01). Garden is a fixture; it waits on a call to darken leaf or keep it." }
+  ]
+}
