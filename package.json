@@ -47,7 +47,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "check": "npm run typecheck && npm test && npm run build && npm run check:consumer",
     "check:consumer": "bash scripts/smoke-install.sh",
-    "check:depth": "playwright test test/depth"
+    "check:depth": "playwright test test/depth",
+    "registry": "node scripts/build-registry.mjs"
   },
   "engines": {
     "node": ">=20.9"

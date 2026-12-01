@@ -1,0 +1,113 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "theme-maison-night",
+  "type": "registry:theme",
+  "title": "Maison Night",
+  "description": "Everything a screen needs to look and sound like one brand.",
+  "cssVars": {
+    "theme": {
+      "font-display": "\"DM Serif Display\", Georgia, serif",
+      "font-text": "\"DM Sans\", system-ui, sans-serif",
+      "display-weight": "400",
+      "display-tracking": "-0.005em"
+    },
+    "dark": {
+      "background": "#17171A",
+      "foreground": "#F4F1EC",
+      "card": "#242325",
+      "card-foreground": "#F4F1EC",
+      "popover": "#29282A",
+      "popover-foreground": "#F4F1EC",
+      "primary": "#A8834F",
+      "primary-foreground": "#17171A",
+      "secondary": "#383737",
+      "secondary-foreground": "#F4F1EC",
+      "muted": "#29282A",
+      "muted-foreground": "#87837E",
+      "accent": "#272628",
+      "accent-foreground": "#F4F1EC",
+      "destructive": "#E38877",
+      "border": "#2A2A2B",
+      "input": "#464444",
+      "ring": "#A8834F",
+      "destructive-foreground": "#17171A",
+      "field": "#202023",
+      "raised": "#363536",
+      "skeleton": "#2C2B2D",
+      "scrim": "rgb(6 6 8 / 0.62)",
+      "placeholder": "#686562",
+      "accent-ink": "#A8834F",
+      "rec": "#DE6152",
+      "rec-text": "#E38877",
+      "on-rec": "#17171A",
+      "eyebrow": "#B29267",
+      "radius": "10px",
+      "shade-rgb": "0 0 0",
+      "shade": "2.4",
+      "lift": "rgb(244 241 236 / 0.18)",
+      "btn-lift": "rgb(255 244 225 / 0.45)",
+      "sheen-color": "#F4F1EC",
+      "sheen": "9%",
+      "primary-glow-rgb": "0 0 0",
+      "primary-edge": "color-mix(in oklab, var(--primary), black 55%)",
+      "quiet-edge": "#08080A",
+      "edge": "0 0 0 1px rgb(var(--shade-rgb) / calc(0.09 * var(--shade)))",
+      "top": "inset 0 1px 0 var(--lift)",
+      "elev-1": "var(--top), var(--edge), 0 2px 4px rgb(var(--shade-rgb) / calc(0.10 * var(--shade))), 0 14px 34px -10px rgb(var(--shade-rgb) / calc(0.34 * var(--shade)))",
+      "elev-3": "var(--top), 0 0 0 1px rgb(var(--shade-rgb) / calc(0.10 * var(--shade))), 0 8px 16px -6px rgb(var(--shade-rgb) / calc(0.20 * var(--shade))), 0 30px 64px -12px rgb(var(--shade-rgb) / calc(0.42 * var(--shade)))",
+      "btn-primary": "inset 0 1px 0 var(--btn-lift), inset 0 -2px 0 rgb(0 0 0 / 0.16), 0 2px 0 var(--primary-edge), 0 7px 16px -3px rgb(var(--primary-glow-rgb) / 0.38)",
+      "btn-quiet": "var(--top), 0 0 0 1px rgb(var(--shade-rgb) / calc(0.10 * var(--shade))), 0 2px 0 var(--quiet-edge), 0 6px 14px -4px rgb(var(--shade-rgb) / calc(0.24 * var(--shade)))",
+      "press": "inset 0 2px 5px rgb(0 0 0 / 0.26), 0 0 0 1px rgb(var(--shade-rgb) / calc(0.10 * var(--shade)))",
+      "press-move": "2px",
+      "well": "inset 0 2px 4px rgb(var(--shade-rgb) / calc(0.15 * var(--shade))), inset 0 1px 0 rgb(var(--shade-rgb) / calc(0.06 * var(--shade)))",
+      "sheen-surface": "linear-gradient(180deg, color-mix(in oklab, var(--card), var(--sheen-color) var(--sheen)), var(--card) 75%)",
+      "sheen-popover": "linear-gradient(180deg, color-mix(in oklab, var(--popover), var(--sheen-color) var(--sheen)), var(--popover) 60%)",
+      "sheen-primary": "linear-gradient(180deg, color-mix(in oklab, var(--primary), #FFFFFF 18%), var(--primary) 55%, color-mix(in oklab, var(--primary), black 8%))",
+      "sheen-quiet": "linear-gradient(180deg, color-mix(in oklab, var(--raised), var(--sheen-color) var(--sheen)), var(--raised) 50%, color-mix(in oklab, var(--raised), rgb(var(--shade-rgb)) 4%))",
+      "sheen-tint": "linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 70%)"
+    }
+  },
+  "css": {
+    "@utility elev-1": {
+      "--tw-shadow": "var(--elev-1)",
+      "box-shadow": "var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)"
+    },
+    "@utility elev-3": {
+      "--tw-shadow": "var(--elev-3)",
+      "box-shadow": "var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)"
+    },
+    "@utility elev-primary": {
+      "--tw-shadow": "var(--btn-primary)",
+      "box-shadow": "var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)"
+    },
+    "@utility elev-btn": {
+      "--tw-shadow": "var(--btn-quiet)",
+      "box-shadow": "var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)"
+    },
+    "@utility well": {
+      "--tw-shadow": "var(--well)",
+      "box-shadow": "var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)"
+    },
+    "@utility pressed": {
+      "--tw-shadow": "var(--press)",
+      "box-shadow": "var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)",
+      "transform": "translateY(var(--press-move))",
+      "filter": "brightness(0.95)"
+    },
+    "@utility sheen-surface": {
+      "background-image": "var(--sheen-surface)"
+    },
+    "@utility sheen-popover": {
+      "background-image": "var(--sheen-popover)"
+    },
+    "@utility sheen-primary": {
+      "background-image": "var(--sheen-primary)"
+    },
+    "@utility sheen-quiet": {
+      "background-image": "var(--sheen-quiet)"
+    },
+    "@utility sheen-tint": {
+      "background-image": "var(--sheen-tint)"
+    }
+  }
+}

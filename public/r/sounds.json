@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sounds",
+  "type": "registry:lib",
+  "title": "Sounds",
+  "description": "Installs the Supersuit interface sounds and haptics from @supersuit/components/sound.",
+  "dependencies": [
+    "@supersuit/components@^0.2.0"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/sounds/install-sounds.ts",
+      "type": "registry:lib",
+      "content": "// installSounds: the Supersuit interface sounds and haptics on this page, from @supersuit/components.\n// The engine lives in the package, so every app plays the same sounds and gets its fixes on an update;\n// this file only installs it. Call it once, in the browser, after the page loads:\n//\n//   import { installSounds } from '@/lib/install-sounds'\n//   const remove = installSounds()                        // Maison's sounds\n//   const remove = installSounds({ recipe: theme.sounds }) // a brand's own, from its compiled theme\n//\n// Five moment sounds are on and four press sounds are off until the person turns on \"All interface sounds\".\nimport { sound, type InstallOptions } from '@supersuit/components/sound'\n\nexport function installSounds(options: InstallOptions = {}): () => void {\n  if (typeof document === 'undefined') return () => {}\n  return sound.install(document, options)\n}\n\nexport { sound }\n"
+    }
+  ]
+}
