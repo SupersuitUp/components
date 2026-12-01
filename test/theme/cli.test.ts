@@ -10,7 +10,8 @@ const run = (...args: string[]) => spawnSync(process.execPath, [bin, ...args], {
 const tmp = mkdtempSync(join(tmpdir(), 'supersuit-theme-'))
 afterAll(() => rmSync(tmp, { recursive: true, force: true }))
 
-describe('supersuit-theme', () => {
+// Each test spawns the CLI, so on a loaded machine a test runs past vitest's 5 s default; 30 s is the bound.
+describe('supersuit-theme', { timeout: 30_000 }, () => {
   it('build writes three files and exits 0', () => {
     const out = join(tmp, 'a')
     const r = run('build', 'fixtures/garden/garden.theme.json', '--out', out)
