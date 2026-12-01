@@ -8,5 +8,5 @@ export type ComponentName = (typeof components)[number]
 // The modules: shared behaviour with no part of its own (no spec, no mockup), each its own subpath too.
 //   import { compileTheme } from '@supersuit/components/theme'
 //   import { checkDepth } from '@supersuit/components/check/depth'
-export const modules = ['theme'] as const
+export const modules = ['theme', 'check/depth'] as const
 export type ModuleName = (typeof modules)[number]

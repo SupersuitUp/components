@@ -17,6 +17,10 @@
       "types": "./dist/theme/index.d.ts",
       "import": "./dist/theme/index.js"
     },
+    "./check/depth": {
+      "types": "./dist/check/depth/index.d.ts",
+      "import": "./dist/check/depth/index.js"
+    },
     "./package.json": "./package.json"
   },
   "bin": {
@@ -38,7 +42,8 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "check": "npm run typecheck && npm test && npm run build && npm run check:consumer",
-    "check:consumer": "bash scripts/smoke-install.sh"
+    "check:consumer": "bash scripts/smoke-install.sh",
+    "check:depth": "playwright test test/depth"
   },
   "engines": {
     "node": ">=20.9"
