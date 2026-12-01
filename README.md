@@ -137,6 +137,86 @@ To restyle, set the variables: `--vf-ground`, `--vf-card`, `--vf-field`, `--vf-t
 
 An app with its own CSS can skip `styles.css` and pass classes instead (`className`, `classNames`). Supertools does this.
 
+## Brand themes: `@supersuit/components/theme` and `supersuit-theme`
+
+A brand theme is one JSON record in the `brand-theme/v1` format: colours, type, corner, depth, sounds and the depth bar. The spec is [specs/brand-theme/v1/SPEC.md](specs/brand-theme/v1/SPEC.md). It ships in the package at the same path, and it has no public URL yet. Maison's records are `themes/maison-dawn.theme.json` and `themes/maison-night.theme.json`. `fixtures/garden/garden.theme.json` is an invented brand that proves any brand works.
+
+```ts
+import { validateTheme, compileTheme } from '@supersuit/components/theme'
+
+const problems = validateTheme(record)          // [] when the record is good; else each field and what is wrong
+const { css, registryItem, sounds } = compileTheme(record)
+```
+
+The same from a terminal:
+
+```bash
+npx supersuit-theme build themes/maison-dawn.theme.json --out out/          # maison-dawn.css, .registry.json, .sounds.json
+npx supersuit-theme build themes/maison-dawn.theme.json --out out/ --check  # exit 1 naming each output that is not current
+npx supersuit-theme build themes/maison-dawn.theme.json --flat              # round 1: every depth setting at zero
+npx supersuit-theme build themes/maison-dawn.theme.json --only depth --scope 'html[data-depth="on"]'
+npx supersuit-theme --help
+```
+
+Exit codes: 0 done, 1 a refused record or an output that differs, 2 usage.
+
+## Sound: `@supersuit/components/sound`
+
+One sound engine for every app. It makes each sound in code (no audio files), plays it, and gives the matching haptic. It has no React, so plain JavaScript can import it.
+
+```ts
+import { sound } from '@supersuit/components/sound'
+
+sound.install(document, { recipe: theme.sounds })  // the tap listener, the audio unlock and the tap haptic
+sound.play('success')
+sound.haptic('success')
+```
+
+Five moment sounds are on by default: `success`, `error`, `send`, `record-start`, `record-stop`. Four press sounds are off until the person turns on "All interface sounds": `tap`, `toggle-on`, `toggle-off`, `sheet-open`. Three switches are kept on the device: `sounds` (all sounds), `pressSounds` ("All interface sounds") and `haptics`. Read one with `sound.setting('sounds')` and change it with `sound.setSetting('sounds', false)`.
+
+## Depth check: `@supersuit/components/check/depth`
+
+The depth check measures, from the pixels of a screenshot, whether each raised part looks raised at phone size (390 px wide, device scale 3). It fails naming the theme, the part, the measure, the value and the threshold.
+
+```ts
+import { partsPage, measureParts, checkDepth } from '@supersuit/components/check/depth'
+
+const html = partsPage(themeCss, { theme: 'maison-dawn', ground: 'light' })   // one page with every raised part
+const measures = measureParts(image, rects, 3)                                // image: { width, height, data } RGBA
+const failures = checkDepth({ id: 'maison-dawn', ground: 'light' }, measures, bar)
+```
+
+This subpath needs no PNG decoder and no browser. The browser helpers are a separate subpath, `@supersuit/components/check/depth/playwright`: `shootParts` (draw the parts page in a page and read back the picture and the rects), `depthCompare` (the flat-beside-compiled crop picture), `decodePng`, `encodePng` and the bar math. They take any page with Playwright's `setContent`, `evaluate` and `screenshot`, so they do not import Playwright. They need `pngjs`, an optional peer: install it to use that subpath.
+
+In this repo:
+
+```bash
+npm run check:depth                     # Chromium and WebKit: round 3 passes, round 1 fails, every theme; writes depth-compare/
+node scripts/calibrate-depth.mjs --json # measure without judging (calibration)
+```
+
+The default bar is `specs/brand-theme/v1/default-bar.json`. It changes only with Gary's yes. A brand's own `depthBar` belongs to that brand's owner.
+
+## The registry
+
+The `@supersuit` registry gives the parts, the depth utilities, the themes and the sounds to any shadcn app.
+
+```bash
+npm run registry             # writes registry.json and public/r/*.json
+npm run registry -- --check  # exit 1 naming each output that is not current
+```
+
+| Item | Type | What it holds |
+| --- | --- | --- |
+| `style` | `registry:style` | The 22 owned parts on Base UI (`registry/style/`): shadcn's `base-nova` source with our edits (`scripts/own-parts.mjs`): phone-size targets, each raised part on its depth level, lucide-react icons |
+| `depth` | `registry:item` | The eleven depth utilities. They read variables that a theme item sets |
+| `theme-maison-dawn`, `theme-maison-night`, `theme-garden` | `registry:theme` | The compiler's item for each record |
+| `sounds` | `registry:lib` | `install-sounds.ts`, which installs `@supersuit/components/sound` (`^0.2.0`) |
+
+Every item that uses a depth class depends on `depth`. The build refuses an item whose record or file is missing, names it, and writes nothing.
+
+The registry is built here, on this computer. Its home is `https://components.supersuit.co`, and that host serves it only after its first deploy. Until then, `npx shadcn add` works only against a local copy of `public/r/`.
+
 ## Develop
 
 ```bash

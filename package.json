@@ -1,7 +1,7 @@
 {
   "name": "@supersuit/components",
-  "version": "0.1.0",
-  "description": "The Supersuit component library: one folder per component, each with an approved spec and mockup, a React implementation and a conformance test. First component: voice-field, one text box that can also be spoken.",
+  "version": "0.2.0",
+  "description": "The Supersuit component library: brand themes compiled to CSS (theme), one sound engine (sound), a measured depth check (check/depth), the @supersuit shadcn registry, and components with an approved spec, a React implementation and a conformance test (voice-field).",
   "type": "module",
   "exports": {
     ".": {
@@ -25,6 +25,10 @@
       "types": "./dist/check/depth/index.d.ts",
       "import": "./dist/check/depth/index.js"
     },
+    "./check/depth/playwright": {
+      "types": "./dist/check/depth/playwright.d.ts",
+      "import": "./dist/check/depth/playwright.js"
+    },
     "./package.json": "./package.json"
   },
   "bin": {
@@ -36,6 +40,7 @@
   "files": [
     "dist/",
     "bin/",
+    "specs/brand-theme/",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
@@ -75,7 +80,13 @@
   },
   "peerDependencies": {
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "pngjs": "^7.0.0"
+  },
+  "peerDependenciesMeta": {
+    "pngjs": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

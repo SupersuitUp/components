@@ -32,5 +32,43 @@ for (const file of walk(DIST).filter((p) => p.endsWith('.js'))) {
 }
 if (/\bfrom\s+['"]|\bimport\s*\(|^\s*import\s+['"]/m.test(readFileSync(join(DIST, 'index.js'), 'utf8').replace(/^\s*\/\/.*$/gm, ''))) bad.push('dist/index.js imports something; the root must import no component')
 
+// 5. every subpath the package promises is exported and built, with its types;
+// 6. every package a subpath reaches (following its relative imports) is a dependency or a peer of this
+//    one, so an app that imports a subpath never meets an import it was not told to install. pngjs is an
+//    optional peer, reached only by ./check/depth/playwright; ./check/depth itself needs no decoder and
+//    no browser.
+const SUBPATHS = ['.', './voice-field', './sound', './theme', './check/depth', './check/depth/playwright']
+for (const sub of SUBPATHS) {
+  const v = pkg.exports[sub]
+  if (!v || typeof v !== 'object' || !v.import || !v.types) bad.push(`exports["${sub}"] is missing, or has no import and types`)
+}
+const declared = new Set([...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.peerDependencies ?? {})])
+const optional = new Set(Object.entries(pkg.peerDependenciesMeta ?? {}).filter(([, m]) => m.optional).map(([n]) => n))
+const specifiers = (text) => [...text.matchAll(/(?:\bfrom\s+|\bimport\s*\(\s*|^\s*import\s+)['"]([^'"]+)['"]/gm)].map((m) => m[1])
+const packageOf = (s) => (s.startsWith('@') ? s.split('/').slice(0, 2).join('/') : s.split('/')[0])
+function reach(entry) {
+  const seen = new Set()
+  const packages = new Set()
+  const stack = [entry]
+  while (stack.length) {
+    const file = stack.pop()
+    if (seen.has(file) || !existsSync(file)) continue
+    seen.add(file)
+    for (const s of specifiers(readFileSync(file, 'utf8').replace(/^\s*\/\/.*$/gm, ''))) {
+      if (s.startsWith('.')) stack.push(join(file, '..', s))
+      else if (!s.startsWith('node:')) packages.add(packageOf(s))
+    }
+  }
+  return packages
+}
+for (const sub of SUBPATHS) {
+  const entry = pkg.exports[sub]?.import
+  if (!entry || !existsSync(join(ROOT, entry))) continue
+  for (const p of reach(join(ROOT, entry))) {
+    if (!declared.has(p)) bad.push(`exports["${sub}"] reaches "${p}", which is not a dependency or peer`)
+    else if (optional.has(p) && sub !== './check/depth/playwright') bad.push(`exports["${sub}"] reaches the optional peer "${p}"`)
+  }
+}
+
 if (bad.length) { console.error(bad.join('\n')); process.exit(1) }
 console.log('dist ok')

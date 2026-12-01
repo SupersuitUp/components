@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+Brand themes, one sound engine, a measured depth check and the `@supersuit` registry. Approved in the component library on shadcn superarchitecture (2026-12-01). Not on npm yet: the first publish waits for Gary's yes.
+
+### theme (`@supersuit/components/theme`) and `supersuit-theme`
+
+- The `brand-theme/v1` format, with its spec in `specs/brand-theme/v1/SPEC.md`. The spec ships in the package and has no public URL yet.
+- `validateTheme(record)` names each field that is wrong. `compileTheme(record, options)` writes the CSS variables, the eleven depth utilities, a shadcn `registry:theme` item and the sound recipe. `--flat` is round 1, with every depth setting at zero.
+- `supersuit-theme build <record> [--out] [--flat] [--only depth] [--scope] [--map] [--check] [--json]`. Exit 0 done, 1 refused or not current, 2 usage.
+- Maison Dawn, Maison Night and the invented Garden theme.
+
+### sound (`@supersuit/components/sound`)
+
+- One engine for every app: sounds made in code, no audio files. Five moment sounds on by default, four press sounds off until "All interface sounds", and a separate haptics switch.
+
+### check/depth (`@supersuit/components/check/depth`)
+
+- `partsPage`, `measureParts` and `checkDepth`: the depth check from the pixels of a screenshot at phone size. It needs no PNG decoder and no browser.
+- `@supersuit/components/check/depth/playwright`: `shootParts`, `depthCompare` (the crop picture), `decodePng`, `encodePng` and the bar math. It needs `pngjs`, now an optional peer dependency.
+- The default bar is measured: round 1 fails and round 3 passes on all three themes, in Chromium and WebKit.
+
+### The registry (`npm run registry`)
+
+- `registry.json` and `public/r/{style,depth,theme-maison-dawn,theme-maison-night,theme-garden,sounds}.json` in shadcn's registry-item shape, built locally. `https://components.supersuit.co` serves them only after its first deploy.
+- `style`: the 22 owned parts on Base UI. shadcn's site-only `IconPlaceholder` is replaced by the lucide-react icon it names, so the parts compile in any app.
+
+### Build
+
+- `scripts/check-dist.mjs` refuses a missing subpath, and a subpath that reaches a package that is not a dependency or a peer.
+- `npm run check:consumer` also imports `theme`, `sound` and `check/depth` from the packed tarball, and runs `supersuit-theme --help`.
+
 ## 0.1.0 (2026-11-30)
 
 First release of the Supersuit component library. One folder per component: its approved spec and mockup in `specs/<name>/`, the React implementation in `src/<name>/`, a conformance test in `test/<name>/`. Each component is its own subpath export, so an app imports only the one it uses. The root names the components and imports none.
