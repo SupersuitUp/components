@@ -1,5 +1,5 @@
 // checkDepth: hold one theme's measures to its bar. Imports nothing outside src/check/depth.
-import { KIND_MEASURES, kindOf, type Measures, type PartKind, type PartMeasures } from './measure.ts'
+import { KIND_MEASURES, kindOf, type Measures, type PartKind } from './measure.ts'
 
 /** Thresholds in OKLab L (0-100), `pressMove` in CSS px. */
 export type Bar = { ledge: number; drop: number; top: number; well: number; pressMove: number; pressLedgeOfLedge: number; raise?: number }
@@ -39,7 +39,8 @@ export function checkDepth(
     }
     for (const k of KIND_MEASURES[kindOf(part, o.kinds)]) {
       if (k === 'raise' && (theme.ground !== 'dark' || b.raise === undefined)) continue
-      const v = pm[k as keyof PartMeasures]
+      if (pm.skipped?.[k]) continue
+      const v = pm[k]
       if (k === 'pressLedge') {
         const t = Math.round(b.ledge * b.pressLedgeOfLedge * 100) / 100
         if (v === undefined || !(v < t)) fail(part, k, v ?? NaN, t)

@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { PNG } from 'pngjs'
+import { threshold } from '../../src/check/depth/bar.ts'
 import { describe, expect, it } from 'vitest'
 import { measureParts, type Img, type Rect } from '../../src/check/depth/measure.ts'
 import { checkDepth } from '../../src/check/depth/check.ts'
@@ -72,7 +75,36 @@ describe('measureParts', () => {
       for (let x = 0; x < w; x++) data.set([g, g, g, 255], (y * w + x) * 4)
     const m = measureParts({ width: w, height: h, data }, { field, card: field }, S)
     expect(m.field.well).toBeGreaterThan(25)
-    expect(m.card.top).toBeCloseTo(0, 1)
+    // A white face has no room for a top light: the measure is skipped, and the skip is named.
+    expect(m.card.top).toBeUndefined()
+    expect(m.card.skipped?.top).toMatch(/white/)
+  })
+
+  it('reads a face in its side padding, not under its label', () => {
+    const img = picture(face, [])
+    // A dark label across the whole middle third of the face's middle row.
+    const g = grey(5)
+    for (let y = Math.round(38 * S); y < Math.round(42 * S); y++)
+      for (let x = Math.round(75 * S); x < Math.round(125 * S); x++) img.data.set([g, g, g, 255], (y * img.width + x) * 4)
+    const m = measureParts(img, { secondary: face }, S)
+    expect(Math.abs(m.secondary.top!)).toBeLessThan(1)
+  })
+
+  it('counts a ledge lighter than the page (a bronze button on a night ground)', () => {
+    const m = measureParts(picture(face, [[0, 2, 99]]), { primary: face }, S)
+    expect(m.primary.ledge).toBeGreaterThan(8)
+  })
+
+  it('does not read a 1px hairline ring as a ledge', () => {
+    const m = measureParts(picture(face, [[0, 1, 60]]), { primary: face }, S)
+    expect(m.primary.ledge).toBeLessThan(1)
+  })
+
+  it('reads drop and raise against the bare page when the page gives a ground patch', () => {
+    // The band 3-10 px below at L 84 and the ground 24 px below still shaded at L 86 (a wide shadow).
+    const img = picture(face, [[3, 10, 84], [20, 30, 86]])
+    const m = measureParts(img, { card: face, ground: { x: 0, y: 0, width: 200, height: 10 } }, S)
+    expect(m.card.drop).toBeGreaterThan(5)
   })
 })
 
@@ -102,6 +134,21 @@ describe('checkDepth', () => {
 
   it('a flat bar passes anything', () => {
     expect(checkDepth(theme, {}, 'flat', { parts: ['card'] })).toEqual([])
+  })
+})
+
+describe('the default bar', () => {
+  it('is the midpoint rule applied to the values it records', () => {
+    const file = JSON.parse(readFileSync(join(__dirname, '..', '..', 'specs/brand-theme/v1/default-bar.json'), 'utf8'))
+    for (const [k, s] of Object.entries(file.spans) as Array<[string, { lo: number; hi: number; threshold: number; separates: boolean }]>) {
+      expect(s.separates, k).toBe(true)
+      expect(s.threshold, k).toBe(threshold(s.lo, s.hi))
+      expect(s.threshold, k).toBeGreaterThan(s.lo)
+      expect((s.lo + s.hi) / 2 - s.threshold, k).toBeLessThanOrEqual((s.hi - s.lo) / 3)
+      if (k !== 'raise') expect(file.light[k], k).toBe(s.threshold)
+      expect(file.dark[k], k).toBe(s.threshold)
+    }
+    expect(file.pressLedgeRound3Max).toBeLessThan(file.light.pressLedgeOfLedge * file.light.ledge)
   })
 })
 

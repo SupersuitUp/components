@@ -105,6 +105,22 @@ Each threshold is the midpoint between the round 1 (flat) and round 3 (approved)
 
 Supersuit's default bar is [`default-bar.json`](./default-bar.json), with its measured date and every value that produced it. It changes only with Gary's yes. A brand's own bar lives in its record (`depthBar`) and is its owner's to set.
 
+**The default bar, measured 2026-11-30** (`node scripts/calibrate-depth.mjs --write`), Maison Dawn, Maison Night and Garden, Chromium and WebKit, 390 x 844, scale 3, touch:
+
+| Measure | Round 1 max (lo) | Round 3 min (hi) | Threshold |
+|---|---|---|---|
+| ledge | 0 | 6.61 (Maison Night, secondary) | 3.3 |
+| drop | 0 | 1.33 (Maison Night, primary, WebKit) | 0.6 |
+| top | 0 | 1.42 (Maison Dawn, outline, WebKit) | 0.7 |
+| well | 0 | 3.05 (Maison Night, field) | 1.5 |
+| pressMove (CSS px) | 0 | 2 | 1 |
+| raise (dark grounds) | 6.46 (Maison Night, secondary) | 7.28 (Maison Night, card) | 6.8 |
+
+`pressLedge` must stay under 0.5 x ledge = 1.65; round 3's largest is 0. The crop check's `diff` is in the same file.
+
+**How the measure reads a part** (each a fix the first calibration showed was needed, never a moved threshold):
+the face is read in its side padding, not under its label; the ledge is the second pixel row under the face, so a 1px hairline ring is not a ledge, and it counts in either direction (a bronze ledge on a night page is lighter than the page); a white face (L 99.5 or more) cannot show a top light, so `top` is skipped for it and the skip is named; drop and raise read the bare page when the page gives a ground patch, because a menu's shadow still darkens the page 24 px below it. Filled and tinted faces (primary, a hand-drawn primary button, destructive) are not asked for `raise`. Maison Night's round 1 has no `raised` role of its own; the record sets it to the round 1 `secondary`, `mix(night, mist 10%)`.
+
 ## Approval
 
 A theme is approved by its owner, in their words, with the date. When a theme is added or its depth settings change, its crop picture goes on the owner's review page, and their yes goes into `approval`. They approve a picture, never prose.
