@@ -39,7 +39,7 @@ export const GARDEN_SOUNDS: SoundRecipe = { family: 'bubble', pitch: 1500, brigh
 /** Mono samples on a plain ArrayBuffer, which AudioBuffer.copyToChannel takes. */
 export type Samples = Float32Array<ArrayBuffer>
 
-const FAMILY_TAP_PITCH: Record<SoundFamily, number> = { wood: 1050, bubble: 1500 }
+const FAMILY_TAP_PITCH = { wood: 1050, bubble: 1500 } satisfies Record<SoundFamily, number>
 /** make-sounds' finish() peaks were relative to this tap peak. */
 const APPROVED_TAP_PEAK = 0.25
 
