@@ -19,8 +19,11 @@ export const MOMENT_SOUNDS = ['success', 'error', 'send', 'record-start', 'recor
 /** The presses: off until the person turns on "All interface sounds". */
 export const PRESS_SOUNDS = ['tap', 'toggle-on', 'toggle-off', 'sheet-open'] as const satisfies readonly SoundName[]
 
+/** The two families of sound: soft wooden knocks, or rounder bubbles. */
+export type SoundFamily = 'wood' | 'bubble'
+
 export interface SoundRecipe {
-  family: 'wood' | 'bubble'
+  family: SoundFamily
   /** The tap's base note, in Hz. */
   pitch: number
   /** 1 is the approved sound; under 1 is duller, over 1 brighter. */
@@ -36,7 +39,7 @@ export const GARDEN_SOUNDS: SoundRecipe = { family: 'bubble', pitch: 1500, brigh
 /** Mono samples on a plain ArrayBuffer, which AudioBuffer.copyToChannel takes. */
 export type Samples = Float32Array<ArrayBuffer>
 
-const FAMILY_TAP_PITCH: Record<SoundRecipe['family'], number> = { wood: 1050, bubble: 1500 }
+const FAMILY_TAP_PITCH: Record<SoundFamily, number> = { wood: 1050, bubble: 1500 }
 /** make-sounds' finish() peaks were relative to this tap peak. */
 const APPROVED_TAP_PEAK = 0.25
 
@@ -132,7 +135,7 @@ function kit(SR: number, recipe: SoundRecipe) {
     bell: () => { const o = buffer(680); bell(o, { f: 659.25, amp: 0.8 }); bell(o, { at: 95, f: 987.77, amp: 0.8 }); bell(o, { at: 190, f: 1318.5 }); return finish(o, 0.22) },
   }
 
-  const families: Record<SoundRecipe['family'], Record<Exclude<SoundName, 'success'>, () => Samples>> = {
+  const families: Record<SoundFamily, Record<Exclude<SoundName, 'success'>, () => Samples>> = {
     wood: {
       tap: () => { const o = buffer(90); wood(o, { f: 1050 }); noise(o, { dur: 10, amp: 0.25, lp: 2600 }); return finish(o) },
       'toggle-on': () => { const o = buffer(130); wood(o, { f: 820, amp: 0.8 }); wood(o, { at: 45, f: 1180 }); return finish(o) },
