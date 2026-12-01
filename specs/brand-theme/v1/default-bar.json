@@ -1,6 +1,6 @@
 {
   "measured": "2026-11-30",
-  "rule": "Each threshold is the midpoint between the round 1 (flat) and round 3 (approved, 2026-12-01) values, rounded down to 0.1 (toward round 1, by under a third of the gap). lo is the largest round 1 value and hi the smallest round 3 value of a measure over Maison Dawn, Maison Night and Garden, every part, Chromium and WebKit, at 390 x 844, scale 3, touch. raise is measured on dark grounds only. pressLedge must stay under pressLedgeOfLedge of the ledge threshold.",
+  "rule": "Each threshold is the midpoint between the round 1 (flat) and round 3 (approved, 2026-12-01) values, rounded down to 0.1 (toward round 1, by under a third of the gap). diff is the crop check: flat beside flat is its round 1 value, flat beside compiled its round 3 value. lo is the largest round 1 value and hi the smallest round 3 value of a measure over Maison Dawn, Maison Night and Garden, every part, Chromium and WebKit, at 390 x 844, scale 3, touch. raise is measured on dark grounds only. pressLedge must stay under pressLedgeOfLedge of the ledge threshold.",
   "device": {
     "viewport": {
       "width": 390,
@@ -82,6 +82,41 @@
     }
   },
   "pressLedgeRound3Max": 0,
+  "diff": 1.4,
+  "diffSpan": {
+    "lo": 0,
+    "hi": 2.89,
+    "threshold": 1.4,
+    "separates": true,
+    "loAt": "maison-dawn chromium",
+    "hiAt": "garden webkit",
+    "samples": {
+      "maison-dawn chromium": [
+        0,
+        3.5
+      ],
+      "maison-night chromium": [
+        0,
+        3.63
+      ],
+      "garden chromium": [
+        0,
+        3.21
+      ],
+      "maison-dawn webkit": [
+        0,
+        3.06
+      ],
+      "maison-night webkit": [
+        0,
+        3.39
+      ],
+      "garden webkit": [
+        0,
+        2.89
+      ]
+    }
+  },
   "rounds": {
     "maison-dawn": {
       "primary": {

@@ -11,6 +11,10 @@ import { checkDepth, DEFAULT_PARTS, type BarFile } from '../../src/check/depth/c
 import { measureParts } from '../../src/check/depth/measure.ts'
 import { decodePng } from '../../src/check/depth/png.ts'
 import { shootParts } from '../../src/check/depth/shoot.ts'
+import { depthCompare } from '../../src/check/depth/crop.ts'
+
+// The crop pictures go here (DEPTH_OUT overrides): depth-compare-<theme>.png, flat left, compiled right.
+const OUT = process.env.DEPTH_OUT ?? join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'depth-compare')
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const THEMES = ['themes/maison-dawn.theme.json', 'themes/maison-night.theme.json', 'fixtures/garden/garden.theme.json']
@@ -37,6 +41,18 @@ for (const path of THEMES) {
       const named = failures.map((f) => `${f.part} ${f.measure}`)
       expect(named).toContain('primary ledge')
       expect(named).toContain('card drop')
+    })
+
+    test('the crop check: compiled differs from flat by at least the bar', async ({ page }, info) => {
+      const { file, diff } = await depthCompare(page, r, join(OUT, info.project.name))
+      expect(typeof defaultBar.diff, 'default-bar.json has no diff yet').toBe('number')
+      expect(diff, file).toBeGreaterThanOrEqual(defaultBar.diff as number)
+    })
+
+    test('the crop check: flat beside flat falls under the bar', async ({ page }, info) => {
+      const { diff } = await depthCompare(page, r, join(OUT, info.project.name), { right: 'flat' })
+      expect(typeof defaultBar.diff, 'default-bar.json has no diff yet').toBe('number')
+      expect(diff).toBeLessThan(defaultBar.diff as number)
     })
   })
 }

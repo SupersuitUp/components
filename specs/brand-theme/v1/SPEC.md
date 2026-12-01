@@ -116,7 +116,9 @@ Supersuit's default bar is [`default-bar.json`](./default-bar.json), with its me
 | pressMove (CSS px) | 0 | 2 | 1 |
 | raise (dark grounds) | 6.46 (Maison Night, secondary) | 7.28 (Maison Night, card) | 6.8 |
 
-`pressLedge` must stay under 0.5 x ledge = 1.65; round 3's largest is 0. The crop check's `diff` is in the same file.
+`pressLedge` must stay under 0.5 x ledge = 1.65; round 3's largest is 0.
+
+**The crop check's `diff`, measured 2026-11-30:** flat beside flat is 0 for every theme and engine; flat beside compiled is 2.89 at the least (Garden, WebKit) and 3.63 at the most (Maison Night, Chromium). The threshold is 1.4. `npm run check:depth` writes the pictures to `depth-compare/<engine>/depth-compare-<theme>.png` (`DEPTH_OUT` moves them).
 
 **How the measure reads a part** (each a fix the first calibration showed was needed, never a moved threshold):
 the face is read in its side padding, not under its label; the ledge is the second pixel row under the face, so a 1px hairline ring is not a ledge, and it counts in either direction (a bronze ledge on a night page is lighter than the page); a white face (L 99.5 or more) cannot show a top light, so `top` is skipped for it and the skip is named; drop and raise read the bare page when the page gives a ground patch, because a menu's shadow still darkens the page 24 px below it. Filled and tinted faces (primary, a hand-drawn primary button, destructive) are not asked for `raise`. Maison Night's round 1 has no `raised` role of its own; the record sets it to the round 1 `secondary`, `mix(night, mist 10%)`.

@@ -149,6 +149,8 @@ describe('the default bar', () => {
       expect(file.dark[k], k).toBe(s.threshold)
     }
     expect(file.pressLedgeRound3Max).toBeLessThan(file.light.pressLedgeOfLedge * file.light.ledge)
+    expect(file.diffSpan.separates).toBe(true)
+    expect(file.diff).toBe(threshold(file.diffSpan.lo, file.diffSpan.hi))
   })
 })
 
