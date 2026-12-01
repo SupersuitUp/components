@@ -1,0 +1,249 @@
+{
+  "style": "base-nova",
+  "fetchedAt": "2026-12-01T03:53:44.571Z",
+  "note": "Files as shadcn ships them, before scripts/own-parts.mjs. sha256 is of the fetched content, so a re-fetch with --check shows drift.",
+  "parts": [
+    {
+      "part": "avatar",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/avatar.json",
+      "files": [
+        {
+          "file": "avatar.tsx",
+          "path": "registry/base-nova/ui/avatar.tsx",
+          "sha256": "bff76087ea9af25c6aa5a5306088dc66e62204a126752c38561736acff00717f"
+        }
+      ]
+    },
+    {
+      "part": "badge",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/badge.json",
+      "files": [
+        {
+          "file": "badge.tsx",
+          "path": "registry/base-nova/ui/badge.tsx",
+          "sha256": "d9fb280e266119c4b62a4c518e63152de27b094c68d3e5f8929d05bfb0c1bc6c"
+        }
+      ]
+    },
+    {
+      "part": "button",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/button.json",
+      "files": [
+        {
+          "file": "button.tsx",
+          "path": "registry/base-nova/ui/button.tsx",
+          "sha256": "313353436d0fcc8e44ab470adb614b9fd013d28626f624328ea0d66d41a6c81b"
+        }
+      ]
+    },
+    {
+      "part": "card",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/card.json",
+      "files": [
+        {
+          "file": "card.tsx",
+          "path": "registry/base-nova/ui/card.tsx",
+          "sha256": "645c3d73e387a99f1492220cc619453b0c7f5454134ee3cd548be7a80f7eccde"
+        }
+      ]
+    },
+    {
+      "part": "checkbox",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/checkbox.json",
+      "files": [
+        {
+          "file": "checkbox.tsx",
+          "path": "registry/base-nova/ui/checkbox.tsx",
+          "sha256": "0cc30ddee3fa93818799f48ad47a58a30652c956ce940373c3feb3559167f0af"
+        }
+      ]
+    },
+    {
+      "part": "dialog",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/dialog.json",
+      "files": [
+        {
+          "file": "dialog.tsx",
+          "path": "registry/base-nova/ui/dialog.tsx",
+          "sha256": "5be79d2cf2d2152a29d9f14c8e209ad57b696e9dfbf0b9cdf4523a7c710c8d02"
+        }
+      ]
+    },
+    {
+      "part": "drawer",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/drawer.json",
+      "files": [
+        {
+          "file": "drawer.tsx",
+          "path": "registry/base-nova/ui/drawer.tsx",
+          "sha256": "bf78b90781d6000c16d299f938875767356a250799909f56f0a783b172489f00"
+        }
+      ]
+    },
+    {
+      "part": "dropdown-menu",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/dropdown-menu.json",
+      "files": [
+        {
+          "file": "dropdown-menu.tsx",
+          "path": "registry/base-nova/ui/dropdown-menu.tsx",
+          "sha256": "ba92acc16e141ad77880f8c4a27f9854b8024075130df6f04b6b0bf9cfa9d3f2"
+        }
+      ]
+    },
+    {
+      "part": "field",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/field.json",
+      "files": [
+        {
+          "file": "field.tsx",
+          "path": "registry/base-nova/ui/field.tsx",
+          "sha256": "d8a8444942021d020de9b5358a0a3d4f3a5ea572ceabaa38c318a9916903a5f8"
+        }
+      ]
+    },
+    {
+      "part": "input",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/input.json",
+      "files": [
+        {
+          "file": "input.tsx",
+          "path": "registry/base-nova/ui/input.tsx",
+          "sha256": "dab990dfefa0ba78854ab6602ad074270dba9d7d1262184d9bfbb62bd990903b"
+        }
+      ]
+    },
+    {
+      "part": "label",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/label.json",
+      "files": [
+        {
+          "file": "label.tsx",
+          "path": "registry/base-nova/ui/label.tsx",
+          "sha256": "b3b7b21d2877838fc73713df48a47248392de04a3b3fafa8961369f33ab14530"
+        }
+      ]
+    },
+    {
+      "part": "progress",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/progress.json",
+      "files": [
+        {
+          "file": "progress.tsx",
+          "path": "registry/base-nova/ui/progress.tsx",
+          "sha256": "2c104695a495968e9ee426039e291abc4fb2ff32f36b5faa4e8b450c2a4cc14c"
+        }
+      ]
+    },
+    {
+      "part": "radio-group",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/radio-group.json",
+      "files": [
+        {
+          "file": "radio-group.tsx",
+          "path": "registry/base-nova/ui/radio-group.tsx",
+          "sha256": "f779542f2370b82fcbb91278fb94f7ad4af59d0f36512633492604b27da48e8d"
+        }
+      ]
+    },
+    {
+      "part": "select",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/select.json",
+      "files": [
+        {
+          "file": "select.tsx",
+          "path": "registry/base-nova/ui/select.tsx",
+          "sha256": "6918ba753234e510c57db3fe395f8b67936421db1efa2ed88694d186aa736c59"
+        }
+      ]
+    },
+    {
+      "part": "separator",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/separator.json",
+      "files": [
+        {
+          "file": "separator.tsx",
+          "path": "registry/base-nova/ui/separator.tsx",
+          "sha256": "9a80ff8c110e0c55489509f4f82ebcc929c0174b59544047147b7134f86a54e7"
+        }
+      ]
+    },
+    {
+      "part": "sheet",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/sheet.json",
+      "files": [
+        {
+          "file": "sheet.tsx",
+          "path": "registry/base-nova/ui/sheet.tsx",
+          "sha256": "7db65922fb40d9a1204527620b7469040259758595ae871bd7274305398c03de"
+        }
+      ]
+    },
+    {
+      "part": "skeleton",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/skeleton.json",
+      "files": [
+        {
+          "file": "skeleton.tsx",
+          "path": "registry/base-nova/ui/skeleton.tsx",
+          "sha256": "4c2af7fa9c645358a0fb188779deab6f0b981733b62befc25e18aaebea1350dc"
+        }
+      ]
+    },
+    {
+      "part": "sonner",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/sonner.json",
+      "files": [
+        {
+          "file": "sonner.tsx",
+          "path": "registry/base-nova/ui/sonner.tsx",
+          "sha256": "d5178ce4c7834d3f46d261698395b498b8f45fef29975585df7e26cb43aa3cc7"
+        }
+      ]
+    },
+    {
+      "part": "spinner",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/spinner.json",
+      "files": [
+        {
+          "file": "spinner.tsx",
+          "path": "registry/base-nova/ui/spinner.tsx",
+          "sha256": "494f71fd2733709d0e43be44e3353d9df215b370137af0195251cbdfdcc9e17b"
+        }
+      ]
+    },
+    {
+      "part": "switch",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/switch.json",
+      "files": [
+        {
+          "file": "switch.tsx",
+          "path": "registry/base-nova/ui/switch.tsx",
+          "sha256": "d232e2ffcfa122c59099872bcb8395eaad36d42fa9d2e0e40382ad19994065e2"
+        }
+      ]
+    },
+    {
+      "part": "tabs",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/tabs.json",
+      "files": [
+        {
+          "file": "tabs.tsx",
+          "path": "registry/base-nova/ui/tabs.tsx",
+          "sha256": "958b817b256cffae986d046168b70dd0153d542b4c521ee8bbdda349010011ef"
+        }
+      ]
+    },
+    {
+      "part": "textarea",
+      "url": "https://ui.shadcn.com/r/styles/base-nova/textarea.json",
+      "files": [
+        {
+          "file": "textarea.tsx",
+          "path": "registry/base-nova/ui/textarea.tsx",
+          "sha256": "82601c91ffc6c727d924162c78d7cb853114bcced4e2eb922a68ca12d4239c0f"
+        }
+      ]
+    }
+  ]
+}
