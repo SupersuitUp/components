@@ -391,6 +391,7 @@ npm run check:consumer    # packs the tarball, installs it under .tmp/, imports 
 bash scripts/mutate.sh    # breaks each voice-field rule on purpose; every line must say "caught"
 npx vite demo/voice-field # the five states, live, in both themes
 npx vite demo/app-shell   # also demo/row, demo/choice-chips, demo/page-header: every state, both themes
+npx vite demo/photo-picker # also demo/tile-grid, demo/empty-state; every send is a fake timer, never a network call
 ```
 
 ## Contributing
