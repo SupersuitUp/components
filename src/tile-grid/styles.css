@@ -1,0 +1,87 @@
+/* @supersuit/components/tile-grid: the home screen of an app (spec approved 2026-12-02).
+ *
+ * Every colour is a theme role (--background, --card, --border, --foreground, --primary, --primary-foreground,
+ * --muted-foreground, --muted, --accent-ink, --skeleton, --ring) and names use --font-display, as a compiled brand
+ * theme names them: put `.theme-maison-dawn` or `.theme-maison-night` on any element above. With no theme, the Maison
+ * Dawn values are the fallbacks. With no tiles the grid draws the empty state: import
+ * '@supersuit/components/empty-state/styles.css' too. The More folder opens the app shell's sheet: import
+ * '@supersuit/components/app-shell/styles.css' too.
+ *
+ * Breakpoint: a phone part. Inside the app shell it is not drawn from 1024 px (the side menu takes its place); the
+ * component leaves it out, and the rule at the end hides it before script runs. Outside the shell it draws at every
+ * width, at most 26rem wide.
+ */
+
+.ss-tiles {
+  box-sizing: border-box; width: 100%; max-width: 26rem; margin: 0 auto; padding: 16px 20px 0;
+  font-family: var(--font-text, "DM Sans", system-ui, sans-serif); color: var(--foreground, #2A231B);
+}
+.ss-tiles-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 16px; }
+
+.ss-tile {
+  box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; min-height: 44px; margin: 0; padding: 0;
+  border: 0; background: none; color: inherit; font: inherit; text-align: center; text-decoration: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; touch-action: manipulation; user-select: none;
+}
+.ss-tile:focus { outline: none; }
+.ss-tile-square {
+  position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center; aspect-ratio: 1; overflow: hidden;
+  border-radius: 22px; background: var(--card, #FAF7F2); box-shadow: inset 0 0 0 1px var(--border, #D9CDBB);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+.ss-tile:active .ss-tile-square { transform: scale(0.97); background: var(--muted, #EFE4D6); }
+.ss-tile:focus-visible .ss-tile-square { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; overflow: visible; }
+.ss-tile-icon { display: flex; color: var(--primary, #22324A); }
+.ss-tile-icon svg { width: 34px; height: 34px; stroke-width: 1.5; }
+.ss-tile-square img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+/* The square cuts a picture to its corners, so the count and the dot sit just inside its top right. */
+.ss-tile-name {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+  font-family: var(--font-display, "Instrument Serif", Georgia, serif); font-weight: var(--display-weight, 400);
+  font-size: 17px; line-height: 1.15; letter-spacing: var(--display-tracking, -0.01em); color: var(--foreground, #2A231B);
+}
+
+/* ---------- the count and the dot: the side menu's rules, drawn larger ---------- */
+.ss-tile-count {
+  position: absolute; z-index: 1; top: 4px; right: 4px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px;
+  background: var(--card, #FAF7F2); color: var(--muted-foreground, #665B4D);
+  box-shadow: inset 0 0 0 1px var(--border, #D9CDBB), 0 0 0 2px var(--background, #F3E5D5);
+  font-family: var(--font-text, "DM Sans", system-ui, sans-serif); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1;
+}
+.ss-tile-count[data-waiting] { background: var(--primary, #22324A); color: var(--primary-foreground, #F3EDE3); box-shadow: 0 0 0 2px var(--background, #F3E5D5); }
+.ss-tile-dot {
+  position: absolute; z-index: 1; top: 8px; right: 8px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--accent-ink, #2B3B50); box-shadow: 0 0 0 2px var(--background, #F3E5D5);
+}
+/* The count and the dot overhang the corner where the square does not clip (no picture). */
+.ss-tile-square:not(:has(img)) { overflow: visible; }
+.ss-tile-square:not(:has(img)) .ss-tile-count { top: -7px; right: -7px; }
+.ss-tile-square:not(:has(img)) .ss-tile-dot { top: -3px; right: -3px; }
+
+/* ---------- the More folder ---------- */
+.ss-tile-folder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 8%; padding: 14%; align-content: start; }
+.ss-tile-mini { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 8px; background: var(--muted, #EFE4D6); color: var(--primary, #22324A); }
+.ss-tile-mini svg { width: 16px; height: 16px; }
+
+/* ---------- loading ---------- */
+.ss-tile-skeleton { display: flex; flex-direction: column; gap: 8px; }
+.ss-tile-skeleton .ss-tile-square { background: var(--skeleton, #E6D6C2); box-shadow: none; }
+.ss-tile-bar { align-self: center; width: 60%; height: 12px; margin-top: 3px; border-radius: 6px; background: var(--skeleton, #E6D6C2); }
+
+/* ---------- large: 2 columns, for older relatives ---------- */
+.ss-tiles[data-size="large"] { padding: 16px 24px 0; }
+.ss-tiles[data-size="large"] .ss-tiles-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.ss-tiles[data-size="large"] .ss-tile-square { border-radius: 28px; }
+.ss-tiles[data-size="large"] .ss-tile-icon svg { width: 46px; height: 46px; }
+.ss-tiles[data-size="large"] .ss-tile-name { font-size: 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-tile-square { transition: background-color 150ms ease; }
+  .ss-tile:active .ss-tile-square { transform: none; }
+}
+
+@media (min-width: 1024px) {
+  .ss-shell .ss-tiles { display: none; }
+  .ss-shell .ss-sheet .ss-tiles { display: block; }
+}

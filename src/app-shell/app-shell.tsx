@@ -6,21 +6,9 @@
 // in script, tells the parts inside (the page header, a sheet) which form to take.
 import { useEffect, useId, useRef, type ElementType, type MouseEvent, type ReactNode } from 'react'
 import { ShellContext, useDesktop } from '../page-header/shell-context.js'
+import { sortTiles, tileLabel, tileMark, type ShellTile } from './tiles.js'
 
-export interface ShellTile {
-  id: string
-  name: string
-  href: string
-  icon: ReactNode
-  /** A number, never a word from inside the tile. */
-  count?: number
-  /** The count is something waiting on this person (filled); else it is a plain total (outlined). */
-  waiting?: boolean
-  /** A tile from the More folder: shown at the end, under the separator, only while something in it waits. */
-  folder?: 'more'
-  /** Off for this app: not in the side menu. */
-  off?: boolean
-}
+export type { ShellTile } from './tiles.js'
 
 export interface AppShellWords {
   skip: string
@@ -29,6 +17,8 @@ export interface AppShellWords {
   close: string
   /** A count's screen-reader text. A plain total is read as the number alone. */
   waiting: (n: number) => string
+  /** Said after the name of a tile with something new and no number. */
+  new: string
 }
 /** "a" or "an" by the sound a word starts with: an FYI (an acronym is read letter by letter), an expense, a meeting. */
 export function article(word: string): 'a' | 'an' {
@@ -43,6 +33,7 @@ export const defaultAppShellWords: AppShellWords = {
   emptyLine: (thing) => `Pick ${article(thing)} ${thing} on the left to see it here.`,
   close: 'Close',
   waiting: (n) => `${n} waiting`,
+  new: 'new',
 }
 
 export interface AppShellProps {
@@ -83,14 +74,14 @@ export interface AppShellProps {
 
 function NavItem({ t, current, Link, w }: { t: ShellTile; current?: string; Link: ElementType; w: AppShellWords }) {
   const on = t.id === current
-  const has = typeof t.count === 'number' && t.count > 0
-  const name = has ? `${t.name}, ${t.waiting ? w.waiting(t.count!) : String(t.count)}` : t.name
+  const mark = tileMark(t)
   return (
     <li>
-      <Link href={t.href} className="ss-shell-nav-link" aria-current={on ? 'page' : undefined} aria-label={name}>
+      <Link href={t.href} className="ss-shell-nav-link" aria-current={on ? 'page' : undefined} aria-label={tileLabel(t, w)}>
         <span className="ss-shell-nav-icon" aria-hidden="true">{t.icon}</span>
         <span className="ss-shell-nav-name">{t.name}</span>
-        {has && <span className="ss-shell-count" data-waiting={t.waiting ? '' : undefined} aria-hidden="true">{t.count}</span>}
+        {mark?.kind === 'dot' && <span className="ss-shell-dot" aria-hidden="true" />}
+        {mark && mark.kind !== 'dot' && <span className="ss-shell-count" data-waiting={mark.kind === 'filled' ? '' : undefined} aria-hidden="true">{mark.text}</span>}
       </Link>
     </li>
   )
@@ -104,9 +95,8 @@ export function AppShell(p: AppShellProps) {
   const main = useRef<HTMLElement>(null)
   const detailPane = useRef<HTMLElement>(null)
 
-  const home = p.tiles.filter((t) => !t.off && t.folder !== 'more')
-  const folder = p.tiles.filter((t) => !t.off && t.folder === 'more' && t.waiting && (t.count ?? 0) > 0)
-  const after = [...(p.extra ?? []).filter((t) => !t.off), ...folder]
+  const { home, raised } = sortTiles(p.tiles)
+  const after = [...(p.extra ?? []).filter((t) => !t.off), ...raised]
 
   // Opening another item moves focus to the detail pane's heading; the list keeps its scroll position.
   const key = p.detailKey ?? p.detailLabel

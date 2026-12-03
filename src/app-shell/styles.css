@@ -63,6 +63,8 @@
   font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
 }
 .ss-shell-count[data-waiting] { background: var(--primary, #22324A); color: var(--primary-foreground, #F3EDE3); box-shadow: none; }
+/* Something new with no number: a dot, never a filled count (tile-grid spec, 2026-12-02). */
+.ss-shell-dot { flex: none; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: var(--accent-ink, #2B3B50); }
 .ss-shell-sep { height: 1px; margin: 10px 12px; background: var(--border, #D9CDBB); }
 .ss-shell-who { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 8px 12px; font-size: 14px; color: var(--muted-foreground, #665B4D); }
 .ss-shell-who-av { flex: none; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--primary, #22324A); color: var(--primary-foreground, #F3EDE3); font-size: 13px; font-weight: 600; }

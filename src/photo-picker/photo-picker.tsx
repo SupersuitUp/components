@@ -1,0 +1,369 @@
+'use client'
+// PICK SEVERAL PHOTOS, SEE THEM AS A GRID, ADD ONE CAPTION, AND SEND (spec approved 2026-12-02). The app says where
+// the photos go: it gives an async send(photo, progress) for each photo. The part does the picking, the grid, the
+// caption (the library's voice field), the sending (three at once, each with its own progress) and the retry (only
+// the photos that failed, each with the same key on every try, so a photo that was sent is never sent twice).
+// On a phone the app puts it in the app shell's sheet (4 columns); from 1024 px the sheet is a dialog, the grid has
+// 5 columns and photos can be dropped onto it. The part reads the shell's breakpoint; it has none of its own.
+// Not in version 1: keeping picked photos on the phone until they are sent (needs on-device storage).
+import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type DragEvent, type KeyboardEvent } from 'react'
+import { useDesktop, useShell } from '../page-header/shell-context.js'
+import { VoiceField, type VoiceFieldProps } from '../voice-field/voice-field.js'
+
+export interface PhotoToSend {
+  /** The photo, made ready (turned the right way up; redrawn as a JPEG only when it is not one or is over 25 MB). */
+  file: Blob
+  /** The picked file's name. */
+  name: string
+  /** The same on every try, so the app can refuse a second copy. */
+  key: string
+  /** Its place in the grid, from 0. */
+  index: number
+  /** The one caption for the whole batch. The app decides whether it becomes one post or one per photo. */
+  caption: string
+}
+/** Send one photo. Report progress as a fraction from 0 to 1. Throw (or reject) when it did not send. */
+export type SendPhoto = (photo: PhotoToSend, progress: (fraction: number) => void) => Promise<void>
+
+export interface PhotoPickerWords {
+  title: string
+  add: string
+  hint: (max: number) => string
+  more: string
+  count: (n: number) => string
+  leftOut: (n: number, max: number) => string
+  unreadable: (n: number) => string
+  notPhotos: (n: number) => string
+  remove: (n: number) => string
+  grid: string
+  photo: (n: number) => string
+  captionLabel: string
+  caption: string
+  send: (verb: string, n: number) => string
+  cancel: string
+  progress: (sent: number, n: number) => string
+  keepOpen: string
+  sending: string
+  sent: string
+  notSent: string
+  failed: (n: number) => string
+  retry: (n: number) => string
+  allSent: (n: number) => string
+  done: string
+  retake: string
+  drop: (n: number) => string
+  dropUnder: (max: number) => string
+}
+const photos = (n: number) => `${n} ${n === 1 ? 'photo' : 'photos'}`
+export const defaultPhotoPickerWords: PhotoPickerWords = {
+  title: 'Add photos',
+  add: 'Add photos',
+  hint: (max) => `Pick up to ${max} at a time.`,
+  more: 'Add more',
+  count: photos,
+  leftOut: (n, max) => `${n} left out: ${max} at a time.`,
+  unreadable: (n) => (n === 1 ? '1 photo could not be read, so it was left out.' : `${n} photos could not be read, so they were left out.`),
+  notPhotos: (n) => (n === 1 ? '1 file was not a photo, so it was left out.' : `${n} files were not photos, so they were left out.`),
+  remove: (n) => `Remove photo ${n}`,
+  grid: 'Chosen photos',
+  photo: (n) => `Photo ${n}`,
+  captionLabel: 'Caption',
+  caption: 'Add a caption, if you want',
+  send: (verb, n) => `${verb} ${photos(n)}`,
+  cancel: 'Cancel',
+  progress: (sent, n) => `${sent} of ${n} sent`,
+  keepOpen: 'Keep this open until it finishes.',
+  sending: 'Sending',
+  sent: 'Sent',
+  notSent: 'Not sent',
+  failed: (n) => `${n} did not send. The rest are in.`,
+  retry: (n) => `Try ${n} again`,
+  allSent: (n) => `Sent ${photos(n)}.`,
+  done: 'Done',
+  retake: 'Retake',
+  drop: (n) => `Drop to add ${photos(n)}`,
+  dropUnder: (max) => `Or choose photos from this computer. Up to ${max} at a time.`,
+}
+
+/** The limit when the app sets none. */
+export const MAX_PHOTOS = 10
+/** Photos sent at once. */
+export const SEND_AT_ONCE = 3
+export const READY_EDGE = 4096
+export const READY_QUALITY = 0.92
+export const READY_MAX_BYTES = 25 * 1024 * 1024
+
+/** Whether the browser can open this photo (a broken file, or a HEIC it cannot decode, cannot). */
+export async function canRead(file: File): Promise<boolean> {
+  if (typeof createImageBitmap !== 'function') return true
+  try { const b = await createImageBitmap(file); b.close?.(); return true } catch { return false }
+}
+
+/** Make a photo ready to send: a JPEG of 25 MB or less goes as it is; anything else is turned the right way up and
+ *  redrawn as a JPEG (quality 0.92, longest edge 4096 px). Where the browser cannot redraw, the file goes as it is. */
+export async function readyPhoto(file: File): Promise<Blob> {
+  if (file.type === 'image/jpeg' && file.size <= READY_MAX_BYTES) return file
+  if (typeof createImageBitmap !== 'function' || typeof document === 'undefined') return file
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' })
+    const scale = Math.min(1, READY_EDGE / Math.max(bmp.width, bmp.height))
+    const c = document.createElement('canvas')
+    c.width = Math.round(bmp.width * scale)
+    c.height = Math.round(bmp.height * scale)
+    const ctx = c.getContext('2d')
+    if (!ctx) { bmp.close(); return file }
+    ctx.drawImage(bmp, 0, 0, c.width, c.height)
+    bmp.close()
+    return await new Promise<Blob>((res) => c.toBlob((b) => res(b ?? file), 'image/jpeg', READY_QUALITY))
+  } catch { return file }
+}
+
+const newKey = () => (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `p-${Date.now()}-${Math.random().toString(36).slice(2)}`)
+const preview = (f: File) => (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' ? URL.createObjectURL(f) : '')
+const unpreview = (u: string) => { if (u && typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(u) }
+
+export interface PhotoPickerProps {
+  /** Sends one photo. Called for three photos at once. */
+  send: SendPhoto
+  /** The caption's voice field: at least its store and id (and a transcriber, to let the caption be said). */
+  voice: Pick<VoiceFieldProps, 'store' | 'id'> & Partial<Omit<VoiceFieldProps, 'label' | 'value' | 'onChange' | 'placeholder' | 'multiline' | 'disabled'>>
+  /** How many photos at a time. Default 10. 1 shows one larger preview and Retake. */
+  max?: number
+  /** The verb on the button: "Send" by default ("Send 3 photos"). */
+  verb?: string
+  /** Done was tapped. The picker never closes on its own. */
+  onDone?: () => void
+  onCancel?: () => void
+  /** Told when sending starts and ends: while busy the app keeps the sheet from closing by a swipe or a scrim tap. */
+  onBusyChange?: (busy: boolean) => void
+  /** Whether a photo can be read. Default: the browser decodes it. */
+  decode?: (file: File) => Promise<boolean>
+  /** Makes a photo ready to send. Default readyPhoto. */
+  prepare?: (file: File) => Promise<Blob>
+  /** Makes each photo's key. */
+  newKey?: () => string
+  words?: Partial<PhotoPickerWords>
+  className?: string
+}
+
+type Status = 'ready' | 'sending' | 'sent' | 'failed'
+interface Item { id: string; key: string; file: File; url: string; status: Status; progress: number }
+type Note = { kind: 'leftOut' | 'unreadable' | 'notPhotos'; n: number } | null
+
+const PhotoIcon = () => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><circle cx="9" cy="10" r="1.6" /><path d="m21 16-5-5-8 8" /></svg>
+)
+const Plus = () => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+const Cross = () => <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+const Tick = () => <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+const Alert = () => <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg>
+
+export function PhotoPicker(p: PhotoPickerProps) {
+  const w = { ...defaultPhotoPickerWords, ...p.words }
+  const max = Math.max(1, p.max ?? MAX_PHOTOS)
+  const single = max === 1
+  const verb = p.verb ?? 'Send'
+  const shell = useShell()
+  const windowDesktop = useDesktop()
+  const desktop = shell.inShell ? shell.desktop : windowDesktop
+
+  const [items, setItems] = useState<Item[]>([])
+  const [note, setNote] = useState<Note>(null)
+  const [caption, setCaption] = useState('')
+  const [running, setRunning] = useState(false)
+  const [drag, setDrag] = useState<number | null>(null)
+  const root = useRef<HTMLDivElement>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
+  const focusAfter = useRef<number | null>(null)
+  const seq = useRef(0)
+  const latest = useRef(items)
+  latest.current = items
+  const cb = useRef(p)
+  cb.current = p
+
+  // Previews are freed when the part goes.
+  useEffect(() => () => { for (const it of latest.current) unpreview(it.url) }, [])
+  // The app hears when sending starts and ends.
+  useEffect(() => { cb.current.onBusyChange?.(running) }, [running])
+  // Leaving the page while photos send asks first.
+  useEffect(() => {
+    if (!running) return
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = '' }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [running])
+  // After a remove, focus goes to the next photo's remove button, or Add more, or Add photos.
+  useLayoutEffect(() => {
+    const i = focusAfter.current
+    if (i == null) return
+    focusAfter.current = null
+    const r = root.current
+    if (!r) return
+    const removes = r.querySelectorAll<HTMLElement>('.ss-photos-remove')
+    ;(removes[i] ?? r.querySelector<HTMLElement>('.ss-photos-more') ?? r.querySelector<HTMLElement>('.ss-photos-add') ?? removes[removes.length - 1])?.focus()
+  }, [items])
+
+  const phase = !items.length ? 'empty'
+    : running ? 'sending'
+    : items.every((it) => it.status === 'sent') ? 'sent'
+    : items.some((it) => it.status === 'failed') ? 'failed'
+    : 'ready'
+
+  async function add(list: File[]) {
+    if (running) return
+    const images = list.filter((f) => !f.type || f.type.startsWith('image/'))
+    const notPhotos = list.length - images.length
+    const readable = await Promise.all(images.map((f) => (p.decode ?? canRead)(f)))
+    const ok = images.filter((_, i) => readable[i])
+    const unreadable = images.length - ok.length
+    const room = single ? 1 : max - latest.current.length
+    const kept = ok.slice(0, Math.max(0, room))
+    const leftOut = ok.length - kept.length
+    setNote(leftOut ? { kind: 'leftOut', n: leftOut } : unreadable ? { kind: 'unreadable', n: unreadable } : notPhotos ? { kind: 'notPhotos', n: notPhotos } : null)
+    if (!kept.length) return
+    const fresh = kept.map((file): Item => ({ id: `ss-photo-${++seq.current}`, key: newKeyOf(), file, url: preview(file), status: 'ready', progress: 0 }))
+    setItems((now) => {
+      if (single) { for (const it of now) unpreview(it.url); return fresh }
+      return [...now, ...fresh]
+    })
+  }
+  const newKeyOf = () => (p.newKey ?? newKey)()
+
+  function remove(i: number) {
+    const it = items[i]
+    unpreview(it.url)
+    setNote(null)
+    focusAfter.current = i
+    setItems(items.filter((_, j) => j !== i))
+  }
+
+  async function run(ids: string[]) {
+    if (!ids.length) return
+    setRunning(true)
+    const set = (id: string, patch: Partial<Item>) => setItems((now) => now.map((it) => (it.id === id ? { ...it, ...patch } : it)))
+    setItems((now) => now.map((it) => (ids.includes(it.id) ? { ...it, status: 'sending', progress: 0 } : it)))
+    const queue = [...ids]
+    const text = caption
+    const worker = async () => {
+      for (let id = queue.shift(); id != null; id = queue.shift()) {
+        const index = latest.current.findIndex((it) => it.id === id)
+        const it = latest.current[index]
+        if (!it) continue
+        try {
+          const file = await (cb.current.prepare ?? readyPhoto)(it.file)
+          await cb.current.send({ file, name: it.file.name, key: it.key, index, caption: text }, (f) => set(id, { progress: Math.max(0, Math.min(1, f)) }))
+          set(id, { status: 'sent', progress: 1 })
+        } catch {
+          set(id, { status: 'failed' })
+        }
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(SEND_AT_ONCE, ids.length) }, worker))
+    setRunning(false)
+  }
+
+  const pickFrom = (e: ChangeEvent<HTMLInputElement>) => {
+    const files = [...(e.target.files ?? [])]
+    e.target.value = ''
+    void add(files)
+  }
+  const open = () => fileInput.current?.click()
+  const hasFiles = (e: DragEvent) => !!e.dataTransfer && [...(e.dataTransfer.types ?? [])].includes('Files')
+  const dragOn = (e: DragEvent) => {
+    if (!desktop || running || !hasFiles(e)) return
+    e.preventDefault()
+    const n = [...(e.dataTransfer.items ?? [])].filter((x) => x.kind === 'file').length
+    setDrag(n || 1)
+  }
+  const dragOff = (e: DragEvent) => {
+    const to = e.relatedTarget as Node | null
+    if (!to || !root.current?.contains(to)) setDrag(null)
+  }
+  const drop = (e: DragEvent) => {
+    if (!desktop || running || !hasFiles(e)) return
+    e.preventDefault()
+    setDrag(null)
+    void add([...(e.dataTransfer.files ?? [])])
+  }
+  const keys = (e: KeyboardEvent) => { if (running && e.key === 'Escape') { e.preventDefault(); e.stopPropagation() } }
+
+  const sentCount = items.filter((it) => it.status === 'sent').length
+  const failed = items.filter((it) => it.status === 'failed')
+  const noteText = note ? (note.kind === 'leftOut' ? w.leftOut(note.n, max) : note.kind === 'unreadable' ? w.unreadable(note.n) : w.notPhotos(note.n)) : null
+  const canEdit = phase === 'ready'
+
+  return (
+    <div ref={root} className={['ss-photos', p.className].filter(Boolean).join(' ')} data-form={desktop ? 'dialog' : 'sheet'} data-phase={phase}
+      onKeyDown={keys} onDragEnter={dragOn} onDragOver={dragOn} onDragLeave={dragOff} onDrop={drop}>
+      <input ref={fileInput} className="ss-photos-input" type="file" accept="image/*" multiple={!single} tabIndex={-1} aria-hidden="true" onChange={pickFrom} />
+
+      {drag != null && (
+        <div className="ss-photos-drop">
+          <PhotoIcon />
+          <b>{w.drop(drag)}</b>
+          <span>{w.dropUnder(max)}</span>
+        </div>
+      )}
+
+      {phase === 'empty' ? (
+        <>
+          <button type="button" className="ss-photos-add" onClick={open}><PhotoIcon /><span>{w.add}</span></button>
+          <p className="ss-photos-hint">{w.hint(max)}</p>
+          {noteText && <p className="ss-photos-line" data-tone="destructive" aria-live="polite">{noteText}</p>}
+        </>
+      ) : (
+        <>
+          <ul className="ss-photos-grid" aria-label={w.grid} data-single={single ? '' : undefined}>
+            {items.map((it, i) => (
+              <li key={it.id} className="ss-photos-thumb" data-status={it.status}>
+                <img src={it.url || undefined} alt={w.photo(i + 1)} />
+                {canEdit && !single && (
+                  <button type="button" className="ss-photos-remove" aria-label={w.remove(i + 1)} onClick={() => remove(i)}>
+                    <span className="ss-photos-x"><Cross /></span>
+                  </button>
+                )}
+                {it.status !== 'ready' && (
+                  <span className="ss-photos-strip" data-status={it.status}>
+                    <span className="ss-photos-sr">{w.photo(i + 1)}, </span>
+                    {it.status === 'sent' && <Tick />}
+                    {it.status === 'failed' && <Alert />}
+                    <span>{it.status === 'sending' ? w.sending : it.status === 'sent' ? w.sent : w.notSent}</span>
+                    {it.status === 'sending' && <span className="ss-photos-progress" aria-hidden="true"><span style={{ width: `${Math.round(it.progress * 100)}%` }} /></span>}
+                  </span>
+                )}
+              </li>
+            ))}
+            {canEdit && !single && items.length < max && (
+              <li><button type="button" className="ss-photos-more" onClick={open}><Plus /><span>{w.more}</span></button></li>
+            )}
+          </ul>
+          {canEdit && single && <button type="button" className="ss-photos-retake" onClick={open}>{w.retake}</button>}
+
+          <div className="ss-photos-line" aria-live="polite" data-tone={phase === 'failed' || (phase === 'ready' && noteText) ? 'destructive' : undefined}>
+            {phase === 'sending' ? w.keepOpen
+              : phase === 'sent' ? w.allSent(items.length)
+              : phase === 'failed' ? <span role="alert">{w.failed(failed.length)}</span>
+              : noteText ?? w.count(items.length)}
+          </div>
+
+          <div className="ss-photos-caption">
+            <VoiceField {...p.voice} label={w.captionLabel} value={caption} onChange={setCaption} placeholder={w.caption} multiline rows={1} disabled={!canEdit} />
+          </div>
+
+          <div className="ss-photos-buttons">
+            {phase === 'ready' && <>
+              <button type="button" className="ss-photos-button" data-look="quiet" onClick={() => p.onCancel?.()}>{w.cancel}</button>
+              <button type="button" className="ss-photos-button" data-look="primary" onClick={() => void run(items.map((it) => it.id))}>{w.send(verb, items.length)}</button>
+            </>}
+            {phase === 'sending' && <button type="button" className="ss-photos-button" data-look="primary" disabled>{w.progress(sentCount, items.length)}</button>}
+            {phase === 'failed' && <>
+              <button type="button" className="ss-photos-button" data-look="quiet" onClick={() => p.onDone?.()}>{w.done}</button>
+              <button type="button" className="ss-photos-button" data-look="primary" onClick={() => void run(failed.map((it) => it.id))}>{w.retry(failed.length)}</button>
+            </>}
+            {phase === 'sent' && <button type="button" className="ss-photos-button" data-look="primary" onClick={() => p.onDone?.()}>{w.done}</button>}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}

@@ -1,6 +1,6 @@
 {
   "name": "@supersuit/components",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "The Supersuit component library: brand themes compiled to CSS (theme), one sound engine (sound), a measured depth check (check/depth), the @supersuit shadcn registry, and components with an approved spec, a React implementation and a conformance test (voice-field).",
   "type": "module",
   "exports": {
@@ -33,6 +33,21 @@
       "import": "./dist/app-shell/index.js"
     },
     "./app-shell/styles.css": "./dist/app-shell/styles.css",
+    "./tile-grid": {
+      "types": "./dist/tile-grid/index.d.ts",
+      "import": "./dist/tile-grid/index.js"
+    },
+    "./tile-grid/styles.css": "./dist/tile-grid/styles.css",
+    "./photo-picker": {
+      "types": "./dist/photo-picker/index.d.ts",
+      "import": "./dist/photo-picker/index.js"
+    },
+    "./photo-picker/styles.css": "./dist/photo-picker/styles.css",
+    "./empty-state": {
+      "types": "./dist/empty-state/index.d.ts",
+      "import": "./dist/empty-state/index.js"
+    },
+    "./empty-state/styles.css": "./dist/empty-state/styles.css",
     "./sound": {
       "types": "./dist/sound/index.d.ts",
       "import": "./dist/sound/index.js"

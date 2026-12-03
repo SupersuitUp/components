@@ -20,6 +20,9 @@ import '@supersuit/components/voice-field/styles.css'
 | Choice chips: pick one or pick several, as pills | `@supersuit/components/choice-chips` | [specs/choice-chips](specs/choice-chips/SPEC.md) |
 | Page header: Back, the screen's name and More | `@supersuit/components/page-header` | [specs/page-header](specs/page-header/SPEC.md) |
 | App shell: a phone column, or a side menu and a wide main area from 1024 px | `@supersuit/components/app-shell` | [specs/app-shell](specs/app-shell/SPEC.md) |
+| Tile grid: the home screen, from the app shell's tile list | `@supersuit/components/tile-grid` | [specs/tile-grid](specs/tile-grid/SPEC.md) |
+| Photo picker: pick several photos, one caption, send | `@supersuit/components/photo-picker` | [specs/photo-picker](specs/photo-picker/SPEC.md) |
+| Empty state and status line: "Nothing yet", and what happened after a button | `@supersuit/components/empty-state` | [specs/empty-state](specs/empty-state/SPEC.md) |
 
 `test/library.test.ts` refuses a component that is missing its spec, its mockup, its conformance test, its subpath export or its place in the `components` list.
 
@@ -223,6 +226,66 @@ const tiles = [
 - **`ShellSheet`** is a sheet on a phone and a centred 560 px dialog from 1024 px, with the same content. Escape, the scrim and Close close it. It traps focus and gives it back.
 - `HomeColumns` sets the home's sections side by side on a desktop. `grow` lets a screen widen to 44rem from 768 px inside the phone column.
 - "Skip to content" is the first focusable item. The layout is plain CSS media queries, so it works in Next.js and Vite apps alike; the same 1024 px query, read in script, tells the page header and the sheet which form to take.
+
+## Tile grid
+
+The home screen of an app on a phone: a grid of tiles, each an icon (or a picture), a name and at most one count. The spec is [specs/tile-grid/SPEC.md](specs/tile-grid/SPEC.md).
+
+```tsx
+import { TileGrid } from '@supersuit/components/tile-grid'
+import '@supersuit/components/tile-grid/styles.css'
+import '@supersuit/components/empty-state/styles.css'   // no tiles
+import '@supersuit/components/app-shell/styles.css'     // the More folder's sheet
+
+<TileGrid appName="Cofounders" tiles={tiles} size="regular" onHold={(tile) => openMoveSheet(tile)} />
+```
+
+- **It reads the app shell's `tiles`, with the shell's own count rules** (`src/app-shell/tiles.ts`, shared by both): filled when `waiting`, outlined for a total, "99+" over 99 (the screen reader hears the real number), a dot for `new` with no number. Read "Expenses, 2 waiting", "Agenda, 4", "Photos, new".
+- `size="large"` is 2 columns with bigger icons and names. A tile may give a `picture` that fills its square.
+- `folder: 'more'` tiles sit in the More folder ("More, {n} tiles"), which opens the shell's sheet; a tile that waits moves out onto the home.
+- `loading` shows six skeleton tiles. With no tiles it shows the empty state. Inside the app shell from 1024 px it is not drawn: the side menu holds the same tiles.
+- A press held 500 ms, or a right-click, calls `onHold(tile)`; the app draws its own sheet. A drift past 10 px cancels it.
+
+## Photo picker
+
+Pick several photos, see them as a grid, add one caption, and send. The app owns uploading. The spec is [specs/photo-picker/SPEC.md](specs/photo-picker/SPEC.md).
+
+```tsx
+import { PhotoPicker } from '@supersuit/components/photo-picker'
+import '@supersuit/components/photo-picker/styles.css'
+import '@supersuit/components/voice-field/styles.css'
+
+<ShellSheet open={open} title="Add photos" onClose={() => { if (!busy) setOpen(false) }}>
+  <PhotoPicker voice={{ store, id: 'album-caption', transcribe }} max={10} onBusyChange={setBusy}
+    send={async ({ file, key, caption }, progress) => upload(file, { key, caption, onProgress: progress })}
+    onDone={() => setOpen(false)} onCancel={() => setOpen(false)} />
+</ShellSheet>
+```
+
+- **`send(photo, progress)`** is called for three photos at once. It reports progress from 0 to 1 and throws when a photo did not send. "Try {n} again" sends only the failed photos, each with the same `key` on every try.
+- **`max`** is 10 by default. Picks past it are left out, and the line says how many. `max={1}` shows one larger preview and Retake.
+- The caption is one voice field for the batch. The app gives the verb (`verb="Share"`); the default is "Send {n} photos".
+- A photo is made ready before it sends (`readyPhoto`): a JPEG of 25 MB or less goes as it is; anything else is turned the right way up and redrawn as a JPEG, quality 0.92, at most 4096 px. A photo the browser cannot open is left out, and the line says so.
+- From 1024 px the grid has 5 columns and photos can be dropped onto it. While it sends, Escape does nothing, leaving the page asks first, and `onBusyChange(true)` tells the app to keep the sheet open.
+- Not in version 1: keeping picked photos on the phone until they are sent.
+
+## Empty state and status line
+
+One part, two pieces. The spec is [specs/empty-state/SPEC.md](specs/empty-state/SPEC.md).
+
+```tsx
+import { EmptyState, StatusLine } from '@supersuit/components/empty-state'
+import '@supersuit/components/empty-state/styles.css'
+
+<EmptyState size="compact" />                                          // "Nothing yet."
+<EmptyState title="No meetings yet" line="A recording lands here once your machine archives it." icon={<Calendar />} />
+<EmptyState kind="no-results" line="Try fewer words." />
+<StatusLine state={state} text={state === 'failed' ? 'That did not send.' : undefined} offline={!navigator.onLine}
+  onRetry={send} onHidden={() => setState('idle')} />
+```
+
+- **`EmptyState`**: `compact` (one left-aligned line), `full` (centred: an optional icon, a title that is a `<p>`, an optional line, one button at most) or `pane` (a desktop detail pane). No results never shows an icon.
+- **`StatusLine`**: always in the page as a polite live region that keeps 44 px. `working` shows a spinner and one word; `done` a tick, gone after 4 seconds; `failed` the alert icon, the words in `destructive` with `role="alert"`, and a 44 px Try again button. No toasts.
 
 ## Brand themes: `@supersuit/components/theme` and `supersuit-theme`
 
