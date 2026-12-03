@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.2 (2026-12-03)
+
+Found moving the Us template onto 0.7.1 (SupersuitUp/components#2). Nothing else changes.
+
+- **loading:** a busy submit button no longer submits its form twice. While `BusyButton` works (the 400 ms hold included, both `look` values), a tap is cancelled with `preventDefault()`, so `type="submit"` sends the form once.
+
 ## 0.7.1 (2026-12-03)
 
 Found moving the Us template's covenant buttons (48 px pills) onto 0.7.0. Nothing changes for an app that does not pass the new prop.

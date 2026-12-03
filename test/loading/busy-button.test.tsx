@@ -182,3 +182,46 @@ describe('look="app": the app\'s own button shape', () => {
     await act(async () => { send.resolve(); await send.promise })
   })
 })
+
+// SupersuitUp/components#2: "takes one tap" holds inside a form too. While it works (the 400 ms hold included), a
+// tap on a submit BusyButton is cancelled, so the browser does not submit the form a second time.
+describe.each(['library', 'app'] as const)('type="submit", look="%s": one tap, one submit', (look) => {
+  const form = (onClick: () => unknown, onSubmit: () => void) => (
+    <form onSubmit={(e) => { e.preventDefault(); onSubmit() }}>
+      <BusyButton type="submit" look={look} label="Save" working="Saving" onClick={onClick} />
+    </form>
+  )
+
+  it('while the work is pending, more taps do not submit the form', async () => {
+    const send = deferred()
+    const onSubmit = vi.fn()
+    render(form(() => send.promise, onSubmit))
+    const btn = screen.getByRole('button')
+    fireEvent.click(btn)
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    fireEvent.click(btn); fireEvent.click(btn)
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    await act(async () => { send.resolve(); await send.promise })
+  })
+
+  it('during the 400 ms hold after a quick action, more taps do not submit the form', () => {
+    vi.useFakeTimers()
+    const onSubmit = vi.fn()
+    render(form(() => {}, onSubmit))
+    const btn = screen.getByRole('button')
+    fireEvent.click(btn)
+    act(() => { vi.advanceTimersByTime(BUSY_MIN_MS - 1) })
+    fireEvent.click(btn); fireEvent.click(btn)
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    act(() => { vi.advanceTimersByTime(1) })
+    fireEvent.click(btn)
+    expect(onSubmit).toHaveBeenCalledTimes(2)
+  })
+
+  it('held busy from outside, a tap does not submit the form', () => {
+    const onSubmit = vi.fn()
+    render(<form onSubmit={(e) => { e.preventDefault(); onSubmit() }}><BusyButton type="submit" look={look} busy label="Save" working="Saving" /></form>)
+    fireEvent.click(screen.getByRole('button'))
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+})
