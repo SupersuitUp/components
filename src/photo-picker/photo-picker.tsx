@@ -192,7 +192,9 @@ export function videoPoster(file: Blob, o: { timeoutMs?: number; at?: number } =
       if (settled) return
       settled = true
       clearTimeout(timer)
-      if (v) { v.onloadedmetadata = v.onseeked = v.onerror = null; v.removeAttribute('src') }
+      // Let go of the video before freeing its URL: without load() after the src goes, Chromium keeps its pending
+      // range requests against the freed blob and logs ERR_FILE_NOT_FOUND (issue #1).
+      if (v) { v.onloadedmetadata = v.onseeked = v.onerror = null; v.removeAttribute('src'); try { v.load() } catch { /* nothing to let go of */ } }
       unpreview(src)
       resolve({ ...(url ? { url } : {}), ...(seconds != null ? { seconds } : {}) })
     }

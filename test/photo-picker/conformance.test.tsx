@@ -550,3 +550,23 @@ describe('Changed 2026-12-03 (0.6.0): what the Us album upload sheet needs', () 
     }
   })
 })
+
+describe('Issue #1: the default poster lets go of its video before it frees the blob URL', () => {
+  it('finish() removes the src, calls load(), and only then revokes the URL, so Chromium makes no request against a freed blob', async () => {
+    const order: string[] = []
+    vi.stubGlobal('URL', Object.assign(Object.create(URL), {
+      createObjectURL: () => { order.push('create'); return 'blob:poster-1' },
+      revokeObjectURL: (u: string) => { order.push(`revoke ${u}`) },
+    }))
+    const load = vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(function (this: HTMLMediaElement) {
+      order.push(this.hasAttribute('src') ? 'load with src' : 'load')
+    })
+    vi.useFakeTimers()
+    try {
+      const got = videoPoster(new File(['v'], 'a.mov', { type: 'video/quicktime' }), { timeoutMs: 500 })
+      await vi.advanceTimersByTimeAsync(600)
+      expect(await got).toEqual({})
+    } finally { vi.useRealTimers(); load.mockRestore() }
+    expect(order).toEqual(['create', 'load', 'revoke blob:poster-1'])
+  })
+})
