@@ -1,0 +1,133 @@
+/* @supersuit/components/loading: the small pieces of the loading family (spec approved 2026-12-03): the loader's words
+ * and the line size, the shine, slow and offline (Try again, the second line, the saved copy note), skeleton rows,
+ * the busy button, step progress and the working indicator. The page loader's drawings are in page-loader.css.
+ *
+ * Every colour is a theme role (--card, --skeleton, --foreground, --muted-foreground, --secondary, --accent-ink,
+ * --primary, --primary-foreground, --border, --input, --placeholder, --destructive, --ring, --sheen-color), as a
+ * compiled brand theme names them: put `.theme-maison-dawn` or `.theme-maison-night` on any element above. With no
+ * theme, the Maison Dawn values are the fallbacks. The timings are src/loading/timing.ts's; the conformance test
+ * checks they match. Every animation runs under data-motion="moving" only, which a part never sets when the device
+ * asks for less motion.
+ */
+
+/* ---------- the words, the shine, the line size ---------- */
+.ss-load-words {
+  box-sizing: border-box; margin: 0; font-family: var(--font-text, "DM Sans", system-ui, sans-serif); font-size: 15px; line-height: 1.45;
+  color: var(--muted-foreground, #665B4D); overflow-wrap: anywhere; transition: opacity 400ms ease-out;
+}
+.ss-load-words[data-size="page"] { max-width: 42rem; font-size: 17px; }
+.ss-load-words[data-shown="false"] { opacity: 0; }
+.ss-load-words[data-motion="moving"][data-shine][data-shown="true"] {
+  color: transparent;
+  background: linear-gradient(100deg, var(--muted-foreground, #665B4D) 40%, color-mix(in srgb, var(--muted-foreground, #665B4D) 30%, var(--sheen-color, #FFFFFF)) 50%, var(--muted-foreground, #665B4D) 60%) 100% 0 / 250% 100% no-repeat;
+  -webkit-background-clip: text; background-clip: text; animation: ss-load-shine 3.6s ease-in-out infinite;
+}
+@keyframes ss-load-shine { 0% { background-position: 100% 0; } 70%, 100% { background-position: 0% 0; } }
+.ss-load-line { box-sizing: border-box; padding: 14px 16px; }
+.ss-load-line .ss-load-words { font-size: 15px; }
+.ss-load-arrive { animation: ss-load-arrive 220ms ease-out; }
+@keyframes ss-load-arrive { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- slow and offline ---------- */
+.ss-load-second { margin: 4px 0 0; font-family: var(--font-text, "DM Sans", system-ui, sans-serif); font-size: 14px; line-height: 1.4; color: var(--muted-foreground, #665B4D); }
+.ss-load-retry {
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; min-height: 44px; margin: 12px 0 0; padding: 0 16px;
+  border: 0; border-radius: 999px; background: var(--card, #FAF7F2); box-shadow: inset 0 0 0 1px var(--input, #C5B399);
+  color: var(--foreground, #2A231B); font-family: var(--font-text, "DM Sans", system-ui, sans-serif); font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.ss-load-retry:focus { outline: none; }
+.ss-load-retry:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
+.ss-load-wait { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.ss-load-saved {
+  box-sizing: border-box; display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 10px 12px; border-radius: 12px;
+  background: var(--card, #FAF7F2); box-shadow: inset 0 0 0 1px var(--border, #D9CDBB);
+  font-family: var(--font-text, "DM Sans", system-ui, sans-serif); font-size: 14px; line-height: 1.4;
+}
+.ss-load-saved-words { flex: 1; min-width: 0; color: var(--muted-foreground, #665B4D); overflow-wrap: anywhere; }
+.ss-load-saved .ss-load-retry { flex: none; margin: 0; }
+
+/* ---------- skeleton rows: the Row's own sizes, so nothing moves when the rows arrive ---------- */
+.ss-skel { min-width: 0; }
+.ss-skel > .ss-load-wait { padding: 0 16px 10px; }
+.ss-skel > .ss-load-wait > .ss-load-retry { margin-top: 8px; }
+.ss-skel-rows { list-style: none; margin: 0; padding: 0; }
+.ss-skel-rows[data-look="card"] { background: var(--card, #FAF7F2); border-radius: 18px; box-shadow: 0 0 0 1px var(--border, #D9CDBB); overflow: hidden; }
+.ss-skel-rows[data-look="pane"] { background: transparent; }
+.ss-skel-row { position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px 8px 16px; }
+.ss-skel-row + .ss-skel-row::before { content: ""; position: absolute; top: 0; right: 0; left: 16px; height: 1px; background: var(--border, #D9CDBB); }
+.ss-skel-rows[data-lead] .ss-skel-row + .ss-skel-row::before { left: 68px; }
+.ss-skel-bar { display: block; background: var(--skeleton, #E6D6C2); }
+.ss-skel-rows[data-motion="moving"] .ss-skel-bar {
+  background: linear-gradient(100deg, var(--skeleton, #E6D6C2) 40%, color-mix(in srgb, var(--skeleton, #E6D6C2), var(--sheen-color, #FFFFFF) 35%) 50%, var(--skeleton, #E6D6C2) 60%) 100% 0 / 250% 100% no-repeat;
+  animation: ss-load-shine 3.6s ease-in-out infinite;
+}
+.ss-skel-lead { flex: none; width: 40px; height: 40px; border-radius: 50%; }
+.ss-skel-lead[data-lead="icon"] { border-radius: 12px; }
+.ss-skel-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ss-skel-title { display: flex; align-items: center; height: 22px; }
+.ss-skel-title > .ss-skel-bar { height: 12px; border-radius: 6px; width: var(--w); }
+.ss-skel-second { display: flex; align-items: center; height: 19px; }
+.ss-skel-second > .ss-skel-bar { height: 10px; border-radius: 5px; width: var(--w); }
+.ss-skel-end { flex: none; width: 32px; height: 10px; border-radius: 5px; }
+.ss-skel-end[data-end="count"] { width: 22px; height: 22px; border-radius: 50%; }
+
+/* ---------- the busy button: both labels in one grid cell, so it is always as wide as the wider ---------- */
+.ss-busy {
+  box-sizing: border-box; display: inline-grid; place-items: center; min-height: 44px; margin: 0; padding: 0 16px; border: 0; border-radius: 14px;
+  font-family: var(--font-text, "DM Sans", system-ui, sans-serif); font-size: 15px; font-weight: 600; line-height: 1; cursor: pointer;
+  background: var(--primary, #22324A); color: var(--primary-foreground, #F3EDE3);
+}
+.ss-busy[data-kind="quiet"] { background: var(--card, #FAF7F2); color: var(--foreground, #2A231B); box-shadow: inset 0 0 0 1px var(--input, #C5B399); }
+.ss-busy[data-full] { display: grid; width: 100%; }
+.ss-busy > span { grid-area: 1 / 1; white-space: nowrap; }
+.ss-busy-work { visibility: hidden; }
+.ss-busy[aria-busy="true"] { cursor: progress; }
+.ss-busy[aria-busy="true"] .ss-busy-label { visibility: hidden; }
+.ss-busy[aria-busy="true"] .ss-busy-work { visibility: visible; opacity: 0.82; }
+.ss-busy:focus { outline: none; }
+.ss-busy:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
+.ss-busy-status { margin-top: 8px; }
+
+/* ---------- step progress ---------- */
+.ss-steps { box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; max-width: 32rem; min-width: 0; font-family: var(--font-text, "DM Sans", system-ui, sans-serif); }
+.ss-steps-line { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 15px; line-height: 1.4; color: var(--foreground, #2A231B); }
+.ss-steps-count { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ss-steps-doing { min-width: 0; color: var(--muted-foreground, #665B4D); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ss-steps-icon { flex: none; width: 18px; height: 18px; color: var(--accent-ink, #2B3B50); }
+.ss-steps[data-state="failed"] .ss-steps-line { color: var(--destructive, #9F4B3F); }
+.ss-steps[data-state="failed"] .ss-steps-icon { color: var(--destructive, #9F4B3F); }
+.ss-steps-bar { position: relative; height: 4px; border-radius: 2px; background: var(--border, #D9CDBB); overflow: hidden; }
+.ss-steps-bar > i { position: absolute; top: 0; bottom: 0; left: 0; width: var(--p, 0%); border-radius: 2px; background: var(--accent-ink, #2B3B50); transition: width 300ms ease-out; }
+.ss-steps-bar[data-unknown] > i { width: 30%; }
+.ss-steps-bar[data-unknown][data-motion="moving"] > i { animation: ss-load-slide 1.4s ease-in-out infinite; }
+.ss-steps-bar[data-motion="still"] > i { transition: none; }
+@keyframes ss-load-slide { from { left: -30%; } to { left: 100%; } }
+.ss-steps .ss-load-retry { margin-top: 4px; }
+
+/* ---------- the working indicator ---------- */
+.ss-working {
+  box-sizing: border-box; flex: none; display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-text, "DM Sans", system-ui, sans-serif);
+  font-size: 13px; line-height: 18px; color: var(--muted-foreground, #665B4D); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.ss-working[data-state="stopped"] { color: var(--destructive, #9F4B3F); }
+.ss-working-mark { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-ink, #2B3B50); }
+.ss-working[data-state="running"][data-motion="moving"] .ss-working-mark::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--accent-ink, #2B3B50); animation: ss-load-ring 2s ease-out infinite;
+}
+@keyframes ss-load-ring { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(2.5); opacity: 0; } }
+.ss-working[data-state="starting"] .ss-working-mark, .ss-working[data-state="waiting"] .ss-working-mark { background: none; box-shadow: inset 0 0 0 1.5px var(--accent-ink, #2B3B50); }
+.ss-working[data-state="waiting"] .ss-working-mark::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent-ink, #2B3B50); }
+.ss-working[data-state="quiet"] .ss-working-mark { background: var(--placeholder, #A39C93); }
+.ss-working-icon { flex: none; width: 14px; height: 14px; color: var(--accent-ink, #2B3B50); }
+.ss-working[data-state="stopped"] .ss-working-icon { color: var(--destructive, #9F4B3F); }
+/* In a bar (a screen header that is a size container): the mark alone below 360 px of room, the words in its title. */
+@container (max-width: 359.98px) { .ss-working[data-in="bar"] .ss-working-words { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-load-words { color: var(--muted-foreground, #665B4D) !important; background: none !important; animation: none !important; transition: none !important; }
+  .ss-skel-bar { background: var(--skeleton, #E6D6C2) !important; animation: none !important; }
+  .ss-steps-bar > i { transition: none !important; animation: none !important; }
+  .ss-working-mark::after { display: none !important; }
+  .ss-load-arrive { animation: none !important; }
+}
