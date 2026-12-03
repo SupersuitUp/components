@@ -9,3 +9,4 @@ export { PageLoader, LoaderLine, DRAWINGS, SHEET_LINES, INK_LINES, type Drawing,
 export { SkeletonRows, type SkeletonRowsProps } from './skeleton-rows.js'
 export { BusyButton, type BusyButtonProps } from './busy-button.js'
 export { StepProgress, type StepProgressProps } from './step-progress.js'
+export { WorkingIndicator, WorkingLiveRegion, workingWords, type WorkingState, type WorkingIndicatorProps, type WorkingLiveRegionProps } from './working.js'

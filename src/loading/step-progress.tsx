@@ -66,7 +66,7 @@ export function StepProgress(p: StepProgressProps) {
         {w.rest && <>{' '}<span className="ss-steps-rest">{w.rest}</span></>}
         {doing && <span className="ss-steps-doing">{doing}</span>}
       </div>
-      <span className="ss-steps-live" aria-live="polite">{spoken}</span>
+      <span className="ss-load-sr" aria-live="polite">{spoken}</span>
       <div className="ss-steps-bar" role="progressbar" data-motion={motion} data-unknown={known ? undefined : ''}
         aria-valuemin={0} aria-valuemax={known ? p.total : undefined} aria-valuenow={known ? p.done : undefined}
         aria-valuetext={doing ? `${line}, ${doing.charAt(0).toLowerCase()}${doing.slice(1)}` : line}>

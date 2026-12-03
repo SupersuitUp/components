@@ -103,7 +103,7 @@
 .ss-steps-bar[data-motion="still"] > i { transition: none; }
 @keyframes ss-load-slide { from { left: -30%; } to { left: 100%; } }
 .ss-steps .ss-load-retry { margin-top: 4px; }
-.ss-steps-live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.ss-load-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 /* ---------- the working indicator ---------- */
 .ss-working {
