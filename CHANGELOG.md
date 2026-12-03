@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.1 (2026-12-03)
+
+Found moving the Us template's album upload sheet onto 0.6.0, where the album's own fields pushed the Add button below the fold at 390 px. No prop changes meaning.
+
+- **photo-picker:**
+  - The status line, the `sendBlocked` reason and the buttons are one action row that sticks to the foot of the sheet's or dialog's scroll area, at every width, on the part's own background, with a short fade above it and a strip below it that covers the foot padding and the phone's safe area. The status line moves down into the row, under the caption and `fields`.
+  - When the photos fill their rows (4 on a phone, 5 in a dialog), Add more is a text button beside the count line instead of a grid row of its own. Same name, same action, at least 44 px tall.
+  - A video tile with a poster frame carries a small play mark in its middle, so it reads as a video.
+  - The default poster calls `load()` after it removes the video's source and before it frees the blob URL, so Chromium no longer logs `net::ERR_FILE_NOT_FOUND` for every picked video (fixes #1).
+- **Demo:** the photo-picker demo opens the shell's sheet in a 390 px phone frame (its dialog from 1024 px) with the Us album's fields, in Maison Dawn and Maison Night, so the sticky action row, the compact Add more and the play mark can be seen.
+
 ## 0.6.0 (2026-12-03)
 
 What the Us template's album upload sheet needs to move onto the photo picker with nothing worse for people. Every change is additive: no existing prop changes meaning.

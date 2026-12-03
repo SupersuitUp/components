@@ -3,10 +3,12 @@
 // Nothing here touches a network. Every `send` is a fake: a timer that reports progress, then resolves or throws. The
 // photos are drawn on a canvas in the page. Each fixed state picks its photos (and presses Send) by itself on load;
 // the first picker is live: pick your own photos and send them to the fake.
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../../src/photo-picker/styles.css'
 import '../../src/voice-field/styles.css'
+import '../../src/app-shell/styles.css'
+import { ShellSheet } from '../../src/app-shell/index.js'
 import { compileTheme } from '../../src/theme/compile.ts'
 import dawn from '../../themes/maison-dawn.theme.json'
 import night from '../../themes/maison-night.theme.json'
@@ -16,6 +18,15 @@ const style = document.createElement('style')
 style.textContent = compileTheme(dawn as never).css + compileTheme(night as never).css
   + '.demo-cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 0 24px; align-items: start; }'
   + '.demo-panel { max-width: 560px; background: var(--popover, var(--card)); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }'
+  // A phone's screen, 390 x 700, that keeps the shell's fixed sheet inside it (a transform makes it the sheet's frame).
+  + '.demo-phone { position: relative; width: min(100%, 390px); height: 700px; transform: translateZ(0); overflow: hidden; border: 1px solid var(--border); border-radius: 28px; background: var(--muted); }'
+  + '@media (min-width: 1024px) { .demo-phone { width: 100%; height: 640px; border-radius: 18px; } }'
+  + '.demo-phone .ss-sheet { max-height: 92%; } .demo-phone .ss-sheet[data-form="dialog"] { max-height: 86%; }'
+  + '.demo-moments { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; border: 0; }'
+  + '.demo-moments legend, .demo-label { padding: 0; margin: 8px 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted-foreground); }'
+  + '.demo-moments label { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--border); font-size: 16px; }'
+  + '.demo-moments label .demo-date { margin-left: auto; color: var(--muted-foreground); font-size: 14px; }'
+  + '.demo-input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 16px; border: 1px solid var(--input); border-radius: 16px; background: var(--field, #fff); color: var(--foreground); font: inherit; font-size: 16px; }'
   + '.demo-panel h2 { margin: 0; padding: 14px 16px 0; font: 26px/1.15 var(--font-display, serif); font-weight: 400; }'
 document.head.appendChild(style)
 
@@ -104,6 +115,59 @@ function Fields() {
   )
 }
 
+/** The Us album's own fields, which pushed the Add button below the fold before 0.6.1: where to add, then a title, a
+ *  date and a place for a new moment. Add stays held until the new moment has a title. */
+const MOMENTS = [['A slow Saturday at the lake', 'Dec 1'], ['Dinner at home', 'Nov 24'], ['The farmers market', 'Nov 3']]
+function AlbumFields({ title, setTitle }: { title: string; setTitle: (t: string) => void }) {
+  const [to, setTo] = useState('new')
+  const id = useId()
+  return (
+    <>
+      <fieldset className="demo-moments">
+        <legend>Add to</legend>
+        {MOMENTS.map(([name, date]) => (
+          <label key={name}><input type="radio" name={`${id}to`} checked={to === name} onChange={() => setTo(name)} /><span>{name}</span><span className="demo-date">{date}</span></label>
+        ))}
+        <label><input type="radio" name={`${id}to`} checked={to === 'new'} onChange={() => setTo('new')} /><span>New moment</span></label>
+      </fieldset>
+      {to === 'new' && <>
+        <label className="demo-label" htmlFor={`${id}title`}>Title</label>
+        <input id={`${id}title`} className="demo-input" placeholder="Name this moment" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <label className="demo-label" htmlFor={`${id}date`}>Date</label>
+        <input id={`${id}date`} className="demo-input" type="date" defaultValue="2026-12-03" />
+        <label className="demo-label" htmlFor={`${id}place`}>Place</label>
+        <input id={`${id}place`} className="demo-input" placeholder="Optional" />
+      </>}
+    </>
+  )
+}
+
+/** The shell's sheet (its dialog from 1024 px) inside a phone's screen, holding a picker whose fields are taller than
+ *  the sheet: the action row (the line, the reason, Add) stays at the sheet's foot while the rest scrolls under it.
+ *  Four tiles fill the phone row, so Add more sits beside the count line, and the clip's tile shows its play mark. */
+function AlbumSheet() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [title, setTitle] = useState('')
+  useEffect(() => {
+    void (async () => {
+      for (let i = 0; i < 50 && !ref.current?.querySelector('.ss-photos-input'); i++) await wait(40)
+      if (ref.current) await pick(ref.current, [...await photos(3, 1), await clip('Dusk.mp4', 'video/mp4')])
+    })()
+  }, [])
+  return (
+    <div style={{ minWidth: 0 }}>
+      <p style={{ margin: '22px 0 8px', fontWeight: 600, fontSize: 14 }}>Sticky actions (0.6.1): the app's fields are taller than the sheet; Add stays in view</p>
+      <div className="demo-phone" ref={ref}>
+        <ShellSheet open title="Add photos and videos" onClose={() => {}}>
+          <PhotoPicker send={liveSend} verb="Add" accept="image/*,video/*" caption={false}
+            sendBlocked={title.trim() ? undefined : 'Name the new moment first.'}
+            fields={<AlbumFields title={title} setTitle={setTitle} />} />
+        </ShellSheet>
+      </div>
+    </div>
+  )
+}
+
 function Band({ theme, children }: { theme: string; children?: ReactNode }) {
   return (
     <section className={theme} style={{ background: 'var(--background)', color: 'var(--foreground)', padding: '4px 16px 32px' }}>
@@ -148,10 +212,12 @@ function App() {
   return (
     <>
       <Band theme="theme-maison-dawn vf-theme-dawn">
+        <AlbumSheet />
         <Panel head="4 Focus on remove: Remove photo 2" play={focusRemove} />
         <Panel head="10 Desktop, three photos dragged over (from 1024 px)" play={dragOver} />
       </Band>
       <Band theme="theme-maison-night">
+        <AlbumSheet />
         <Panel head="Night caption: a typed caption, brand theme only" play={async (r) => {
           await pick(r, await photos(2, 3))
           const box = r.querySelector<HTMLTextAreaElement>('.ss-photos-caption textarea, .ss-photos-caption input')

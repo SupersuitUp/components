@@ -390,7 +390,9 @@ describe('Changed 2026-12-03: the gaps found moving the First Years and Us templ
     const fields = box.closest('.ss-photos-fields') as HTMLElement
     expect(fields).not.toBeNull()
     expect(fields.previousElementSibling?.className).toBe('ss-photos-caption')
-    expect(fields.nextElementSibling?.className).toBe('ss-photos-buttons')
+    // Since 0.6.1 the buttons sit in the sticky action row, right after the app's fields.
+    expect(fields.nextElementSibling?.className).toBe('ss-photos-actions')
+    expect(fields.nextElementSibling?.querySelector('.ss-photos-buttons')).not.toBeNull()
   })
 })
 
@@ -548,6 +550,110 @@ describe('Changed 2026-12-03 (0.6.0): what the Us album upload sheet needs', () 
       expect(caption, vf).toContain(`--vf-${vf}: var(--${role}, var(--ss-vf-${vf}))`)
       expect(rule('.ss-photos'), vf).toContain(`--ss-vf-${vf}: var(--vf-${vf})`)
     }
+  })
+})
+
+describe('Changed 2026-12-03 (sticky actions, 0.6.1): the buttons stay in view on a phone', () => {
+  const actions = () => document.querySelector('.ss-photos-actions') as HTMLElement
+  const inGrid = () => screen.getByRole('list', { name: 'Chosen photos' }).querySelector('.ss-photos-more')
+
+  it('k. the status line, the reason Send is held and the buttons are one action row, the part\'s last child, under the caption and the fields', async () => {
+    render(picker({ sendBlocked: 'Pick a moment first.', fields: <label><input type="checkbox" /> Just us</label> }))
+    await pick(photos(2))
+    const row = actions()
+    expect(row).not.toBeNull()
+    expect(row.parentElement?.lastElementChild).toBe(row)
+    expect(row.previousElementSibling?.className).toBe('ss-photos-fields')
+    expect(row.contains(line())).toBe(true)
+    expect(row.contains(screen.getByText('Pick a moment first.'))).toBe(true)
+    expect(row.contains(screen.getByRole('button', { name: 'Send 2 photos' }))).toBe(true)
+    expect(row.contains(screen.getByRole('button', { name: 'Cancel' }))).toBe(true)
+    // The line still speaks for itself, and a failure is still an alert.
+    expect(line().getAttribute('aria-live')).toBe('polite')
+  })
+
+  it('k. the action row is there while sending, after a failure and when all are sent; never before anything is picked', async () => {
+    render(picker())
+    expect(actions()).toBeNull()
+    const m = manualSend()
+    cleanup()
+    render(picker({ send: m.send }))
+    await pick(photos(2))
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Send 2 photos' })) })
+    expect(actions().contains(screen.getByRole('button', { name: '0 of 2 sent' }))).toBe(true)
+    expect(actions().contains(screen.getByText('Keep this open until it finishes.'))).toBe(true)
+    await act(async () => { m.calls[0].ok(); m.calls[1].fail() })
+    expect(actions().contains(screen.getByRole('alert'))).toBe(true)
+    expect(actions().contains(screen.getByRole('button', { name: 'Try 1 again' }))).toBe(true)
+  })
+
+  it('k. the action row sticks to the foot of the scroll area, on the picker\'s own background, and covers the strip under it down to the safe area', () => {
+    const r = rule('.ss-photos-actions')
+    expect(r).toMatch(/position: sticky/)
+    expect(r).toMatch(/bottom: 0/)
+    expect(r).toMatch(/background: var\(--popover/)
+    expect(r).toMatch(/z-index: \d/)
+    // It reaches across the part's 16 px side padding, so nothing shows past its edges as the grid scrolls under it.
+    expect(r).toMatch(/margin: 0 -16px/)
+    expect(r).toMatch(/padding: [^;]*16px/)
+    const under = rule('.ss-photos-actions::after')
+    expect(under).toMatch(/top: 100%/)
+    expect(under).toMatch(/env\(safe-area-inset-bottom/)
+    expect(under).toMatch(/background: var\(--popover/)
+  })
+
+  it('l. Add more is a cell only where it shares a row: when the photos fill their rows it is a text button beside the count, still "Add more"', async () => {
+    render(picker())
+    await pick(photos(3))
+    // 3 photos on a 4-column phone grid: Add more fills the fourth cell.
+    expect(inGrid()).not.toBeNull()
+    await pick([photo(4)])
+    // 4 photos fill the row: Add more would sit alone in a row of its own, so it moves beside the count line.
+    expect(inGrid()).toBeNull()
+    const more = screen.getByRole('button', { name: 'Add more' })
+    expect(actions().contains(more)).toBe(true)
+    expect(more.dataset.form).toBe('inline')
+    expect(line()).toHaveTextContent('4 photos')
+    expect(more.closest('.ss-photos-status')?.contains(line())).toBe(true)
+    expect(line().contains(more)).toBe(false)
+    const click = vi.spyOn(input(), 'click')
+    fireEvent.click(more)
+    expect(click).toHaveBeenCalled()
+    expect(rule('.ss-photos-more[data-form="inline"]')).toMatch(/min-height: 44px/)
+    expect(rule('.ss-photos-more[data-form="inline"]')).toMatch(/aspect-ratio: auto/)
+    // A remove brings the cell back; focus still lands on Add more after the last remove in a row.
+    fireEvent.click(screen.getByRole('button', { name: 'Remove photo 4' }))
+    expect(inGrid()).not.toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Add more' }))
+    // Eight fill two rows: inline again. At the limit there is no Add more at all.
+    await pick(photos(4))
+    expect(inGrid()).not.toBeNull()
+    await pick([photo(9)])
+    expect(inGrid()).toBeNull()
+    expect(screen.getByRole('button', { name: 'Add more' }).dataset.form).toBe('inline')
+  })
+
+  it('l. in a desktop dialog the rows are 5 wide: 4 photos keep the cell, 5 move it beside the count', async () => {
+    windowWidth(1440)
+    render(<AppShell appName="Us" tiles={[]}>{picker()}</AppShell>)
+    await pick(photos(4))
+    expect(inGrid()).not.toBeNull()
+    await pick([photo(5)])
+    expect(inGrid()).toBeNull()
+    expect(screen.getByRole('button', { name: 'Add more' }).dataset.form).toBe('inline')
+  })
+
+  it('m. a video tile with a poster frame carries a small play mark, so it reads as a video; with no frame the icon already says so', async () => {
+    const poster = vi.fn(async (f: File) => (f.name === 'a.mov' ? { url: 'data:image/jpeg;base64,AAAA', seconds: 6 } : {}))
+    render(picker({ accept: 'image/*,video/*', poster }))
+    await pick([new File(['v'], 'a.mov', { type: 'video/quicktime' }), new File(['v'], 'b.mov', { type: 'video/quicktime' }), photo(3)])
+    const framed = await screen.findByRole('img', { name: 'Video 1, 0:06' })
+    const mark = framed.querySelector('.ss-photos-play') as HTMLElement
+    expect(mark).not.toBeNull()
+    expect(mark.getAttribute('aria-hidden')).toBe('true')
+    expect(screen.getByRole('img', { name: 'Video 2' }).querySelector('.ss-photos-play')).toBeNull()
+    expect(rule('.ss-photos-play')).toMatch(/var\(--popover/)
+    expect(rule('.ss-photos-play')).toMatch(/pointer-events: none/)
   })
 })
 

@@ -208,3 +208,19 @@ Additive, found moving the Us template's album upload sheet onto the library. Ev
 | --- | --- |
 | Send held off | the app's reason, as given |
 | A video's name in the grid, with its length known | Video {n}, {length} |
+
+## Changed 2026-12-03 (sticky actions): the buttons stay in view (0.6.1)
+
+Found moving the Us template's album upload sheet onto 0.6.0: at 390 px the album's own fields (where to add, a title, a date, a place) pushed the Add button below the fold, where the old hand-rolled sheet had kept it in view. The approved parts and both changes of 2026-12-03 stand, except where this section says it replaces a line. No new prop; nothing changes for an app with no fields.
+
+- **The action row.** The status line (the count line, the left-out and failure lines, "Keep this open until it finishes.", "Sent {n} photos."), the reason Send is held (`sendBlocked`) and the buttons are one row at the foot of the part, under the caption and the app's `fields`. This replaces the order in Anatomy, where the count line sat between the grid and the caption. The line keeps `aria-live="polite"`, and a failure line is still `role="alert"`.
+- **It sticks.** The row sticks to the foot of the scroll area it sits in (the shell's sheet on a phone, its dialog from 1024 px), at every width, so Send, the reason and the line stay in view while the grid and the fields scroll under it. It draws on the part's background (`popover`), reaches across the part's 16 px side padding, fades the content above it over 12 px, and covers the strip under it (the part's 16 px foot and the phone's safe area, `env(safe-area-inset-bottom)`), so nothing shows beneath the buttons. With nothing picked there is no row: the Add photos button and the hint stand alone, as before.
+- **Add more, compact.** Add more is a cell only when it shares a row with photos. When the photos fill their rows (4, 8 on a phone; 5, 10 in a dialog), a cell would start a row of its own, so Add more is a text button at the right of the status line instead: the plus and "Add more", in `accent-ink`, 14 px semibold, at least 44 px tall, with the same name and the same action. Hidden at the limit, as before. Focus after a remove still goes to it when no remove button is left after the removed photo.
+- **A play mark.** A video tile that shows its poster frame carries a small play mark in its middle, so the frame reads as a video: a 28 px `popover` circle with a 12 px `foreground` triangle, hidden from a screen reader (the tile is already read "Video {n}, {length}") and never in the way of a tap. A video tile with no frame shows the video icon, which already says so.
+- **The default poster lets go of its video** (issue #1). After drawing the frame, or giving up, it removes the video's source and calls `load()` before it frees the file's URL, so the browser makes no more requests against it (Chromium logged `ERR_FILE_NOT_FOUND`).
+
+| Part | Size |
+| --- | --- |
+| Action row | sticks to the foot of the scroll area; `popover`; 4 px top padding, 8 px between the line, the reason and the buttons; a 12 px fade above it |
+| Add more, beside the line | at least 44 px tall; 14 px semibold; an 18 px plus; no edge |
+| Play mark | 28 px `popover` circle in the middle of the tile; 12 px triangle |
