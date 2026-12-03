@@ -30,7 +30,10 @@ export interface BackRevealRule<S extends { shown: boolean } = { shown: boolean 
 export interface HeaderAction {
   label: string
   icon: ReactNode
+  /** A link, drawn with `linkAs`, in place of a button (2026-12-03: the Continent and Sheets screens wanted links). */
   href?: string
+  /** The link leaves the app: a plain `<a>` that opens in a new tab, with `rel="noopener noreferrer"`. */
+  external?: boolean
   onClick?: () => void
 }
 export interface MenuItem {
@@ -55,6 +58,9 @@ export interface PageHeaderProps {
   pane?: 'list' | 'detail'
   /** A screen deeper than its tile with no list beside it: on a desktop, a "‹ Parent" crumb before the title. */
   deep?: boolean
+  /** The title is read by a screen reader but not drawn under the back row on a phone (a photo, a welcome screen). The
+   *  desktop title row keeps it. Added 2026-12-03 (found moving the First Years template). */
+  quietTitle?: boolean
   /** The floating Back's rule. Pass `@supersuit/home-screen-app` (or its two functions). Without it, nothing floats. */
   backReveal?: BackRevealRule<any>
   /** The link component, e.g. Next.js `Link`. Default `a`. */
@@ -137,6 +143,9 @@ function More({ w, items }: { w: PageHeaderWords; items: MenuItem[] }) {
 
 function Action({ a, Link }: { a: HeaderAction; Link: ElementType }) {
   const inner = <>{a.icon}<span className="ss-ph-action-word">{a.label}</span></>
+  if (a.href != null && a.external) {
+    return <a href={a.href} target="_blank" rel="noopener noreferrer" className="ss-ph-action" aria-label={a.label} onClick={a.onClick}>{inner}</a>
+  }
   return a.href != null
     ? <Link href={a.href} className="ss-ph-action" aria-label={a.label} onClick={a.onClick}>{inner}</Link>
     : <button type="button" className="ss-ph-action" aria-label={a.label} onClick={a.onClick}>{inner}</button>
@@ -179,7 +188,7 @@ export function PageHeader(p: PageHeaderProps) {
     )
   }
   return (
-    <header className={cls} data-form="phone" data-pane={p.pane}>
+    <header className={cls} data-form="phone" data-pane={p.pane} data-quiet={p.quietTitle ? '' : undefined}>
       <div className="ss-ph-row">
         {p.back
           ? <Link href={p.back.href} className="ss-ph-back" aria-label={backName}><ChevronLeft />{p.back.label ?? w.back}</Link>

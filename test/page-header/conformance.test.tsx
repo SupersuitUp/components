@@ -199,3 +199,42 @@ describe('the list pane keeps its title readable (screenshot 2026-12-02: "Meetin
     expect(css).toMatch(/\[data-pane="list"\] \.ss-ph-action-word \{ position: absolute;[^}]*clip: rect\(0 0 0 0\)/)
   })
 })
+
+describe('Changed 2026-12-03: actions may be links (gap found moving the Continent template)', () => {
+  const NextLink = ({ href, ...rest }: any) => <a href={href} {...rest} data-next="" />
+
+  it('an action with href is a link drawn with linkAs, named by its label; one without is a button', () => {
+    render(<Phone><PageHeader title="Sheets" back={{ href: '/' }} linkAs={NextLink}
+      actions={[{ label: 'Open the log', icon: <svg />, href: '/sheets?log=1' }, edit]} /></Phone>)
+    const log = screen.getByRole('link', { name: 'Open the log' })
+    expect(log.getAttribute('href')).toBe('/sheets?log=1')
+    expect(log.hasAttribute('data-next')).toBe(true)
+    expect(log.className).toContain('ss-ph-action')
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument()
+  })
+
+  it('an external link opens in a new tab as a plain <a>, with rel="noopener noreferrer"', () => {
+    render(<Desk><PageHeader title="Sheets" back={{ href: '/' }} linkAs={NextLink}
+      actions={[{ label: 'Open the sheet', icon: <svg />, href: 'https://docs.example.com/sheet', external: true }]} /></Desk>)
+    const sheet = screen.getByRole('link', { name: 'Open the sheet' })
+    expect(sheet.getAttribute('target')).toBe('_blank')
+    expect(sheet.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(sheet.hasAttribute('data-next')).toBe(false)
+    expect(sheet).toHaveTextContent('Open the sheet')
+  })
+})
+
+describe('Changed 2026-12-03: a quiet title (gap found moving the First Years template)', () => {
+  it('quietTitle keeps the h1 for a screen reader and hides it from sight on a phone; the desktop title row keeps it', () => {
+    const { container, unmount } = render(<Phone><PageHeader title="Moment" back={{ href: '/' }} quietTitle /></Phone>)
+    expect(screen.getByRole('heading', { level: 1, name: 'Moment' })).toBeInTheDocument()
+    expect(container.querySelector('.ss-ph')!.hasAttribute('data-quiet')).toBe(true)
+    unmount()
+    const desk = render(<Desk><PageHeader title="Moment" back={{ href: '/' }} quietTitle /></Desk>)
+    expect(desk.container.querySelector('.ss-ph')!.hasAttribute('data-quiet')).toBe(false)
+    desk.unmount()
+    expect(rule('.ss-ph[data-quiet] .ss-ph-title')).toMatch(/position: absolute;[^}]*clip: rect\(0 0 0 0\)/)
+    const plain = render(<Phone><PageHeader title="Notes" back={{ href: '/' }} /></Phone>)
+    expect(plain.container.querySelector('.ss-ph')!.hasAttribute('data-quiet')).toBe(false)
+  })
+})

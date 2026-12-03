@@ -115,3 +115,10 @@ The floating rule stays in `@supersuit/home-screen-app` (`backReveal`, `backReve
 2. **Title placement on a phone:** under the back row (as today, drawn), or inside the row? Recommended: under the row, as today.
 3. **The More menu's items:** fixed (Suggest a change, My suggestions) with app items above them, or fully set by the app? Recommended: fixed at the bottom, app items above.
 4. **The desktop screen action:** a filled pill with a word (drawn), or the phone's icon button? Recommended: the pill. A desktop has room for the word.
+
+## Changed 2026-12-03
+
+Additive, found moving the Continent and First Years templates onto the library. The approved parts above stand.
+
+- **A screen action may be a link.** An action with `href` is a link drawn with the app's `linkAs` (Next.js `Link`), named by its label, with the same look as the button: a 44 px icon on a phone, a filled pill with its word on a desktop. One without `href` is a button. `external: true` makes it a plain `<a>` that opens in a new tab with `rel="noopener noreferrer"` (a spreadsheet on another site, say). Links with `href` were already drawn in 0.4.0, but they were not in this spec or its test.
+- **A quiet title.** `quietTitle` keeps the title as the screen's `h1` for a screen reader and does not draw it under the back row on a phone (a photo, or a welcome screen whose picture says it). The desktop title row keeps it, because the row needs its name. It replaces the First Years template's own quiet-title class.
