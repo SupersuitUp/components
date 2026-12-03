@@ -3,5 +3,6 @@
 //   import '@supersuit/components/photo-picker/styles.css'
 export {
   PhotoPicker, defaultPhotoPickerWords, readyPhoto, canRead, MAX_PHOTOS, SEND_AT_ONCE, READY_EDGE, READY_QUALITY, READY_MAX_BYTES,
-  type PhotoPickerProps, type PhotoPickerWords, type PhotoToSend, type SendPhoto,
+  accepts, isVideo, videoPoster, videoLength, VIDEO_TYPES, POSTER_TIMEOUT_MS, PHOTOS_ONLY,
+  type PhotoPickerProps, type PhotoPickerWords, type PhotoToSend, type SendPhoto, type VideoPoster,
 } from './photo-picker.js'

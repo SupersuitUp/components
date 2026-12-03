@@ -12,6 +12,17 @@
 .ss-photos {
   position: relative; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px;
   font-family: var(--font-text, "DM Sans", system-ui, sans-serif); color: var(--foreground, #2A231B);
+  /* The voice field's own colours as they reach the part, kept so the caption can fall back to them (below). */
+  --ss-vf-field: var(--vf-field);
+  --ss-vf-card: var(--vf-card);
+  --ss-vf-text: var(--vf-text);
+  --ss-vf-mute: var(--vf-mute);
+  --ss-vf-placeholder: var(--vf-placeholder);
+  --ss-vf-border: var(--vf-border);
+  --ss-vf-line: var(--vf-line);
+  --ss-vf-accent: var(--vf-accent);
+  --ss-vf-filled: var(--vf-filled);
+  --ss-vf-on-filled: var(--vf-on-filled);
 }
 .ss-photos :focus { outline: none; }
 .ss-photos :focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
@@ -38,6 +49,14 @@
 .ss-photos-video {
   box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 100%;
   padding: 8px; color: var(--muted-foreground, #665B4D); text-align: center;
+}
+/* A video's poster frame, when the browser drew one quickly (2026-12-03, 0.6.0); its length, when known. */
+.ss-photos-video[data-poster] { position: relative; padding: 0; }
+.ss-photos-video img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ss-photos-length {
+  position: absolute; left: 5px; top: 5px; box-sizing: border-box; min-height: 20px; padding: 2px 6px; border-radius: 999px;
+  background: var(--popover, #FAF7F2); color: var(--foreground, #2A231B); font-size: 11px; font-weight: 600; line-height: 16px; font-variant-numeric: tabular-nums;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
 }
 .ss-photos-name { max-width: 100%; font-size: 11px; line-height: 1.2; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ss-photos-remove {
@@ -71,6 +90,20 @@
 /* ---------- the line, the caption and the buttons ---------- */
 .ss-photos-line { min-height: 20px; margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted-foreground, #665B4D); }
 .ss-photos-line[data-tone="destructive"] { color: var(--destructive, #9F4B3F); }
+/* The caption takes the brand theme's colours (2026-12-03, 0.6.0): in Maison Night its box is dark, whatever
+ * voice-field theme class is (or is not) on the page. With no brand theme, it keeps the voice field's own theme. */
+.ss-photos-caption {
+  --vf-field: var(--field, var(--ss-vf-field));
+  --vf-card: var(--card, var(--ss-vf-card));
+  --vf-text: var(--foreground, var(--ss-vf-text));
+  --vf-mute: var(--muted-foreground, var(--ss-vf-mute));
+  --vf-placeholder: var(--placeholder, var(--ss-vf-placeholder));
+  --vf-border: var(--input, var(--ss-vf-border));
+  --vf-line: var(--border, var(--ss-vf-line));
+  --vf-accent: var(--ring, var(--ss-vf-accent));
+  --vf-filled: var(--primary, var(--ss-vf-filled));
+  --vf-on-filled: var(--primary-foreground, var(--ss-vf-on-filled));
+}
 /* The app's own fields for the batch (2026-12-03). */
 .ss-photos-fields { display: flex; flex-direction: column; gap: 8px; }
 .ss-photos-buttons { display: flex; gap: 10px; }
@@ -81,6 +114,9 @@
 .ss-photos-button[data-look="primary"] { background: var(--primary, #22324A); color: var(--primary-foreground, #F3EDE3); }
 .ss-photos-button[data-look="quiet"] { flex: 0 1 auto; background: none; color: var(--foreground, #2A231B); }
 .ss-photos-button:disabled { cursor: default; opacity: 0.8; }
+/* Send held off by the app, with its reason above the buttons (2026-12-03, 0.6.0). */
+.ss-photos-button[aria-disabled="true"] { cursor: not-allowed; opacity: 0.5; }
+.ss-photos-blocked { margin: 0 0 -4px; font-size: 14px; line-height: 1.4; color: var(--muted-foreground, #665B4D); text-align: right; }
 
 /* ---------- desktop: files dragged over the dialog ---------- */
 .ss-photos-drop {
