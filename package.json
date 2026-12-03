@@ -23,6 +23,11 @@
       "import": "./dist/choice-chips/index.js"
     },
     "./choice-chips/styles.css": "./dist/choice-chips/styles.css",
+    "./page-header": {
+      "types": "./dist/page-header/index.d.ts",
+      "import": "./dist/page-header/index.js"
+    },
+    "./page-header/styles.css": "./dist/page-header/styles.css",
     "./sound": {
       "types": "./dist/sound/index.d.ts",
       "import": "./dist/sound/index.js"

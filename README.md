@@ -18,6 +18,7 @@ import '@supersuit/components/voice-field/styles.css'
 | Voice field: one text box that can also be spoken | `@supersuit/components/voice-field` | [specs/voice-field](specs/voice-field/SPEC.md) |
 | Row: one line in a list, and the fold that groups rows | `@supersuit/components/row` | [specs/row](specs/row/SPEC.md) |
 | Choice chips: pick one or pick several, as pills | `@supersuit/components/choice-chips` | [specs/choice-chips](specs/choice-chips/SPEC.md) |
+| Page header: Back, the screen's name and More | `@supersuit/components/page-header` | [specs/page-header](specs/page-header/SPEC.md) |
 
 `test/library.test.ts` refuses a component that is missing its spec, its mockup, its conformance test, its subpath export or its place in the `components` list.
 
@@ -176,6 +177,26 @@ import '@supersuit/components/choice-chips/styles.css'
 - **Pick one** is a `role="radiogroup"`: one option in the tab order, arrow keys move the choice and skip disabled options. A second tap clears an `optional` question, never a `required` one.
 - A track that does not fit its container draws as wrapping chips with the same radio semantics. The switch is measured with a `ResizeObserver`; `layout="track"` or `"wrap"` forces one form.
 - `onChange` runs on every tap. There is no Apply button.
+
+## Page header
+
+The top of every screen below the home: Back, the screen's name, and the three-dots More menu with Suggest a change. The spec is [specs/page-header/SPEC.md](specs/page-header/SPEC.md).
+
+```tsx
+import * as homeScreen from '@supersuit/home-screen-app'   // backReveal and backRevealAt
+import { PageHeader } from '@supersuit/components/page-header'
+import '@supersuit/components/page-header/styles.css'
+
+<PageHeader title="Lunch with Ada" back={{ href: '/expenses', label: 'Expenses' }} backReveal={homeScreen}
+  actions={[{ label: 'Edit', icon: <Pencil /> }]} onSuggest={openSuggest} onMySuggestions={openMine} />
+```
+
+- **Back is a link to a fixed parent**, named "Back to {parent}", never `history.back()`.
+- **On a phone** (and at every width outside the app shell): the 44 px back row, then the title under it. The floating Back is drawn only while `backReveal` says it is shown. It follows the page and any scroller at least 60% of the window tall.
+- **On a desktop inside the app shell** (1024 px and up): a 72 px title row with no Back. Each action is a filled pill with its word. `pane="detail"` makes the item title an `h2`; `pane="list"` keeps the screen's `h1`. `deep` adds the "‹ Parent" crumb.
+- **More** is a menu button: the app's `menu` items, then Suggest a change and My suggestions. Arrow keys move, Enter picks, Escape closes and returns focus to More. `signedIn={false}` drops it.
+- The shell's state (`ShellContext`, `useDesktop`, `DESKTOP_QUERY`) is exported here too. The app shell provides it.
+- `@supersuit/home-screen-app` is not a dependency of this package, so the app passes its rule in. Without `backReveal`, nothing floats.
 
 ## Brand themes: `@supersuit/components/theme` and `supersuit-theme`
 

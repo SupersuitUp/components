@@ -1,0 +1,74 @@
+/* @supersuit/components/page-header: the back row on a phone, the title row on a desktop (spec approved 2026-12-02).
+ *
+ * Every colour is a theme role (--foreground, --muted-foreground, --background, --border, --popover, --muted,
+ * --primary, --primary-foreground, --ring) and the title is --font-display, as a compiled brand theme names them:
+ * put `.theme-maison-dawn` or `.theme-maison-night` on any element above. With no theme, the Maison Dawn values are
+ * the fallbacks. The form (phone or desktop) is chosen by the app shell at 1024 px; outside it, always the phone.
+ */
+
+.ss-ph { position: relative; font-family: var(--font-text, "DM Sans", system-ui, sans-serif); color: var(--foreground, #2A231B); }
+.ss-ph :focus { outline: none; }
+.ss-ph :focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
+
+/* ---------- phone: the back row, then the title under it ---------- */
+.ss-ph-row { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 4px; height: 44px; padding: 0 4px; }
+.ss-ph-back {
+  box-sizing: border-box; display: inline-flex; align-items: center; gap: 2px; min-height: 44px; min-width: 44px; padding: 0 12px 0 6px;
+  border-radius: 999px; color: var(--foreground, #2A231B); font-size: 16px; text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+.ss-ph-chevron { flex: none; }
+.ss-ph-title {
+  margin: 4px 16px 12px; font-family: var(--font-display, "Instrument Serif", Georgia, serif); font-weight: var(--display-weight, 400);
+  font-size: 34px; line-height: 1.1; letter-spacing: var(--display-tracking, -0.01em); overflow-wrap: anywhere;
+}
+.ss-ph-end { display: flex; align-items: center; gap: 2px; min-width: 0; }
+
+/* The screen's own buttons: a 44 px icon button on a phone, its word read but not shown. */
+.ss-ph-action {
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 44px; height: 44px; margin: 0; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--foreground, #2A231B); font: inherit; text-decoration: none; cursor: pointer;
+}
+.ss-ph-action svg { width: 22px; height: 22px; flex: none; }
+.ss-ph-action-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* More: the last item on the right, and its menu. */
+.ss-ph-more-wrap { position: relative; display: inline-flex; }
+.ss-ph-more {
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--foreground, #2A231B); cursor: pointer;
+}
+.ss-ph-more[data-open] { background: var(--muted, #EFE4D6); }
+.ss-ph-menu {
+  position: absolute; z-index: 20; top: calc(100% + 4px); right: 0; box-sizing: border-box; min-width: 220px; padding: 6px;
+  border-radius: 14px; background: var(--popover, #FAF7F2); color: var(--foreground, #2A231B);
+  box-shadow: 0 0 0 1px var(--border, #D9CDBB), 0 18px 36px -16px rgb(0 0 0 / 0.35);
+}
+.ss-ph-menu-item { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 9px; font-size: 15px; cursor: pointer; }
+.ss-ph-menu-item:hover, .ss-ph-menu-item:focus { background: var(--muted, #EFE4D6); outline: none; }
+.ss-ph-menu-item:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: -2px; }
+
+/* The floating Back: a pill copy of Back, drawn only while shown. */
+.ss-ph-float {
+  position: fixed; z-index: 30; left: 12px; top: calc(env(safe-area-inset-top, 0px) + 8px);
+  box-sizing: border-box; display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 16px 0 8px; border-radius: 999px;
+  background: var(--background, #F3E5D5); color: var(--foreground, #2A231B); font-size: 16px; text-decoration: none;
+  box-shadow: 0 0 0 1px var(--border, #D9CDBB), 0 8px 20px -8px rgb(0 0 0 / 0.3);
+}
+
+/* ---------- desktop, inside the app shell: a title row, no Back ---------- */
+.ss-ph[data-form="desktop"] .ss-ph-row { height: 72px; gap: 12px; padding: 0 20px 0 32px; border-bottom: 1px solid var(--border, #D9CDBB); }
+.ss-ph[data-form="desktop"] .ss-ph-title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 32px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ss-ph[data-form="desktop"][data-pane="list"] .ss-ph-row { padding: 0 12px 0 20px; }
+.ss-ph[data-form="desktop"][data-pane="list"] .ss-ph-title { font-size: 30px; }
+.ss-ph[data-form="desktop"][data-pane="detail"] .ss-ph-row { padding-left: 36px; }
+.ss-ph[data-form="desktop"][data-pane="detail"] .ss-ph-title { font-size: 28px; }
+.ss-ph[data-form="desktop"] .ss-ph-action {
+  width: auto; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  background: var(--primary, #22324A); color: var(--primary-foreground, #F3EDE3); font-size: 15px; font-weight: 600;
+}
+.ss-ph[data-form="desktop"] .ss-ph-action svg { width: 18px; height: 18px; }
+.ss-ph[data-form="desktop"] .ss-ph-action-word { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+.ss-ph-crumb {
+  flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px 0 4px; margin-left: -12px;
+  color: var(--muted-foreground, #665B4D); font-size: 15px; text-decoration: none;
+}
