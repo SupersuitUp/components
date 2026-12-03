@@ -179,3 +179,17 @@ Gary approved this spec on his phone on 2026-12-02 with no notes, taking the rec
    - **Decided 2026-12-02:** yes, as `max={1}`: one larger preview and Retake.
 8. **Reorder?** No app lets you reorder today. Recommended: no reorder in version 1. Photos keep the order picked.
    - **Decided 2026-12-02:** no reorder in version 1. Photos keep the order picked.
+
+## Changed 2026-12-03
+
+Additive, found moving the First Years and Us templates onto the library. Every new prop defaults to version 1's behaviour; the approved parts above stand.
+
+- **No caption.** `caption={false}` leaves the caption field out, and every photo sends with an empty caption. With the caption on, `voice` may now be left out: the caption then keeps its draft in memory only. It replaces the First Years template's CSS that hid the field.
+- **The server's reason.** When `send` throws an `Error` with a message, the status line says the default words and then the message ("1 did not send. The rest are in. The album is full."). The same reason on several photos is said once. The message is also the failed photo's `title`. A throw with no message, or one that is not an `Error`, keeps the default words. The app's send should throw a message written for the person, never a raw network error.
+- **Videos.** `accept` is the input's accept list, `image/*` by default (photos only, as before). `image/*,video/*` takes videos too. A video shows its file name and a video icon on the muted square, read "Video {n}", not a frame, because a frame needs the browser to decode it. A video is not redrawn before it sends and is not checked by the photo decoder. A file outside `accept` (a MIME type, a family such as `video/*`, or an extension such as `.heic`) is left out and counted, with the same line as a file that is not a photo.
+- **Camera first.** `capture="environment"` (the back camera) or `"user"` (the front) asks the phone to open its camera straight away, for a "snap it" picker. None by default. A desktop ignores it.
+- **The app's own fields.** `fields` is drawn under the caption and above the buttons once something is picked (the First Years "Just us" switch). The app owns what is in it, and its value.
+
+| When | Words |
+| --- | --- |
+| A video's name in the grid | Video {n} |

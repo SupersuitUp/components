@@ -5,7 +5,8 @@
 // - over 99 it reads "99+", and the screen reader still hears the real number;
 // - "new" with no number is a dot (a count wins over it);
 // - the name a screen reader hears is "{Name}, {n} waiting", "{Name}, {n}" or "{Name}, new";
-// - a tile that is off is not drawn; a More-folder tile moves out of the folder while it waits.
+// - a tile that is off is not drawn; a More-folder tile moves out of the folder while it waits or is new (the dot;
+//   changed 2026-12-03, found moving the Us template).
 import type { ReactNode } from 'react'
 
 export interface ShellTile {
@@ -14,6 +15,9 @@ export interface ShellTile {
   href: string
   /** A line icon: 20 px in the side menu, 34 px in the tile grid. */
   icon: ReactNode
+  /** The side menu's own icon, when the grid's (a painted picture, say) would not read at 20 px. Default: `icon`.
+   *  Added 2026-12-03 (found moving the First Years template). */
+  menuIcon?: ReactNode
   /** A picture that fills the tile grid's square instead of the icon (a URL or an element). The side menu keeps the icon. */
   picture?: string | ReactNode
   /** A number, never a word from inside the tile. */
@@ -22,8 +26,8 @@ export interface ShellTile {
   waiting?: boolean
   /** Something is new and a number would mean nothing: a dot. A count wins over it. */
   new?: boolean
-  /** A tile from the More folder. In the side menu it shows under the separator only while it waits; in the grid it
-   *  sits in the folder, and moves out onto the home while it waits. */
+  /** A tile from the More folder. In the side menu it shows under the separator only while it waits or is new; in the
+   *  grid it sits in the folder, and moves out onto the home while it waits or is new. */
   folder?: 'more'
   /** Off for this person: drawn nowhere. */
   off?: boolean
@@ -57,14 +61,16 @@ export function tileLabel(t: ShellTile, w: TileWords = defaultTileWords): string
   return `${t.name}, ${m.kind === 'filled' ? w.waiting(m.n) : String(m.n)}`
 }
 
-const waits = (t: ShellTile) => !!t.waiting && (t.count ?? 0) > 0
+/** A folder tile comes out of the folder for a filled count or for the dot; a plain total (outlined) leaves it in. */
+const callsOut = (t: ShellTile) => { const m = tileMark(t); return m?.kind === 'filled' || m?.kind === 'dot' }
 
-/** The tiles that are on, split: the home's own, the folder's that wait (raised out of it), and the folder's rest. */
+/** The tiles that are on, split: the home's own, the folder's that wait or are new (raised out of it), and the
+ *  folder's rest. */
 export function sortTiles(tiles: ShellTile[]): { home: ShellTile[]; raised: ShellTile[]; folder: ShellTile[] } {
   const on = tiles.filter((t) => !t.off)
   return {
     home: on.filter((t) => t.folder !== 'more'),
-    raised: on.filter((t) => t.folder === 'more' && waits(t)),
-    folder: on.filter((t) => t.folder === 'more' && !waits(t)),
+    raised: on.filter((t) => t.folder === 'more' && callsOut(t)),
+    folder: on.filter((t) => t.folder === 'more' && !callsOut(t)),
   }
 }

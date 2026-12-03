@@ -293,3 +293,100 @@ describe('the rules', () => {
     expect(rule('.ss-photos-more')).toMatch(/1\.5px dashed var\(--input/)
   })
 })
+
+describe('Changed 2026-12-03: the gaps found moving the First Years and Us templates', () => {
+  it('a. caption={false}: no caption field, no voice needed, and each photo sends with an empty caption', async () => {
+    const sent: PhotoToSend[] = []
+    render(<PhotoPicker caption={false} send={async (p) => { sent.push(p) }} prepare={async (f) => f} />)
+    await pick(photos(2))
+    expect(screen.queryByRole('textbox', { name: 'Caption' })).toBeNull()
+    expect(document.querySelector('.ss-photos-caption')).toBeNull()
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Send 2 photos' })) })
+    await waitFor(() => expect(sent).toHaveLength(2))
+    expect(sent.map((p) => p.caption)).toEqual(['', ''])
+  })
+
+  it('a. the caption stays on by default, and works with no voice given', async () => {
+    render(<PhotoPicker send={async () => {}} />)
+    await pick(photos(1))
+    expect(screen.getByRole('textbox', { name: 'Caption' })).toBeInTheDocument()
+  })
+
+  it('b. the server\'s reason: an Error\'s message shows on the status line after the default words, and on its photo', async () => {
+    const send: SendPhoto = async (p) => { if (p.index === 1) throw new Error('The album is full.') }
+    render(picker({ send }))
+    await pick(photos(3))
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Send 3 photos' })) })
+    await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument())
+    expect(screen.getByRole('alert')).toHaveTextContent('1 did not send. The rest are in. The album is full.')
+    const strips = [...document.querySelectorAll('.ss-photos-strip')] as HTMLElement[]
+    expect(strips.map((s) => s.textContent)).toEqual(['Photo 1, Sent', 'Photo 2, Not sent', 'Photo 3, Sent'])
+    expect(strips[1].getAttribute('title')).toBe('The album is full.')
+  })
+
+  it('b. two photos with one reason say it once; no message, or a throw that is not an Error, keeps the default words', async () => {
+    const send: SendPhoto = async (p) => {
+      if (p.index === 0) throw new Error('Too big.')
+      if (p.index === 1) throw new Error('Too big.')
+      if (p.index === 2) throw new Error('')
+      throw 'nope'
+    }
+    render(picker({ send }))
+    await pick(photos(4))
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Send 4 photos' })) })
+    await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument())
+    expect(screen.getByRole('alert').textContent).toBe('4 did not send. The rest are in. Too big.')
+    const strips = [...document.querySelectorAll('.ss-photos-strip')] as HTMLElement[]
+    expect(strips.map((s) => s.getAttribute('title'))).toEqual(['Too big.', 'Too big.', null, null])
+  })
+
+  it('c. accept: photos only by default (a video is counted out); an app may take videos too, shown by name', async () => {
+    const video = new File(['v'], 'first-steps.mov', { type: 'video/quicktime' })
+    const decode = vi.fn(async () => true)
+    const { unmount } = render(picker({ decode }))
+    expect(input().accept).toBe('image/*')
+    await pick([photo(1), video])
+    expect(line()).toHaveTextContent('1 file was not a photo, so it was left out.')
+    unmount()
+    decode.mockClear()
+
+    const sent: PhotoToSend[] = []
+    render(picker({ accept: 'image/*,video/*', decode, send: async (p) => { sent.push(p) } }))
+    expect(input().accept).toBe('image/*,video/*')
+    await pick([photo(1), video])
+    const grid = screen.getByRole('list', { name: 'Chosen photos' })
+    expect(within(grid).getAllByRole('img').map((i) => i.getAttribute('aria-label') ?? i.getAttribute('alt'))).toEqual(['Photo 1', 'Video 2'])
+    expect(within(grid).getByText('first-steps.mov')).toBeInTheDocument()
+    expect(decode).toHaveBeenCalledTimes(2)
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Send 2 photos' })) })
+    await waitFor(() => expect(sent).toHaveLength(2))
+    expect(sent[1].file).toBe(video)
+    expect(await readyPhoto(video)).toBe(video)
+  })
+
+  it('c. a file type outside accept is counted out, whatever its kind; an extension in accept matches by name', async () => {
+    render(picker({ accept: 'image/jpeg,.heic' }))
+    await pick([photo(1), photo(2, 'image/png'), new File(['h'], 'IMG_1.HEIC', { type: '' })])
+    expect(within(screen.getByRole('list', { name: 'Chosen photos' })).getAllByRole('img')).toHaveLength(2)
+    expect(line()).toHaveTextContent('1 file was not a photo, so it was left out.')
+  })
+
+  it('d. capture: a hint to open the camera first; none by default', () => {
+    const { unmount } = render(picker())
+    expect(input().hasAttribute('capture')).toBe(false)
+    unmount()
+    render(picker({ capture: 'environment', max: 1 }))
+    expect(input().getAttribute('capture')).toBe('environment')
+  })
+
+  it('e. fields: the app\'s own fields sit under the caption, above the buttons, once photos are picked', async () => {
+    render(picker({ fields: <label><input type="checkbox" /> Just us</label> }))
+    expect(screen.queryByRole('checkbox', { name: 'Just us' })).toBeNull()
+    await pick(photos(1))
+    const box = screen.getByRole('checkbox', { name: 'Just us' })
+    const fields = box.closest('.ss-photos-fields') as HTMLElement
+    expect(fields).not.toBeNull()
+    expect(fields.previousElementSibling?.className).toBe('ss-photos-caption')
+    expect(fields.nextElementSibling?.className).toBe('ss-photos-buttons')
+  })
+})
