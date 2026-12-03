@@ -20,6 +20,7 @@ import '@supersuit/components/voice-field/styles.css'
 | Choice chips: pick one or pick several, as pills | `@supersuit/components/choice-chips` | [specs/choice-chips](specs/choice-chips/SPEC.md) |
 | Page header: Back, the screen's name and More | `@supersuit/components/page-header` | [specs/page-header](specs/page-header/SPEC.md) |
 | App shell: a phone column, or a side menu and a wide main area from 1024 px | `@supersuit/components/app-shell` | [specs/app-shell](specs/app-shell/SPEC.md) |
+| Tile grid: the home screen, from the app shell's tile list | `@supersuit/components/tile-grid` | [specs/tile-grid](specs/tile-grid/SPEC.md) |
 | Empty state and status line: "Nothing yet", and what happened after a button | `@supersuit/components/empty-state` | [specs/empty-state](specs/empty-state/SPEC.md) |
 
 `test/library.test.ts` refuses a component that is missing its spec, its mockup, its conformance test, its subpath export or its place in the `components` list.
@@ -224,6 +225,25 @@ const tiles = [
 - **`ShellSheet`** is a sheet on a phone and a centred 560 px dialog from 1024 px, with the same content. Escape, the scrim and Close close it. It traps focus and gives it back.
 - `HomeColumns` sets the home's sections side by side on a desktop. `grow` lets a screen widen to 44rem from 768 px inside the phone column.
 - "Skip to content" is the first focusable item. The layout is plain CSS media queries, so it works in Next.js and Vite apps alike; the same 1024 px query, read in script, tells the page header and the sheet which form to take.
+
+## Tile grid
+
+The home screen of an app on a phone: a grid of tiles, each an icon (or a picture), a name and at most one count. The spec is [specs/tile-grid/SPEC.md](specs/tile-grid/SPEC.md).
+
+```tsx
+import { TileGrid } from '@supersuit/components/tile-grid'
+import '@supersuit/components/tile-grid/styles.css'
+import '@supersuit/components/empty-state/styles.css'   // no tiles
+import '@supersuit/components/app-shell/styles.css'     // the More folder's sheet
+
+<TileGrid appName="Cofounders" tiles={tiles} size="regular" onHold={(tile) => openMoveSheet(tile)} />
+```
+
+- **It reads the app shell's `tiles`, with the shell's own count rules** (`src/app-shell/tiles.ts`, shared by both): filled when `waiting`, outlined for a total, "99+" over 99 (the screen reader hears the real number), a dot for `new` with no number. Read "Expenses, 2 waiting", "Agenda, 4", "Photos, new".
+- `size="large"` is 2 columns with bigger icons and names. A tile may give a `picture` that fills its square.
+- `folder: 'more'` tiles sit in the More folder ("More, {n} tiles"), which opens the shell's sheet; a tile that waits moves out onto the home.
+- `loading` shows six skeleton tiles. With no tiles it shows the empty state. Inside the app shell from 1024 px it is not drawn: the side menu holds the same tiles.
+- A press held 500 ms, or a right-click, calls `onHold(tile)`; the app draws its own sheet. A drift past 10 px cancels it.
 
 ## Empty state and status line
 

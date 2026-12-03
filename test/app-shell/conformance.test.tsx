@@ -260,3 +260,21 @@ describe('words that read right (Cofounders screen check, 2026-12-02)', () => {
     expect(r).toMatch(/overflow-wrap: anywhere/)
   })
 })
+
+describe('counts shared with the tile grid (tile-grid spec approved 2026-12-02)', () => {
+  it('a count over 99 reads "99+" in the side menu, and the screen reader hears the real number', () => {
+    windowWidth(1440)
+    render(<AppShell appName="Cofounders" tiles={[{ id: 'inbox', name: 'Inbox', href: '/inbox', icon: ico, count: 140, waiting: true }]} />)
+    const l = within(screen.getByRole('navigation')).getByRole('link', { name: /Inbox/ })
+    expect(l).toHaveAccessibleName('Inbox, 140 waiting')
+    expect((l.querySelector('.ss-shell-count') as HTMLElement).textContent).toBe('99+')
+  })
+  it('"new" with no number is a dot in the side menu too, read "{Name}, new"', () => {
+    windowWidth(1440)
+    render(<AppShell appName="Us" tiles={[{ id: 'photos', name: 'Photos', href: '/photos', icon: ico, new: true }]} />)
+    const l = within(screen.getByRole('navigation')).getByRole('link', { name: /Photos/ })
+    expect(l).toHaveAccessibleName('Photos, new')
+    expect(l.querySelector('.ss-shell-dot')).not.toBeNull()
+    expect(l.querySelector('.ss-shell-count')).toBeNull()
+  })
+})
