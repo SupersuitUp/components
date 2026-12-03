@@ -13,6 +13,10 @@
 // beside it; `onChange` hears the picked files on every change; a video with no type (iPhones give none) is known by
 // its extension; a video tile shows a poster frame and its length when the browser draws one quickly, else the icon
 // and the name; the caption takes the brand theme's colours (styles.css).
+// Changed 2026-12-03 for 0.6.1 (sticky actions): the status line, the reason Send is held and the buttons are one
+// action row that sticks to the foot of the sheet's or dialog's scroll area, so the app's fields never push Send out
+// of view; Add more moves beside the count line when it would otherwise start a row of its own; a video tile with a
+// poster frame carries a small play mark.
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { useDesktop, useShell } from '../page-header/shell-context.js'
 import { VoiceField, type VoiceFieldProps } from '../voice-field/voice-field.js'
@@ -192,7 +196,9 @@ export function videoPoster(file: Blob, o: { timeoutMs?: number; at?: number } =
       if (settled) return
       settled = true
       clearTimeout(timer)
-      if (v) { v.onloadedmetadata = v.onseeked = v.onerror = null; v.removeAttribute('src') }
+      // Let go of the video before freeing its URL: without load() after the src goes, Chromium keeps its pending
+      // range requests against the freed blob and logs ERR_FILE_NOT_FOUND (issue #1).
+      if (v) { v.onloadedmetadata = v.onseeked = v.onerror = null; v.removeAttribute('src'); try { v.load() } catch { /* nothing to let go of */ } }
       unpreview(src)
       resolve({ ...(url ? { url } : {}), ...(seconds != null ? { seconds } : {}) })
     }
@@ -293,7 +299,7 @@ function VideoTile({ file, label, poster }: { file: File; label: string; poster:
   return (
     <span className="ss-photos-video" role="img" aria-label={length ? `${label}, ${length}` : label} data-poster={poster?.url ? '' : undefined}>
       {poster?.url
-        ? <img src={poster.url} alt="" />
+        ? <><img src={poster.url} alt="" /><span className="ss-photos-play" aria-hidden="true"><Play /></span></>
         : <><VideoIcon /><span className="ss-photos-name">{file.name}</span></>}
       {length && <span className="ss-photos-length" aria-hidden="true">{length}</span>}
     </span>
@@ -302,6 +308,7 @@ function VideoTile({ file, label, poster }: { file: File; label: string; poster:
 const VideoIcon = () => (
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2.5" /><path d="m16 10.5 5-3v9l-5-3" /></svg>
 )
+const Play = () => <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" /></svg>
 const Plus = () => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
 const Cross = () => <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
 const Tick = () => <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
@@ -473,6 +480,10 @@ export function PhotoPicker(p: PhotoPickerProps) {
   const reasons = [...new Set(failed.map((it) => it.reason).filter((r): r is string => !!r))]
   const noteText = note ? (note.kind === 'leftOut' ? w.leftOut(note.n, max) : note.kind === 'unreadable' ? w.unreadable(note.n) : w.notPhotos(note.n)) : null
   const canEdit = phase === 'ready'
+  // Add more: a cell where it shares a row with photos; when the photos fill their rows (4 a row on a phone, 5 in a
+  // dialog) it would start a row of its own, so it becomes a text button beside the count line instead.
+  const canAddMore = canEdit && !single && items.length < max
+  const moreInline = canAddMore && items.length % (desktop ? 5 : 4) === 0
   // Held, not disabled: the button stays in the tab order and is read with the reason.
   const held = blocked ? { 'aria-disabled': true as const, 'aria-describedby': blockedId } : {}
 
@@ -519,18 +530,11 @@ export function PhotoPicker(p: PhotoPickerProps) {
                 )}
               </li>
             ))}
-            {canEdit && !single && items.length < max && (
+            {canAddMore && !moreInline && (
               <li><button type="button" className="ss-photos-more" onClick={open}><Plus /><span>{w.more}</span></button></li>
             )}
           </ul>
           {canEdit && single && <button type="button" className="ss-photos-retake" onClick={open}>{w.retake}</button>}
-
-          <div className="ss-photos-line" aria-live="polite" data-tone={phase === 'failed' || (phase === 'ready' && noteText) ? 'destructive' : undefined}>
-            {phase === 'sending' ? w.keepOpen
-              : phase === 'sent' ? w.allSent(items.length)
-              : phase === 'failed' ? <span role="alert">{w.failed(failed.length)}{reasons.length ? ` ${reasons.join(' ')}` : ''}</span>
-              : noteText ?? w.count(items.length)}
-          </div>
 
           {withCaption && (
             <div className="ss-photos-caption">
@@ -540,18 +544,30 @@ export function PhotoPicker(p: PhotoPickerProps) {
 
           {p.fields != null && <div className="ss-photos-fields">{p.fields}</div>}
 
-          {blocked && (phase === 'ready' || phase === 'failed') && <p className="ss-photos-blocked" id={blockedId}>{blocked}</p>}
-          <div className="ss-photos-buttons">
-            {phase === 'ready' && <>
-              <button type="button" className="ss-photos-button" data-look="quiet" onClick={() => p.onCancel?.()}>{w.cancel}</button>
-              <button type="button" className="ss-photos-button" data-look="primary" {...held} onClick={() => { if (!blocked) void run(items.map((it) => it.id)) }}>{w.send(verb, items.length)}</button>
-            </>}
-            {phase === 'sending' && <button type="button" className="ss-photos-button" data-look="primary" disabled>{w.progress(sentCount, items.length)}</button>}
-            {phase === 'failed' && <>
-              <button type="button" className="ss-photos-button" data-look="quiet" onClick={() => p.onDone?.()}>{w.done}</button>
-              <button type="button" className="ss-photos-button" data-look="primary" {...held} onClick={() => { if (!blocked) void run(failed.map((it) => it.id)) }}>{w.retry(failed.length)}</button>
-            </>}
-            {phase === 'sent' && <button type="button" className="ss-photos-button" data-look="primary" onClick={() => p.onDone?.()}>{w.done}</button>}
+          {/* The action row sticks to the foot of the scroll area (0.6.1): the line, the reason, the buttons. */}
+          <div className="ss-photos-actions">
+            <div className="ss-photos-status">
+              <div className="ss-photos-line" aria-live="polite" data-tone={phase === 'failed' || (phase === 'ready' && noteText) ? 'destructive' : undefined}>
+                {phase === 'sending' ? w.keepOpen
+                  : phase === 'sent' ? w.allSent(items.length)
+                  : phase === 'failed' ? <span role="alert">{w.failed(failed.length)}{reasons.length ? ` ${reasons.join(' ')}` : ''}</span>
+                  : noteText ?? w.count(items.length)}
+              </div>
+              {moreInline && <button type="button" className="ss-photos-more" data-form="inline" onClick={open}><Plus /><span>{w.more}</span></button>}
+            </div>
+            {blocked && (phase === 'ready' || phase === 'failed') && <p className="ss-photos-blocked" id={blockedId}>{blocked}</p>}
+            <div className="ss-photos-buttons">
+              {phase === 'ready' && <>
+                <button type="button" className="ss-photos-button" data-look="quiet" onClick={() => p.onCancel?.()}>{w.cancel}</button>
+                <button type="button" className="ss-photos-button" data-look="primary" {...held} onClick={() => { if (!blocked) void run(items.map((it) => it.id)) }}>{w.send(verb, items.length)}</button>
+              </>}
+              {phase === 'sending' && <button type="button" className="ss-photos-button" data-look="primary" disabled>{w.progress(sentCount, items.length)}</button>}
+              {phase === 'failed' && <>
+                <button type="button" className="ss-photos-button" data-look="quiet" onClick={() => p.onDone?.()}>{w.done}</button>
+                <button type="button" className="ss-photos-button" data-look="primary" {...held} onClick={() => { if (!blocked) void run(failed.map((it) => it.id)) }}>{w.retry(failed.length)}</button>
+              </>}
+              {phase === 'sent' && <button type="button" className="ss-photos-button" data-look="primary" onClick={() => p.onDone?.()}>{w.done}</button>}
+            </div>
           </div>
         </>
       )}

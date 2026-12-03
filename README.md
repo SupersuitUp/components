@@ -282,6 +282,7 @@ import '@supersuit/components/voice-field/styles.css'
 - **`sendBlocked`** holds Send (and Try again) off with the app's reason shown above the buttons: `sendBlocked={moment ? undefined : 'Pick a moment first.'}`. The button stays in the tab order and is read with the reason. **`onChange(files)`** hears the picked files, in grid order, on every add (after the limit's trim), remove and Retake, so the app's title and date suggestions stay right.
 - The caption takes the brand theme's colours (dark in Maison Night) with no `vf-theme-*` class; with no brand theme it keeps the voice field's own theme.
 - A photo is made ready before it sends (`readyPhoto`): a JPEG of 25 MB or less goes as it is; anything else is turned the right way up and redrawn as a JPEG, quality 0.92, at most 4096 px. A photo the browser cannot open is left out, and the line says so.
+- **The status line, the reason Send is held and the buttons stick to the foot of the sheet's scroll area** (0.6.1), so an app's tall `fields` never push Send out of view on a phone. When the photos fill their rows, Add more is a text button beside the count line rather than a row of its own. A video tile with a poster frame carries a small play mark.
 - From 1024 px the grid has 5 columns and photos can be dropped onto it. While it sends, Escape does nothing, leaving the page asks first, and `onBusyChange(true)` tells the app to keep the sheet open.
 - Not in version 1: keeping picked photos on the phone until they are sent.
 

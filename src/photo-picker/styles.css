@@ -50,13 +50,19 @@
   box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 100%;
   padding: 8px; color: var(--muted-foreground, #665B4D); text-align: center;
 }
-/* A video's poster frame, when the browser drew one quickly (2026-12-03, 0.6.0); its length, when known. */
+/* A video's poster frame, when the browser drew one quickly (2026-12-03, 0.6.0); its length, when known; a small play
+ * mark in the middle so a frame still reads as a video (0.6.1). */
 .ss-photos-video[data-poster] { position: relative; padding: 0; }
 .ss-photos-video img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ss-photos-length {
   position: absolute; left: 5px; top: 5px; box-sizing: border-box; min-height: 20px; padding: 2px 6px; border-radius: 999px;
   background: var(--popover, #FAF7F2); color: var(--foreground, #2A231B); font-size: 11px; font-weight: 600; line-height: 16px; font-variant-numeric: tabular-nums;
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+.ss-photos-play {
+  position: absolute; left: 50%; top: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; margin: -14px 0 0 -14px; padding-left: 2px; border-radius: 50%;
+  background: var(--popover, #FAF7F2); color: var(--foreground, #2A231B); box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); opacity: 0.94; pointer-events: none;
 }
 .ss-photos-name { max-width: 100%; font-size: 11px; line-height: 1.2; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ss-photos-remove {
@@ -74,6 +80,12 @@
   border: 1.5px dashed var(--input, #C5B399); border-radius: 12px; background: none; color: var(--accent-ink, #2B3B50);
   font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
 }
+/* When the photos fill their rows, Add more is a text button beside the count line, not a row of its own (0.6.1). */
+.ss-photos-more[data-form="inline"] {
+  flex: none; flex-direction: row; gap: 6px; width: auto; aspect-ratio: auto; min-height: 44px; padding: 0 4px 0 8px;
+  border: 0; border-radius: 12px; font-size: 14px;
+}
+.ss-photos-more[data-form="inline"] svg { width: 18px; height: 18px; }
 .ss-photos-strip {
   position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; display: flex; align-items: center; gap: 4px; height: 22px; padding: 0 6px;
   background: var(--popover, #FAF7F2); color: var(--muted-foreground, #665B4D); font-size: 11px; font-weight: 600;
@@ -104,6 +116,24 @@
   --vf-filled: var(--primary, var(--ss-vf-filled));
   --vf-on-filled: var(--primary-foreground, var(--ss-vf-on-filled));
 }
+/* The action row (0.6.1): the status line, the reason Send is held and the buttons, stuck to the foot of the scroll area
+ * (the shell's sheet or dialog), so the app's fields never push Send out of view on a phone. It reaches across the
+ * part's 16 px side padding on the part's own background; a short fade above it lets the grid slide under softly, and
+ * a strip below it covers the part's foot padding and the phone's safe area, so nothing shows beneath the buttons. */
+.ss-photos-actions {
+  position: sticky; bottom: 0; z-index: 1; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px;
+  margin: 0 -16px; padding: 4px 16px 0; background: var(--popover, #FAF7F2);
+}
+.ss-photos-actions::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 12px; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--popover, #FAF7F2));
+}
+.ss-photos-actions::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: calc(16px + env(safe-area-inset-bottom, 0px)); pointer-events: none;
+  background: var(--popover, #FAF7F2);
+}
+.ss-photos-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 20px; }
+.ss-photos-status > .ss-photos-line { flex: 1; min-width: 0; }
 /* The app's own fields for the batch (2026-12-03). */
 .ss-photos-fields { display: flex; flex-direction: column; gap: 8px; }
 .ss-photos-buttons { display: flex; gap: 10px; }
@@ -116,7 +146,7 @@
 .ss-photos-button:disabled { cursor: default; opacity: 0.8; }
 /* Send held off by the app, with its reason above the buttons (2026-12-03, 0.6.0). */
 .ss-photos-button[aria-disabled="true"] { cursor: not-allowed; opacity: 0.5; }
-.ss-photos-blocked { margin: 0 0 -4px; font-size: 14px; line-height: 1.4; color: var(--muted-foreground, #665B4D); text-align: right; }
+.ss-photos-blocked { margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted-foreground, #665B4D); text-align: right; }
 
 /* ---------- desktop: files dragged over the dialog ---------- */
 .ss-photos-drop {
