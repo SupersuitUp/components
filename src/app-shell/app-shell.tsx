@@ -78,7 +78,7 @@ function NavItem({ t, current, Link, w }: { t: ShellTile; current?: string; Link
   return (
     <li>
       <Link href={t.href} className="ss-shell-nav-link" aria-current={on ? 'page' : undefined} aria-label={tileLabel(t, w)}>
-        <span className="ss-shell-nav-icon" aria-hidden="true">{t.icon}</span>
+        <span className="ss-shell-nav-icon" aria-hidden="true">{t.menuIcon ?? t.icon}</span>
         <span className="ss-shell-nav-name">{t.name}</span>
         {mark?.kind === 'dot' && <span className="ss-shell-dot" aria-hidden="true" />}
         {mark && mark.kind !== 'dot' && <span className="ss-shell-count" data-waiting={mark.kind === 'filled' ? '' : undefined} aria-hidden="true">{mark.text}</span>}

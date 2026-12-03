@@ -278,3 +278,32 @@ it('every colour is a theme role; every tap target is the whole tile', () => {
   }
   expect(rule('.ss-tile')).toMatch(/min-height: 44px/)
 })
+
+describe('Changed 2026-12-03: a More-folder tile marked new comes out of the folder (gap found moving the Us template)', () => {
+  const folderNew: ShellTile[] = [
+    { id: 'meetings', name: 'Meetings', href: '/meetings', icon: ico },
+    { id: 'journey', name: 'Journey', href: '/journey', icon: ico, folder: 'more', new: true },
+    { id: 'notes', name: 'Notes', href: '/notes', icon: ico, folder: 'more' },
+  ]
+
+  it('sortTiles raises a folder tile with the dot, as it raises one with a filled count; an outlined count stays in', () => {
+    const sorted = sortTiles([...folderNew, { id: 'old', name: 'Old', href: '/old', icon: ico, folder: 'more', count: 4 }])
+    expect(sorted.raised.map((t) => t.id)).toEqual(['journey'])
+    expect(sorted.folder.map((t) => t.id)).toEqual(['notes', 'old'])
+  })
+
+  it('the grid draws it on the home, before the folder, read "Journey, new"; the folder keeps the rest', () => {
+    render(<TileGrid appName="Cofounders" tiles={folderNew} />)
+    const nav = screen.getByRole('navigation', { name: 'Cofounders' })
+    expect(within(nav).getAllByRole('link').map((l) => l.getAttribute('aria-label'))).toEqual(['Meetings', 'Journey, new'])
+    expect(within(nav).getByRole('button', { name: /More/ })).toBeInTheDocument()
+  })
+
+  it('the side menu draws it under the separator, read "Journey, new"', () => {
+    windowWidth(1440)
+    render(<AppShell appName="Cofounders" tiles={folderNew} />)
+    const nav = screen.getByRole('navigation', { name: 'Cofounders' })
+    expect(within(nav).getByRole('link', { name: 'Journey, new' })).toBeInTheDocument()
+    expect(within(nav).queryByRole('link', { name: /Notes/ })).toBeNull()
+  })
+})

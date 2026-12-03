@@ -132,3 +132,10 @@ The two-width screen check (390 px and 1440 px) in `helm2/bars/desktop-screens.s
 3. **Where do the More folder's tiles go on a desktop?** Recommended: under the separator, shown only while something in them waits, as on the phone.
 4. **Home on a desktop:** columns of Waiting on you, Signals and News (as drawn), or the tile grid in the main area? Recommended: columns, since the side menu already holds the tiles.
 5. **Who draws the side menu's entries:** the shell from the app's tile list, or the app as children? Recommended: the shell, from the same tile list the launcher reads, so the two never disagree.
+
+## Changed 2026-12-03
+
+Additive, found moving the Us and First Years templates onto the library. The approved parts above stand.
+
+- **`ShellTile.menuIcon`.** A tile may give the side menu its own icon, for when the grid's picture (a painted drawing) would turn to a smudge at 20 px. The side menu draws `menuIcon` when it is given, else `icon`. The tile grid keeps `icon`.
+- **A More-folder tile marked new shows in the side menu**, under the separator, as one that waits does (read "{Name}, new"). Same shared rule as the [tile grid](../tile-grid/SPEC.md).

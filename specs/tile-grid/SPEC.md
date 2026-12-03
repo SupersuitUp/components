@@ -161,3 +161,10 @@ Gary approved this spec on his phone on 2026-12-02 with no notes, taking the rec
    - **Decided 2026-12-02:** no words under a name. A number becomes an outlined count.
 6. **Who decides what sits in the More folder?** Cofounders lets each person choose; Us fixes it in the couple's file. Recommended: the grid does not care. It reads `folder: 'more'` from the tile list, and the app decides where that comes from.
    - **Decided 2026-12-02:** the grid does not care. It reads `folder: 'more'` from the tile list.
+
+## Changed 2026-12-03
+
+Additive, found moving the Us template onto the library. The approved parts above stand.
+
+- **A More-folder tile marked new comes out of the folder**, as one with a filled count does. A tile whose `new` dot shows (no number) sits on the home, before the folder, read "{Name}, new". A plain total (an outlined count) still leaves it in the folder. The rule lives in the shared tile module (`sortTiles`), so the side menu follows it too.
+- **`menuIcon`** (see the [app shell](../app-shell/SPEC.md)): the grid keeps drawing `icon` (or `picture`). Only the side menu reads `menuIcon`.

@@ -278,3 +278,24 @@ describe('counts shared with the tile grid (tile-grid spec approved 2026-12-02)'
     expect(l.querySelector('.ss-shell-count')).toBeNull()
   })
 })
+
+describe('Changed 2026-12-03: a tile may give the side menu its own icon (gap found moving the First Years template)', () => {
+  it('the side menu draws menuIcon when it is given, else icon; the tile grid keeps icon', async () => {
+    const { TileGrid } = await import('../../src/tile-grid/index.js')
+    const two: ShellTile[] = [
+      { id: 'family', name: 'Family', href: '/family', icon: <svg data-testid="grid-family" />, menuIcon: <svg data-testid="menu-family" /> },
+      { id: 'notes', name: 'Notes', href: '/notes', icon: <svg data-testid="grid-notes" /> },
+    ]
+    windowWidth(1440)
+    const r = render(<AppShell appName="Cofounders" tiles={two} />)
+    const nav = screen.getByRole('navigation', { name: 'Cofounders' })
+    expect(within(nav).getByTestId('menu-family')).toBeInTheDocument()
+    expect(within(nav).queryByTestId('grid-family')).toBeNull()
+    expect(within(nav).getByTestId('grid-notes')).toBeInTheDocument()
+    r.unmount()
+    windowWidth(390)
+    render(<TileGrid appName="Cofounders" tiles={two} />)
+    expect(screen.getByTestId('grid-family')).toBeInTheDocument()
+    expect(screen.queryByTestId('menu-family')).toBeNull()
+  })
+})
