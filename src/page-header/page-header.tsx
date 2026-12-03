@@ -1,0 +1,195 @@
+'use client'
+// THE TOP OF EVERY SCREEN BELOW THE HOME (spec approved 2026-12-02). On a phone: the back row (Back to a fixed
+// parent, the screen's own buttons, then More) with the title under it, and a pill copy of Back that floats in when
+// the screen scrolls up. On a desktop inside the app shell: a 72 px title row with no Back, because the side menu
+// shows where you are; a deeper screen gets a small "‹ Parent" crumb. Back is always a link to a fixed parent,
+// never history.back(): a screen opened from a notification or a link has no history.
+import { useEffect, useId, useRef, useState, type ElementType, type KeyboardEvent, type ReactNode } from 'react'
+import { useShell } from './shell-context.js'
+
+export interface PageHeaderWords {
+  back: string
+  backTo: (parent: string) => string
+  more: string
+  suggest: string
+  mySuggestions: string
+}
+export const defaultPageHeaderWords: PageHeaderWords = {
+  back: 'Back',
+  backTo: (parent) => `Back to ${parent}`,
+  more: 'More',
+  suggest: 'Suggest a change',
+  mySuggestions: 'My suggestions',
+}
+
+/** The floating Back's rule: `backRevealAt` and `backReveal` from `@supersuit/home-screen-app`, passed as is. */
+export interface BackRevealRule<S extends { shown: boolean } = { shown: boolean }> {
+  backRevealAt: (y: number) => S
+  backReveal: (prev: S, y: number) => S
+}
+export interface HeaderAction {
+  label: string
+  icon: ReactNode
+  href?: string
+  onClick?: () => void
+}
+export interface MenuItem {
+  label: string
+  onSelect: () => void
+}
+
+export interface PageHeaderProps {
+  /** The screen's name: the h1 (the h2 of a detail pane). */
+  title: string
+  /** The screen's fixed parent. `label` is the parent's name ("Home", "Expenses"); without it Back says "Back". */
+  back?: { href: string; label?: string }
+  /** The screen's own buttons: icon buttons on a phone, filled pills with their word on a desktop. */
+  actions?: HeaderAction[]
+  /** Signed out, there is no More. Default true. */
+  signedIn?: boolean
+  /** The app's own items, drawn above Suggest a change and My suggestions. */
+  menu?: MenuItem[]
+  onSuggest?: () => void
+  onMySuggestions?: () => void
+  /** In a list-and-detail screen: the list pane keeps the screen's name (h1), the detail pane names the item (h2). */
+  pane?: 'list' | 'detail'
+  /** A screen deeper than its tile with no list beside it: on a desktop, a "‹ Parent" crumb before the title. */
+  deep?: boolean
+  /** The floating Back's rule. Pass `@supersuit/home-screen-app` (or its two functions). Without it, nothing floats. */
+  backReveal?: BackRevealRule<any>
+  /** The link component, e.g. Next.js `Link`. Default `a`. */
+  linkAs?: ElementType
+  words?: Partial<PageHeaderWords>
+  className?: string
+}
+
+const ChevronLeft = ({ size = 22 }: { size?: number }) => (
+  <svg className="ss-ph-chevron" viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+)
+const Dots = () => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
+)
+
+/** A scroller at least this share of the window tall moves the floating Back; a smaller one (a chip row) never does. */
+export const TALL_SCROLLER = 0.6
+
+function useFloatingBack(rule: BackRevealRule<any> | undefined, on: boolean) {
+  const [shown, setShown] = useState(false)
+  useEffect(() => {
+    if (!rule || !on || typeof window === 'undefined') { setShown(false); return }
+    let state = rule.backRevealAt(window.scrollY || 0)
+    const step = (y: number) => { state = rule.backReveal(state, y); setShown(!!state.shown) }
+    const onWindow = () => step(window.scrollY || 0)
+    const onElement = (e: Event) => {
+      const t = e.target
+      if (!(t instanceof HTMLElement)) return
+      if (t.clientHeight < TALL_SCROLLER * window.innerHeight) return
+      step(t.scrollTop)
+    }
+    window.addEventListener('scroll', onWindow, { passive: true })
+    document.addEventListener('scroll', onElement, { capture: true, passive: true })
+    return () => { window.removeEventListener('scroll', onWindow); document.removeEventListener('scroll', onElement, { capture: true }) }
+  }, [rule, on])
+  return shown
+}
+
+function More({ w, items }: { w: PageHeaderWords; items: MenuItem[] }) {
+  const [open, setOpen] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
+  const id = `ss-ph-menu-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const itemsOf = () => [...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])]
+  const close = (refocus: boolean) => { setOpen(false); if (refocus) button.current?.focus() }
+  useEffect(() => { if (open) itemsOf()[0]?.focus() }, [open])
+  useEffect(() => {
+    if (!open) return
+    const away = (e: PointerEvent) => { const t = e.target as Node; if (!menu.current?.contains(t) && !button.current?.contains(t)) setOpen(false) }
+    document.addEventListener('pointerdown', away)
+    return () => document.removeEventListener('pointerdown', away)
+  }, [open])
+  const key = (e: KeyboardEvent, i: number) => {
+    const all = itemsOf()
+    if (e.key === 'ArrowDown') { e.preventDefault(); all[(i + 1) % all.length]?.focus() }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); all[(i - 1 + all.length) % all.length]?.focus() }
+    else if (e.key === 'Home') { e.preventDefault(); all[0]?.focus() }
+    else if (e.key === 'End') { e.preventDefault(); all[all.length - 1]?.focus() }
+    else if (e.key === 'Escape') { e.preventDefault(); close(true) }
+    else if (e.key === 'Tab') setOpen(false)
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); items[i]?.onSelect(); close(true) }
+  }
+  return (
+    <span className="ss-ph-more-wrap">
+      <button ref={button} type="button" className="ss-ph-more" aria-label={w.more} aria-haspopup="menu" aria-expanded={open}
+        aria-controls={open ? id : undefined} data-open={open ? '' : undefined} onClick={() => setOpen((o) => !o)}>
+        <Dots />
+      </button>
+      {open && (
+        <div ref={menu} id={id} role="menu" aria-label={w.more} className="ss-ph-menu">
+          {items.map((it, i) => (
+            <div key={i} role="menuitem" tabIndex={-1} className="ss-ph-menu-item" onKeyDown={(e) => key(e, i)}
+              onClick={() => { it.onSelect(); close(true) }}>{it.label}</div>
+          ))}
+        </div>
+      )}
+    </span>
+  )
+}
+
+function Action({ a, Link }: { a: HeaderAction; Link: ElementType }) {
+  const inner = <>{a.icon}<span className="ss-ph-action-word">{a.label}</span></>
+  return a.href != null
+    ? <Link href={a.href} className="ss-ph-action" aria-label={a.label} onClick={a.onClick}>{inner}</Link>
+    : <button type="button" className="ss-ph-action" aria-label={a.label} onClick={a.onClick}>{inner}</button>
+}
+
+export function PageHeader(p: PageHeaderProps) {
+  const w = { ...defaultPageHeaderWords, ...p.words }
+  const shell = useShell()
+  const desktop = shell.inShell && shell.desktop
+  const Link = p.linkAs ?? 'a'
+  const signedIn = p.signedIn ?? true
+  const floating = useFloatingBack(p.backReveal, !desktop && !!p.back)
+  const backName = p.back?.label ? w.backTo(p.back.label) : w.back
+  const items: MenuItem[] = [
+    ...(p.menu ?? []),
+    { label: w.suggest, onSelect: () => p.onSuggest?.() },
+    { label: w.mySuggestions, onSelect: () => p.onMySuggestions?.() },
+  ]
+  const H = p.pane === 'detail' ? 'h2' : 'h1'
+  const title = <H className="ss-ph-title" title={p.title}>{p.title}</H>
+  const end = (
+    <span className="ss-ph-end">
+      {p.actions?.map((a, i) => <Action key={i} a={a} Link={Link} />)}
+      {signedIn && <More w={w} items={items} />}
+    </span>
+  )
+  const cls = ['ss-ph', p.className].filter(Boolean).join(' ')
+
+  if (desktop) {
+    return (
+      <header className={cls} data-form="desktop" data-pane={p.pane}>
+        <div className="ss-ph-row">
+          {p.deep && p.back && (
+            <Link href={p.back.href} className="ss-ph-crumb" aria-label={backName}><ChevronLeft size={18} />{p.back.label ?? w.back}</Link>
+          )}
+          {title}
+          {end}
+        </div>
+      </header>
+    )
+  }
+  return (
+    <header className={cls} data-form="phone" data-pane={p.pane}>
+      <div className="ss-ph-row">
+        {p.back
+          ? <Link href={p.back.href} className="ss-ph-back" aria-label={backName}><ChevronLeft />{p.back.label ?? w.back}</Link>
+          : <span />}
+        {end}
+      </div>
+      {title}
+      {floating && p.back && (
+        <Link href={p.back.href} className="ss-ph-float" aria-label={backName}><ChevronLeft />{p.back.label ?? w.back}</Link>
+      )}
+    </header>
+  )
+}

@@ -1,0 +1,38 @@
+/* @supersuit/components/choice-chips: pick one or pick several, as pills (spec approved 2026-12-02).
+ *
+ * Every colour is a theme role (--card, --input, --primary, --primary-foreground, --muted, --border, --placeholder,
+ * --foreground, --muted-foreground, --ring), as a compiled brand theme names them: put `.theme-maison-dawn` or
+ * `.theme-maison-night` on any element above. With no theme, the Maison Dawn values are the fallbacks. The part has
+ * no breakpoint: toggle chips wrap when they run out of room, and a track that does not fit draws as chips.
+ */
+
+.ss-chips { min-width: 0; font-family: var(--font-text, "DM Sans", system-ui, sans-serif); color: var(--foreground, #2A231B); }
+.ss-chips-label { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+.ss-chips-label small { font-size: 14px; font-weight: 400; color: var(--muted-foreground, #665B4D); }
+.ss-chips-help { margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted-foreground, #665B4D); }
+
+/* Toggle chips, and a pick-one set too wide for its track. */
+.ss-chips-set { display: flex; flex-wrap: wrap; gap: 8px; }
+.ss-chip {
+  box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0; padding: 0 16px;
+  border: 0; border-radius: 999px; background: var(--card, #FAF7F2); color: var(--foreground, #2A231B);
+  box-shadow: inset 0 0 0 1px var(--input, #C5B399); font: inherit; font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.ss-chip[aria-pressed="true"], .ss-chip[aria-checked="true"] { background: var(--primary, #22324A); color: var(--primary-foreground, #F3EDE3); box-shadow: none; }
+.ss-chip[aria-disabled="true"] { background: var(--muted, #EFE4D6); color: var(--placeholder, #A39C93); box-shadow: none; cursor: default; }
+.ss-chip:focus { outline: none; }
+.ss-chip:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
+.ss-chip-tick { flex: none; width: 16px; height: 16px; margin-left: -4px; }
+
+/* Pick one: the segmented track. It never wraps or scrolls inside itself. */
+.ss-seg-track { box-sizing: border-box; display: inline-flex; flex-wrap: nowrap; overflow: hidden; max-width: none; gap: 2px; padding: 2px; border-radius: 999px; background: var(--muted, #EFE4D6); box-shadow: inset 0 0 0 1px var(--border, #D9CDBB); }
+.ss-seg-option {
+  box-sizing: border-box; flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin: 0; padding: 0 16px;
+  border: 0; border-radius: 999px; background: transparent; color: var(--foreground, #2A231B); font: inherit; font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.ss-seg-option[aria-checked="true"] { background: var(--primary, #22324A); color: var(--primary-foreground, #F3EDE3); box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); }
+.ss-seg-option[aria-disabled="true"] { color: var(--placeholder, #A39C93); cursor: default; }
+.ss-seg-option:focus { outline: none; }
+.ss-seg-option:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 1px; }

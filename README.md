@@ -16,6 +16,10 @@ import '@supersuit/components/voice-field/styles.css'
 | Component | Import | Spec |
 | --- | --- | --- |
 | Voice field: one text box that can also be spoken | `@supersuit/components/voice-field` | [specs/voice-field](specs/voice-field/SPEC.md) |
+| Row: one line in a list, and the fold that groups rows | `@supersuit/components/row` | [specs/row](specs/row/SPEC.md) |
+| Choice chips: pick one or pick several, as pills | `@supersuit/components/choice-chips` | [specs/choice-chips](specs/choice-chips/SPEC.md) |
+| Page header: Back, the screen's name and More | `@supersuit/components/page-header` | [specs/page-header](specs/page-header/SPEC.md) |
+| App shell: a phone column, or a side menu and a wide main area from 1024 px | `@supersuit/components/app-shell` | [specs/app-shell](specs/app-shell/SPEC.md) |
 
 `test/library.test.ts` refuses a component that is missing its spec, its mockup, its conformance test, its subpath export or its place in the `components` list.
 
@@ -137,6 +141,89 @@ To restyle, set the variables: `--vf-ground`, `--vf-card`, `--vf-field`, `--vf-t
 
 An app with its own CSS can skip `styles.css` and pass classes instead (`className`, `classNames`). Supertools does this.
 
+## Row
+
+One line in a list: an optional picture, a title, a quieter second line, and one end item (a count, a chevron or a time). A `Fold` groups rows, says how many it holds, and opens or closes. The spec is [specs/row/SPEC.md](specs/row/SPEC.md).
+
+```tsx
+import { Row, RowList, Fold } from '@supersuit/components/row'
+import '@supersuit/components/row/styles.css'
+
+<RowList>
+  <Row href="/meetings/1" title="Weekly sync" second="Ada and Bo, 45 minutes" lead={{ initials: 'AB' }} end={{ time: 'Tue' }} unread />
+</RowList>
+<Fold label="Done" count={2} open={open} onToggle={setOpen}>
+  <Row href="/x" title="Rent" end={{ chevron: true }} />
+</Fold>
+```
+
+- The whole row is one target: a link with `href` (`linkAs` takes Next.js `Link`), else a button. `action` draws an optional button beside it, never inside it.
+- `selected` sets `aria-current="page"`; use it only in a desktop list beside its detail. `unread` adds the dot and "Unread" before the name. A count is read as "{n} waiting".
+- A title takes two lines on a phone and one from 1024 px or in a `look="pane"` list (`titleLines` overrides). The colours are the theme roles a compiled brand theme sets (`.theme-maison-dawn`, `.theme-maison-night`); with no theme, Maison Dawn.
+- `test/row/conformance.test.tsx` renders every state in both themes.
+
+## Choice chips
+
+Pick one or pick several, as pills, every chip at least 44 px tall. The spec is [specs/choice-chips/SPEC.md](specs/choice-chips/SPEC.md).
+
+```tsx
+import { ChoiceChips } from '@supersuit/components/choice-chips'
+import '@supersuit/components/choice-chips/styles.css'
+
+<ChoiceChips mode="several" label="Category" optional options={[{ value: 'meals', label: 'Meals' }]} value={tags} onChange={setTags} />
+<ChoiceChips mode="one" label="Paid with" required options={[{ value: 'me', label: 'I paid' }, { value: 'company', label: 'The company paid' }]} value={paid} onChange={setPaid} />
+```
+
+- **Pick several** is a `role="group"` of `aria-pressed` buttons. A chosen chip is filled and carries a tick. A disabled option stays focusable, is `aria-disabled`, and is described by the help line.
+- **Pick one** is a `role="radiogroup"`: one option in the tab order, arrow keys move the choice and skip disabled options. A second tap clears an `optional` question, never a `required` one.
+- A track that does not fit its container draws as wrapping chips with the same radio semantics. The switch is measured with a `ResizeObserver`; `layout="track"` or `"wrap"` forces one form.
+- `onChange` runs on every tap. There is no Apply button.
+
+## Page header
+
+The top of every screen below the home: Back, the screen's name, and the three-dots More menu with Suggest a change. The spec is [specs/page-header/SPEC.md](specs/page-header/SPEC.md).
+
+```tsx
+import * as homeScreen from '@supersuit/home-screen-app'   // backReveal and backRevealAt
+import { PageHeader } from '@supersuit/components/page-header'
+import '@supersuit/components/page-header/styles.css'
+
+<PageHeader title="Lunch with Ada" back={{ href: '/expenses', label: 'Expenses' }} backReveal={homeScreen}
+  actions={[{ label: 'Edit', icon: <Pencil /> }]} onSuggest={openSuggest} onMySuggestions={openMine} />
+```
+
+- **Back is a link to a fixed parent**, named "Back to {parent}", never `history.back()`.
+- **On a phone** (and at every width outside the app shell): the 44 px back row, then the title under it. The floating Back is drawn only while `backReveal` says it is shown. It follows the page and any scroller at least 60% of the window tall.
+- **On a desktop inside the app shell** (1024 px and up): a 72 px title row with no Back. Each action is a filled pill with its word. `pane="detail"` makes the item title an `h2`; `pane="list"` keeps the screen's `h1`. `deep` adds the "‹ Parent" crumb.
+- **More** is a menu button: the app's `menu` items, then Suggest a change and My suggestions. Arrow keys move, Enter picks, Escape closes and returns focus to More. `signedIn={false}` drops it.
+- The shell's state (`ShellContext`, `useDesktop`, `DESKTOP_QUERY`) is exported here too. The app shell provides it.
+- `@supersuit/home-screen-app` is not a dependency of this package, so the app passes its rule in. Without `backReveal`, nothing floats.
+
+## App shell
+
+The page frame every app sits in. Below 1024 px it is one phone column, at most 30rem, with safe-area padding. From 1024 px (measured on the window) it is a 240 px side menu and a wide main area. The spec is [specs/app-shell/SPEC.md](specs/app-shell/SPEC.md).
+
+```tsx
+import { AppShell, ShellSheet } from '@supersuit/components/app-shell'
+import '@supersuit/components/app-shell/styles.css'
+
+const tiles = [
+  { id: 'waiting', name: 'Waiting on you', href: '/waiting', icon: <Inbox />, count: 3, waiting: true },
+  { id: 'meetings', name: 'Meetings', href: '/meetings', icon: <Calendar />, count: 12 },
+]
+
+<AppShell appName="Cofounders" tiles={tiles} current="meetings" person={{ name: 'Ada Lovelace' }}
+  layout="list-detail" thing="meeting" listLabel="Meetings" list={<RowList look="pane">...</RowList>}
+  detailLabel={item?.title} detailHeader={item && <PageHeader pane="detail" title={item.title} back={{ href: '/meetings' }} />}
+  detail={item && <Meeting item={item} />} />
+```
+
+- **The shell draws the side menu from `tiles`**, the same list the launcher reads: icon, name, count. A filled count waits on this person (`waiting`); an outlined one is a plain total. `off` tiles are left out. `folder: 'more'` tiles show under the separator only while something in them waits. `extra` holds app-wide entries such as Search.
+- **A screen declares its layout:** `single` (one page, at most 52rem) or `list-detail` (a 360 px list and a detail pane whose text is at most 44rem). On a phone, the open item shows alone. When another item opens, focus goes to the detail pane's heading.
+- **`ShellSheet`** is a sheet on a phone and a centred 560 px dialog from 1024 px, with the same content. Escape, the scrim and Close close it. It traps focus and gives it back.
+- `HomeColumns` sets the home's sections side by side on a desktop. `grow` lets a screen widen to 44rem from 768 px inside the phone column.
+- "Skip to content" is the first focusable item. The layout is plain CSS media queries, so it works in Next.js and Vite apps alike; the same 1024 px query, read in script, tells the page header and the sheet which form to take.
+
 ## Brand themes: `@supersuit/components/theme` and `supersuit-theme`
 
 A brand theme is one JSON record in the `brand-theme/v1` format: colours, type, corner, depth, sounds and the depth bar. The spec is [specs/brand-theme/v1/SPEC.md](specs/brand-theme/v1/SPEC.md). It ships in the package at the same path, and it has no public URL yet. Maison's records are `themes/maison-dawn.theme.json` and `themes/maison-night.theme.json`. `fixtures/garden/garden.theme.json` is an invented brand that proves any brand works.
@@ -226,6 +313,7 @@ npm run build             # dist/, checked by scripts/check-dist.mjs
 npm run check:consumer    # packs the tarball, installs it under .tmp/, imports each subpath
 bash scripts/mutate.sh    # breaks each voice-field rule on purpose; every line must say "caught"
 npx vite demo/voice-field # the five states, live, in both themes
+npx vite demo/app-shell   # also demo/row, demo/choice-chips, demo/page-header: every state, both themes
 ```
 
 ## Contributing

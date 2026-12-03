@@ -1,0 +1,201 @@
+// THE PAGE HEADER'S APPROVED STATES (spec approved 2026-12-02, every open-question recommendation taken), each in
+// both Maison themes: the phone back row with the title under it, the floating Back, the More menu open, the desktop
+// title row with no Back, the detail pane's own header, and the "‹ Parent" crumb on a deeper desktop screen. Plus the
+// rules: Back is a link to a fixed parent named "Back to {parent}", never history.back(); signed out there is no More;
+// More is a menu button with arrow keys and Escape back to it; a screen at rest has exactly one Back; the floating
+// Back is drawn only while shown and ignores small scrollers; outside the app shell the phone form is used at every
+// width; the breakpoint is 1024 px.
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { PageHeader, ShellContext, DESKTOP_QUERY, useDesktop, type BackRevealRule } from '../../src/page-header/index.js'
+
+const css = readFileSync(resolve(__dirname, '../../src/page-header/styles.css'), 'utf8')
+const rule = (sel: string) => { const i = css.indexOf(`${sel} {`); expect(i, `${sel} is in styles.css`).toBeGreaterThan(-1); return css.slice(i, css.indexOf('}', i)) }
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
+
+const Desk = ({ children }: { children: React.ReactNode }) => <ShellContext.Provider value={{ inShell: true, desktop: true, appName: 'Cofounders' }}>{children}</ShellContext.Provider>
+const Phone = ({ children }: { children: React.ReactNode }) => <ShellContext.Provider value={{ inShell: true, desktop: false, appName: 'Cofounders' }}>{children}</ShellContext.Provider>
+const edit = { label: 'Edit', icon: <svg data-testid="pen" /> }
+
+// A stand-in for @supersuit/home-screen-app's backReveal: shown once past 100 px and then scrolling up.
+type S = { y: number; shown: boolean }
+const reveal: BackRevealRule<S> = {
+  backRevealAt: (y) => ({ y, shown: false }),
+  backReveal: (prev, y) => ({ y, shown: y > 100 && y < prev.y ? true : y > prev.y ? false : prev.shown }),
+}
+const scrollWindow = (y: number) => act(() => { Object.defineProperty(window, 'scrollY', { value: y, configurable: true }); window.dispatchEvent(new Event('scroll')) })
+
+describe.each(['theme-maison-dawn', 'theme-maison-night'])('%s', (theme) => {
+  it('1. phone, default: Back to the fixed parent, the screen\'s buttons, More last, the title under the row', () => {
+    const back = vi.spyOn(window.history, 'back')
+    const { container } = render(<div className={theme}><Phone><PageHeader title="Lunch with Ada" back={{ href: '/expenses', label: 'Expenses' }} actions={[edit]} /></Phone></div>)
+    const header = container.querySelector('header.ss-ph') as HTMLElement
+    expect(header.dataset.form).toBe('phone')
+    const link = within(header).getByRole('link', { name: 'Back to Expenses' })
+    expect(link.getAttribute('href')).toBe('/expenses')
+    expect(link.textContent).toContain('Expenses')
+    fireEvent.click(link)
+    expect(back).not.toHaveBeenCalled()
+    const row = header.querySelector('.ss-ph-row') as HTMLElement
+    const buttons = within(row).getAllByRole('button')
+    expect(buttons.map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Edit', 'More'])
+    const h1 = within(header).getByRole('heading', { level: 1, name: 'Lunch with Ada' })
+    expect(row.contains(h1)).toBe(false)
+    expect(row.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getAllByRole('link', { name: /^Back/ })).toHaveLength(1)
+  })
+
+  it('Back with no parent name says "Back"', () => {
+    render(<div className={theme}><PageHeader title="Settings" back={{ href: '/' }} /></div>)
+    const link = screen.getByRole('link', { name: 'Back' })
+    expect(link.textContent).toContain('Back')
+  })
+
+  it('2. phone, floating Back: drawn only while shown, the same link, and a small scroller is ignored', () => {
+    vi.stubGlobal('innerHeight', 800)
+    const { container } = render(<div className={theme}><PageHeader title="Expenses" back={{ href: '/', label: 'Home' }} backReveal={reveal} /></div>)
+    expect(container.querySelector('.ss-ph-float')).toBeNull()
+    scrollWindow(600)
+    expect(container.querySelector('.ss-ph-float')).toBeNull()
+    scrollWindow(560)
+    const float = container.querySelector('.ss-ph-float') as HTMLAnchorElement
+    expect(float).not.toBeNull()
+    expect(float.getAttribute('href')).toBe('/')
+    expect(float).toHaveAccessibleName('Back to Home')
+    scrollWindow(700)
+    expect(container.querySelector('.ss-ph-float')).toBeNull()
+    // A small scroller (a chip row) never moves it; a tall one (60% of the window or more) does.
+    scrollWindow(560)
+    expect(container.querySelector('.ss-ph-float')).not.toBeNull()
+    const small = document.createElement('div'); document.body.appendChild(small)
+    Object.defineProperty(small, 'clientHeight', { value: 40 }); Object.defineProperty(small, 'scrollTop', { value: 900, configurable: true })
+    act(() => { small.dispatchEvent(new Event('scroll')) })
+    expect(container.querySelector('.ss-ph-float')).not.toBeNull()
+    const tall = document.createElement('div'); document.body.appendChild(tall)
+    Object.defineProperty(tall, 'clientHeight', { value: 500 }); Object.defineProperty(tall, 'scrollTop', { value: 900, configurable: true })
+    act(() => { tall.dispatchEvent(new Event('scroll')) })
+    expect(container.querySelector('.ss-ph-float')).toBeNull()
+    small.remove(); tall.remove()
+  })
+
+  it('3. phone, More open: Suggest a change and My suggestions at the bottom, app items above; arrows move, Escape returns to More', () => {
+    const suggest = vi.fn(); const share = vi.fn()
+    render(<div className={theme}><PageHeader title="Expenses" back={{ href: '/' }} menu={[{ label: 'Share', onSelect: share }]} onSuggest={suggest} onMySuggestions={() => {}} /></div>)
+    const more = screen.getByRole('button', { name: 'More' })
+    expect(more.getAttribute('aria-haspopup')).toBe('menu')
+    expect(more.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(more)
+    expect(more.getAttribute('aria-expanded')).toBe('true')
+    const menu = screen.getByRole('menu')
+    const items = within(menu).getAllByRole('menuitem')
+    expect(items.map((i) => i.textContent)).toEqual(['Share', 'Suggest a change', 'My suggestions'])
+    expect(document.activeElement).toBe(items[0])
+    fireEvent.keyDown(items[0], { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(items[1])
+    fireEvent.keyDown(items[1], { key: 'ArrowUp' })
+    expect(document.activeElement).toBe(items[0])
+    fireEvent.keyDown(items[0], { key: 'Escape' })
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(document.activeElement).toBe(more)
+    fireEvent.click(more)
+    fireEvent.keyDown(screen.getAllByRole('menuitem')[0], { key: 'ArrowDown' })
+    fireEvent.keyDown(document.activeElement!, { key: 'Enter' })
+    expect(suggest).toHaveBeenCalledOnce()
+    expect(screen.queryByRole('menu')).toBeNull()
+  })
+
+  it('signed out, there is no More: the row is Back alone', () => {
+    render(<div className={theme}><PageHeader title="Sign in" back={{ href: '/' }} signedIn={false} /></div>)
+    expect(screen.queryByRole('button', { name: 'More' })).toBeNull()
+  })
+
+  it('4. desktop, title row: the name in the row, the action as a filled pill with its word, More, and no Back', () => {
+    const { container } = render(<div className={theme}><Desk><PageHeader title="Expenses" back={{ href: '/', label: 'Home' }} actions={[{ label: 'New expense', icon: <svg /> }]} /></Desk></div>)
+    const header = container.querySelector('header.ss-ph') as HTMLElement
+    expect(header.dataset.form).toBe('desktop')
+    expect(screen.queryByRole('link', { name: /Back/ })).toBeNull()
+    const row = header.querySelector('.ss-ph-row') as HTMLElement
+    expect(within(row).getByRole('heading', { level: 1, name: 'Expenses' })).toBeInTheDocument()
+    const act = within(row).getByRole('button', { name: 'New expense' })
+    expect(act.classList.contains('ss-ph-action')).toBe(true)
+    expect(act.querySelector('.ss-ph-action-word')?.textContent).toBe('New expense')
+    const buttons = within(row).getAllByRole('button')
+    expect(buttons[buttons.length - 1]).toHaveAccessibleName('More')
+  })
+
+  it('outside the app shell, the phone form is used at every width', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: true, media: q, addEventListener() {}, removeEventListener() {} }))
+    const { container } = render(<div className={theme}><PageHeader title="Expenses" back={{ href: '/' }} /></div>)
+    expect((container.querySelector('header') as HTMLElement).dataset.form).toBe('phone')
+    expect(screen.getByRole('link', { name: 'Back' })).toBeInTheDocument()
+  })
+
+  it('5. desktop, detail pane: the item title is an h2 with its own More; the list pane keeps the screen\'s h1', () => {
+    render(<div className={theme}><Desk>
+      <PageHeader title="Meetings" pane="list" back={{ href: '/' }} />
+      <PageHeader title="Weekly sync with Ada and Bo" pane="detail" back={{ href: '/meetings' }} />
+    </Desk></div>)
+    expect(screen.getByRole('heading', { level: 1, name: 'Meetings' })).toBeInTheDocument()
+    const h2 = screen.getByRole('heading', { level: 2, name: 'Weekly sync with Ada and Bo' })
+    expect(h2.closest('header')?.getAttribute('data-pane')).toBe('detail')
+    expect(screen.getAllByRole('button', { name: 'More' })).toHaveLength(2)
+  })
+
+  it('6. desktop, deeper screen: a "‹ Parent" crumb before the title, named "Back to {parent}"', () => {
+    const { container, rerender } = render(<div className={theme}><Desk><PageHeader title="Lunch with Ada" deep back={{ href: '/expenses', label: 'Expenses' }} /></Desk></div>)
+    const crumb = screen.getByRole('link', { name: 'Back to Expenses' })
+    expect(crumb.classList.contains('ss-ph-crumb')).toBe(true)
+    expect(crumb.textContent).toContain('Expenses')
+    const h1 = screen.getByRole('heading', { level: 1 })
+    expect(crumb.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    rerender(<div className={theme}><Desk><PageHeader title="Lunch with Ada" back={{ href: '/expenses', label: 'Expenses' }} /></Desk></div>)
+    expect(container.querySelector('.ss-ph-crumb')).toBeNull()
+  })
+
+  it('a long title truncates on one line; the full title is its title attribute and its name', () => {
+    const long = 'A very long screen name that cannot fit on one line at any width'
+    render(<div className={theme}><Desk><PageHeader title={long} back={{ href: '/' }} /></Desk></div>)
+    const h = screen.getByRole('heading', { level: 1, name: long })
+    expect(h.getAttribute('title')).toBe(long)
+    expect(rule('.ss-ph[data-form="desktop"] .ss-ph-title')).toMatch(/text-overflow: ellipsis/)
+    expect(rule('.ss-ph[data-form="desktop"] .ss-ph-title')).toMatch(/white-space: nowrap/)
+  })
+})
+
+it('the breakpoint is 1024 px, read from the window', () => {
+  expect(DESKTOP_QUERY).toBe('(min-width: 1024px)')
+  const seen: string[] = []
+  let matches = false
+  const listeners: Array<() => void> = []
+  vi.stubGlobal('matchMedia', (q: string) => { seen.push(q); return { get matches() { return matches }, media: q, addEventListener: (_: string, f: () => void) => listeners.push(f), removeEventListener() {} } })
+  function Probe() { return <span data-testid="d">{String(useDesktop())}</span> }
+  render(<Probe />)
+  expect(screen.getByTestId('d').textContent).toBe('false')
+  matches = true
+  act(() => listeners.forEach((f) => f()))
+  expect(screen.getByTestId('d').textContent).toBe('true')
+  expect(seen).toContain('(min-width: 1024px)')
+})
+
+it('sizes: a 44 px phone row and a 72 px desktop row, 44 px targets, a 2 px ring, the display face', () => {
+  expect(rule('.ss-ph-row')).toMatch(/height: 44px/)
+  expect(rule('.ss-ph[data-form="desktop"] .ss-ph-row')).toMatch(/height: 72px/)
+  expect(rule('.ss-ph[data-form="desktop"] .ss-ph-row')).toMatch(/border-bottom: 1px solid var\(--border\b/)
+  expect(rule('.ss-ph-back')).toMatch(/min-height: 44px; min-width: 44px/)
+  expect(rule('.ss-ph-more')).toMatch(/width: 44px; height: 44px/)
+  expect(rule('.ss-ph-float')).toMatch(/min-height: 44px/)
+  expect(rule('.ss-ph-menu')).toMatch(/min-width: 220px/)
+  expect(rule('.ss-ph-menu-item')).toMatch(/min-height: 44px/)
+  expect(rule('.ss-ph-title')).toMatch(/var\(--font-display\b/)
+  expect(css).toMatch(/:focus-visible \{ outline: 2px solid var\(--ring\b/)
+})
+
+describe('the list pane keeps its title readable (screenshot 2026-12-02: "Meetin…" beside "New meeting")', () => {
+  it('draws the list pane action as a round icon with its word hidden but read', () => {
+    const css = readFileSync(resolve(__dirname, '../../src/page-header/styles.css'), 'utf8')
+    expect(css).toMatch(/\[data-pane="list"\] \.ss-ph-action \{ width: 44px; padding: 0; \}/)
+    expect(css).toMatch(/\[data-pane="list"\] \.ss-ph-action-word \{ position: absolute;[^}]*clip: rect\(0 0 0 0\)/)
+  })
+})

@@ -13,6 +13,26 @@
       "import": "./dist/voice-field/index.js"
     },
     "./voice-field/styles.css": "./dist/voice-field/styles.css",
+    "./row": {
+      "types": "./dist/row/index.d.ts",
+      "import": "./dist/row/index.js"
+    },
+    "./row/styles.css": "./dist/row/styles.css",
+    "./choice-chips": {
+      "types": "./dist/choice-chips/index.d.ts",
+      "import": "./dist/choice-chips/index.js"
+    },
+    "./choice-chips/styles.css": "./dist/choice-chips/styles.css",
+    "./page-header": {
+      "types": "./dist/page-header/index.d.ts",
+      "import": "./dist/page-header/index.js"
+    },
+    "./page-header/styles.css": "./dist/page-header/styles.css",
+    "./app-shell": {
+      "types": "./dist/app-shell/index.d.ts",
+      "import": "./dist/app-shell/index.js"
+    },
+    "./app-shell/styles.css": "./dist/app-shell/styles.css",
     "./sound": {
       "types": "./dist/sound/index.d.ts",
       "import": "./dist/sound/index.js"

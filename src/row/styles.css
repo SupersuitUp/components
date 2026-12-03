@@ -1,0 +1,69 @@
+/* @supersuit/components/row: one line in a list, and the fold (spec approved 2026-12-02).
+ *
+ * Every colour is a theme role (--card, --foreground, --muted-foreground, --border, --muted, --secondary,
+ * --accent-ink, --primary, --primary-foreground, --placeholder, --ring), as a compiled brand theme names them:
+ * put `.theme-maison-dawn` or `.theme-maison-night` (from `supersuit-theme build`) on any element above. With no
+ * theme, the Maison Dawn values are the fallbacks. The row has no breakpoint of its own: it fills its container.
+ */
+
+.ss-rows { list-style: none; margin: 0; padding: 0; font-family: var(--font-text, "DM Sans", system-ui, sans-serif); color: var(--foreground, #2A231B); }
+.ss-rows[data-look="card"] { background: var(--card, #FAF7F2); border-radius: 18px; box-shadow: 0 0 0 1px var(--border, #D9CDBB); overflow: hidden; }
+.ss-rows[data-look="pane"] { background: transparent; }
+.ss-rows[hidden] { display: none; }
+
+.ss-row { position: relative; display: flex; align-items: center; }
+.ss-row + .ss-row::before { content: ""; position: absolute; z-index: 1; top: 0; right: 0; left: 16px; height: 1px; background: var(--border, #D9CDBB); pointer-events: none; }
+.ss-row[data-lead] + .ss-row[data-lead]::before { left: 68px; }
+.ss-row:is([data-selected], [data-pressed])::before, .ss-row:is([data-selected], [data-pressed]) + .ss-row::before { display: none; }
+
+.ss-row-target {
+  position: relative; flex: 1 1 auto; min-width: 0; box-sizing: border-box; display: flex; align-items: center; gap: 12px;
+  min-height: 60px; margin: 0; padding: 8px 12px 8px 16px; border: 0; border-radius: 0;
+  background: transparent; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.ss-row-target:focus { outline: none; }
+.ss-row-target:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: -2px; border-radius: 4px; }
+.ss-row[data-pressed] { background: var(--muted, #EFE4D6); }
+.ss-row[data-selected] { background: var(--secondary, #EADCC9); }
+.ss-row[data-selected]::after { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent-ink, #2B3B50); }
+
+.ss-row-dot { position: absolute; left: 4px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--accent-ink, #2B3B50); }
+
+.ss-row-lead { flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.ss-row-lead[data-lead="avatar"], .ss-row-lead[data-lead="photo"] { border-radius: 50%; font-size: 15px; font-weight: 600; color: var(--primary-foreground, #F3EDE3); background: var(--primary, #22324A); }
+.ss-row-lead[data-tone="accent"] { background: var(--accent-ink, #2B3B50); }
+.ss-row-lead img { width: 100%; height: 100%; object-fit: cover; }
+.ss-row-lead[data-lead="icon"] { border-radius: 12px; background: var(--muted, #EFE4D6); color: var(--accent-ink, #2B3B50); }
+.ss-row-lead[data-lead="icon"] svg { width: 20px; height: 20px; }
+
+.ss-row-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+/* Two lines then an ellipsis on a phone, where no detail pane shows the rest; one line in a desktop list. */
+.ss-row-title { font-size: 17px; line-height: 22px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+@media (min-width: 1024px) {
+  .ss-row-title { -webkit-line-clamp: 1; }
+}
+.ss-rows[data-look="pane"] .ss-row-title { -webkit-line-clamp: 1; }
+.ss-row[data-title-lines="1"] .ss-row-title { -webkit-line-clamp: 1; }
+.ss-row[data-title-lines="2"] .ss-row-title { -webkit-line-clamp: 2; }
+.ss-row[data-unread] .ss-row-title { font-weight: 600; }
+.ss-row-second { font-size: 14px; line-height: 19px; color: var(--muted-foreground, #665B4D); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.ss-row-end { flex: none; display: flex; align-items: center; gap: 8px; }
+.ss-row-time { font-size: 13px; color: var(--muted-foreground, #665B4D); font-variant-numeric: tabular-nums; }
+.ss-row-count { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; background: var(--primary, #22324A); color: var(--primary-foreground, #F3EDE3); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ss-row-chevron { width: 18px; height: 18px; color: var(--placeholder, #A39C93); }
+.ss-row-action { flex: none; display: flex; align-items: center; padding-right: 12px; }
+
+/* ---------- the fold ---------- */
+.ss-fold { font-family: var(--font-text, "DM Sans", system-ui, sans-serif); }
+.ss-fold-button {
+  box-sizing: border-box; width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; margin: 0; padding: 0 12px 0 16px;
+  border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; color: var(--muted-foreground, #665B4D); cursor: pointer;
+}
+.ss-fold-button:focus { outline: none; }
+.ss-fold-button:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: -2px; border-radius: 4px; }
+.ss-fold-label { flex: 1; text-align: left; }
+.ss-fold-arrow { width: 18px; height: 18px; transition: transform 0.15s ease; }
+.ss-fold:not([data-open]) .ss-fold-arrow { transform: rotate(-90deg); }
+@media (prefers-reduced-motion: reduce) { .ss-fold-arrow { transition: none; } }
