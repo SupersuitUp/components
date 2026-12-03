@@ -56,6 +56,9 @@ describe('the timings', () => {
     for (const m of small.match(/ss-load-words-in \d+ms ease-out [\d.]+s/g) ?? []) expect(m).toBe(`ss-load-words-in ${timing.WORDS_FADE_MS}ms ease-out ${s(timing.ART_WAIT_MS)}`)
     expect(small).toContain(`ss-load-words-in ${timing.WORDS_FADE_MS}ms ease-out ${s(timing.ART_WAIT_MS)} both`)
     expect(small).toContain(`ss-load-shine ${s(timing.SHINE_MS)} ease-in-out ${s(timing.ART_WAIT_MS)} infinite`)
+    // Skeleton rows with no script: the same fade after WORDLESS_MAX_MS; with reduced motion one step then (SupersuitUp/components#5).
+    expect(small).toMatch(new RegExp(`\\.ss-skel > \\.ss-load-wait > \\.ss-load-words[^{]*:not\\(\\[data-watch\\]\\) \\{ animation-delay: ${s(timing.WORDLESS_MAX_MS)}; \\}`))
+    expect(small).toContain(`animation: ss-load-words-in 0s linear ${s(timing.WORDLESS_MAX_MS)} both !important`)
     expect(both).toContain(`opacity ${timing.WORDS_FADE_MS}ms ease-out`)
     expect(both).toContain(`ss-load-arrive ${timing.ARRIVE_MS}ms ease-out`)
     expect(small).toContain(`width ${timing.FILL_MS}ms ease-out`)

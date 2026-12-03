@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.4 (2026-12-03)
+
+One skeleton rows fix, the same shape as #3. Nothing changes in the API.
+
+- **loading:** on a cold page load the skeleton rows' words show (SupersuitUp/components#5). Skeleton rows drawn as server HTML inside a Suspense or route `loading.tsx` placeholder that React never hydrates never ran their 1 s timer, so "Opening your people." stayed at opacity 0. The no-script rules 0.7.3 added for the page loader now cover any loading words no script has reached, and `styles.css` starts the skeleton's fade, with the shine, after 1 s (`WORDLESS_MAX_MS`, checked by the conformance test); with reduced motion the words show in one step at 1 s, with no fade or shine. Once a script runs, `SkeletonRows` marks the words `data-watch` and decides itself, as before; if the stylesheet already brought them in (a page hydrated after 1 s), they stay in sight instead of blinking out for a fresh second. Checked with JavaScript off in Chromium at 390 and 1440 px: opacity 0 at 0.3 s, 1 at 1.8 s.
+
 ## 0.7.3 (2026-12-03)
 
 Two page loader fixes, found moving the templates onto 0.7.x. Nothing changes in the API but one optional prop.
