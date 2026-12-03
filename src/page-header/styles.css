@@ -68,6 +68,9 @@
 }
 .ss-ph[data-form="desktop"] .ss-ph-action svg { width: 18px; height: 18px; }
 .ss-ph[data-form="desktop"] .ss-ph-action-word { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+/* The list pane is narrow, so its button stays a round icon and the title keeps the room (its word is still read). */
+.ss-ph[data-form="desktop"][data-pane="list"] .ss-ph-action { width: 44px; padding: 0; }
+.ss-ph[data-form="desktop"][data-pane="list"] .ss-ph-action-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .ss-ph-crumb {
   flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px 0 4px; margin-left: -12px;
   color: var(--muted-foreground, #665B4D); font-size: 15px; text-decoration: none;

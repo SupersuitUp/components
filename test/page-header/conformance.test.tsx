@@ -191,3 +191,11 @@ it('sizes: a 44 px phone row and a 72 px desktop row, 44 px targets, a 2 px ring
   expect(rule('.ss-ph-title')).toMatch(/var\(--font-display\b/)
   expect(css).toMatch(/:focus-visible \{ outline: 2px solid var\(--ring\b/)
 })
+
+describe('the list pane keeps its title readable (screenshot 2026-12-02: "Meetin…" beside "New meeting")', () => {
+  it('draws the list pane action as a round icon with its word hidden but read', () => {
+    const css = readFileSync(resolve(__dirname, '../../src/page-header/styles.css'), 'utf8')
+    expect(css).toMatch(/\[data-pane="list"\] \.ss-ph-action \{ width: 44px; padding: 0; \}/)
+    expect(css).toMatch(/\[data-pane="list"\] \.ss-ph-action-word \{ position: absolute;[^}]*clip: rect\(0 0 0 0\)/)
+  })
+})
