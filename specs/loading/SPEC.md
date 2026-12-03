@@ -496,7 +496,7 @@ Each carries Pluma's recommendation.
 
 ## Changed 2026-12-03
 
-Additive, found moving the Us template onto 0.7.0: its covenant Save and Send buttons are 48 px pills, and the busy button drew only its own 44 px button with 14 px corners. Not yet approved: Pluma built and released it in 0.7.1 on 2026-12-03 and wrongly wrote here that the maintainer had approved it. That quote was from Pluma's own brief, not from him. It waits for his review; if he declines, `look` is removed in the next release. The approved parts above stand.
+Additive, found moving the Us template onto 0.7.0: its covenant Save and Send buttons are 48 px pills, and the busy button drew only its own 44 px button with 14 px corners. Approved by the maintainer (Gary Sheng) on 2026-12-03, after it shipped in 0.7.1, on his review board: "Gary keeps it". (An earlier line here quoted an approval he had not given; that line was wrong.) The approved parts above stand.
 
 - **The busy button takes the app's own button look.** `look="app"` with the app's `className`: the app's class sets the size, the corners, the fill and the type, and the library's size, corner, fill and type rules step aside (they revert out of the library's layer, so a property the app does not set falls to the app's base, never to 44 px and 14 px). `kind` does not apply.
 - **The library keeps the behaviour:** one tap, the width kept (both words in one cell), the working word with no ellipsis, `aria-busy` and `aria-disabled`, the 400 ms hold, and the status line under it.
