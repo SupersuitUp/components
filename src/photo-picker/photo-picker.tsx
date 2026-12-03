@@ -6,9 +6,13 @@
 // On a phone the app puts it in the app shell's sheet (4 columns); from 1024 px the sheet is a dialog, the grid has
 // 5 columns and photos can be dropped onto it. The part reads the shell's breakpoint; it has none of its own.
 // Not in version 1: keeping picked photos on the phone until they are sent (needs on-device storage).
-import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type DragEvent, type KeyboardEvent } from 'react'
+// Changed 2026-12-03 (gaps found moving the First Years and Us templates): the caption can be left out
+// (`caption={false}`); a send that throws an Error with a message shows that message; `accept` lets an app take videos
+// (shown by their name, not a frame); `capture` asks for the camera first; `fields` holds the app's own fields.
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { useDesktop, useShell } from '../page-header/shell-context.js'
 import { VoiceField, type VoiceFieldProps } from '../voice-field/voice-field.js'
+import { memoryStore } from '../voice-field/store.js'
 
 export interface PhotoToSend {
   /** The photo, made ready (turned the right way up; redrawn as a JPEG only when it is not one or is over 25 MB). */
@@ -22,7 +26,8 @@ export interface PhotoToSend {
   /** The one caption for the whole batch. The app decides whether it becomes one post or one per photo. */
   caption: string
 }
-/** Send one photo. Report progress as a fraction from 0 to 1. Throw (or reject) when it did not send. */
+/** Send one photo. Report progress as a fraction from 0 to 1. Throw (or reject) when it did not send: an Error with a
+ *  message (the server's reason, in words for the person) is shown on the status line after the default words. */
 export type SendPhoto = (photo: PhotoToSend, progress: (fraction: number) => void) => Promise<void>
 
 export interface PhotoPickerWords {
@@ -37,6 +42,7 @@ export interface PhotoPickerWords {
   remove: (n: number) => string
   grid: string
   photo: (n: number) => string
+  video: (n: number) => string
   captionLabel: string
   caption: string
   send: (verb: string, n: number) => string
@@ -67,6 +73,7 @@ export const defaultPhotoPickerWords: PhotoPickerWords = {
   remove: (n) => `Remove photo ${n}`,
   grid: 'Chosen photos',
   photo: (n) => `Photo ${n}`,
+  video: (n) => `Video ${n}`,
   captionLabel: 'Caption',
   caption: 'Add a caption, if you want',
   send: (verb, n) => `${verb} ${photos(n)}`,
@@ -93,8 +100,29 @@ export const READY_EDGE = 4096
 export const READY_QUALITY = 0.92
 export const READY_MAX_BYTES = 25 * 1024 * 1024
 
-/** Whether the browser can open this photo (a broken file, or a HEIC it cannot decode, cannot). */
+/** The picker's `accept` when the app sets none: photos only. */
+export const PHOTOS_ONLY = 'image/*'
+
+const isImage = (f: Blob) => !f.type || f.type.startsWith('image/')
+
+/** Whether a file is one the input's `accept` list takes: a MIME type (`image/jpeg`), a family (`video/*`) or an
+ *  extension (`.heic`). A file with no type passes a MIME entry, so the decoder decides, as the browser's own picker
+ *  would let it through. */
+export function accepts(file: File, accept: string = PHOTOS_ONLY): boolean {
+  const tokens = accept.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean)
+  const type = (file.type || '').toLowerCase()
+  const name = (file.name || '').toLowerCase()
+  return tokens.some((t) => {
+    if (t.startsWith('.')) return name.endsWith(t)
+    if (!type) return t.includes('/')
+    return t.endsWith('/*') ? type.startsWith(t.slice(0, -1)) : type === t
+  })
+}
+
+/** Whether the browser can open this photo (a broken file, or a HEIC it cannot decode, cannot). A file that is not a
+ *  picture (a video) is not decoded here, so it counts as readable. */
 export async function canRead(file: File): Promise<boolean> {
+  if (!isImage(file)) return true
   if (typeof createImageBitmap !== 'function') return true
   try { const b = await createImageBitmap(file); b.close?.(); return true } catch { return false }
 }
@@ -102,6 +130,7 @@ export async function canRead(file: File): Promise<boolean> {
 /** Make a photo ready to send: a JPEG of 25 MB or less goes as it is; anything else is turned the right way up and
  *  redrawn as a JPEG (quality 0.92, longest edge 4096 px). Where the browser cannot redraw, the file goes as it is. */
 export async function readyPhoto(file: File): Promise<Blob> {
+  if (!isImage(file)) return file
   if (file.type === 'image/jpeg' && file.size <= READY_MAX_BYTES) return file
   if (typeof createImageBitmap !== 'function' || typeof document === 'undefined') return file
   try {
@@ -125,8 +154,18 @@ const unpreview = (u: string) => { if (u && typeof URL.revokeObjectURL === 'func
 export interface PhotoPickerProps {
   /** Sends one photo. Called for three photos at once. */
   send: SendPhoto
-  /** The caption's voice field: at least its store and id (and a transcriber, to let the caption be said). */
-  voice: Pick<VoiceFieldProps, 'store' | 'id'> & Partial<Omit<VoiceFieldProps, 'label' | 'value' | 'onChange' | 'placeholder' | 'multiline' | 'disabled'>>
+  /** The caption's voice field: its store and id (and a transcriber, to let the caption be said). Without it the
+   *  caption keeps its draft in memory only. */
+  voice?: Pick<VoiceFieldProps, 'store' | 'id'> & Partial<Omit<VoiceFieldProps, 'label' | 'value' | 'onChange' | 'placeholder' | 'multiline' | 'disabled'>>
+  /** `false` leaves the caption field out, and every photo sends with an empty caption. Default true. */
+  caption?: boolean
+  /** The input's accept list. Default `image/*`, photos only; `image/*,video/*` takes videos too. A file outside it is
+   *  left out and counted. */
+  accept?: string
+  /** Ask the phone to open its camera first: `environment` (the back camera) or `user` (the front one). Default none. */
+  capture?: 'environment' | 'user'
+  /** The app's own fields for the batch (a "Just us" switch), drawn under the caption once something is picked. */
+  fields?: ReactNode
   /** How many photos at a time. Default 10. 1 shows one larger preview and Retake. */
   max?: number
   /** The verb on the button: "Send" by default ("Send 3 photos"). */
@@ -147,11 +186,14 @@ export interface PhotoPickerProps {
 }
 
 type Status = 'ready' | 'sending' | 'sent' | 'failed'
-interface Item { id: string; key: string; file: File; url: string; status: Status; progress: number }
+interface Item { id: string; key: string; file: File; url: string; status: Status; progress: number; reason?: string }
 type Note = { kind: 'leftOut' | 'unreadable' | 'notPhotos'; n: number } | null
 
 const PhotoIcon = () => (
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><circle cx="9" cy="10" r="1.6" /><path d="m21 16-5-5-8 8" /></svg>
+)
+const VideoIcon = () => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2.5" /><path d="m16 10.5 5-3v9l-5-3" /></svg>
 )
 const Plus = () => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
 const Cross = () => <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
@@ -163,6 +205,11 @@ export function PhotoPicker(p: PhotoPickerProps) {
   const max = Math.max(1, p.max ?? MAX_PHOTOS)
   const single = max === 1
   const verb = p.verb ?? 'Send'
+  const withCaption = p.caption !== false
+  const accept = p.accept ?? PHOTOS_ONLY
+  const ownId = `ss-photos-caption-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const ownStore = useMemo(() => memoryStore(), [])
+  const voice = p.voice ?? { store: ownStore, id: ownId }
   const shell = useShell()
   const windowDesktop = useDesktop()
   const desktop = shell.inShell ? shell.desktop : windowDesktop
@@ -211,7 +258,7 @@ export function PhotoPicker(p: PhotoPickerProps) {
 
   async function add(list: File[]) {
     if (running) return
-    const images = list.filter((f) => !f.type || f.type.startsWith('image/'))
+    const images = list.filter((f) => accepts(f, accept))
     const notPhotos = list.length - images.length
     const readable = await Promise.all(images.map((f) => (p.decode ?? canRead)(f)))
     const ok = images.filter((_, i) => readable[i])
@@ -241,9 +288,9 @@ export function PhotoPicker(p: PhotoPickerProps) {
     if (!ids.length) return
     setRunning(true)
     const set = (id: string, patch: Partial<Item>) => setItems((now) => now.map((it) => (it.id === id ? { ...it, ...patch } : it)))
-    setItems((now) => now.map((it) => (ids.includes(it.id) ? { ...it, status: 'sending', progress: 0 } : it)))
+    setItems((now) => now.map((it) => (ids.includes(it.id) ? { ...it, status: 'sending', progress: 0, reason: undefined } : it)))
     const queue = [...ids]
-    const text = caption
+    const text = withCaption ? caption : ''
     const worker = async () => {
       for (let id = queue.shift(); id != null; id = queue.shift()) {
         const index = latest.current.findIndex((it) => it.id === id)
@@ -253,8 +300,8 @@ export function PhotoPicker(p: PhotoPickerProps) {
           const file = await (cb.current.prepare ?? readyPhoto)(it.file)
           await cb.current.send({ file, name: it.file.name, key: it.key, index, caption: text }, (f) => set(id, { progress: Math.max(0, Math.min(1, f)) }))
           set(id, { status: 'sent', progress: 1 })
-        } catch {
-          set(id, { status: 'failed' })
+        } catch (e) {
+          set(id, { status: 'failed', reason: e instanceof Error && e.message.trim() ? e.message.trim() : undefined })
         }
       }
     }
@@ -289,13 +336,15 @@ export function PhotoPicker(p: PhotoPickerProps) {
 
   const sentCount = items.filter((it) => it.status === 'sent').length
   const failed = items.filter((it) => it.status === 'failed')
+  // The reasons the app's send gave, each said once.
+  const reasons = [...new Set(failed.map((it) => it.reason).filter((r): r is string => !!r))]
   const noteText = note ? (note.kind === 'leftOut' ? w.leftOut(note.n, max) : note.kind === 'unreadable' ? w.unreadable(note.n) : w.notPhotos(note.n)) : null
   const canEdit = phase === 'ready'
 
   return (
     <div ref={root} className={['ss-photos', p.className].filter(Boolean).join(' ')} data-form={desktop ? 'dialog' : 'sheet'} data-phase={phase}
       onKeyDown={keys} onDragEnter={dragOn} onDragOver={dragOn} onDragLeave={dragOff} onDrop={drop}>
-      <input ref={fileInput} className="ss-photos-input" type="file" accept="image/*" multiple={!single} tabIndex={-1} aria-hidden="true" onChange={pickFrom} />
+      <input ref={fileInput} className="ss-photos-input" type="file" accept={accept} capture={p.capture} multiple={!single} tabIndex={-1} aria-hidden="true" onChange={pickFrom} />
 
       {drag != null && (
         <div className="ss-photos-drop">
@@ -316,14 +365,16 @@ export function PhotoPicker(p: PhotoPickerProps) {
           <ul className="ss-photos-grid" aria-label={w.grid} data-single={single ? '' : undefined}>
             {items.map((it, i) => (
               <li key={it.id} className="ss-photos-thumb" data-status={it.status}>
-                <img src={it.url || undefined} alt={w.photo(i + 1)} />
+                {it.file.type.startsWith('video/')
+                  ? <span className="ss-photos-video" role="img" aria-label={w.video(i + 1)}><VideoIcon /><span className="ss-photos-name">{it.file.name}</span></span>
+                  : <img src={it.url || undefined} alt={w.photo(i + 1)} />}
                 {canEdit && !single && (
                   <button type="button" className="ss-photos-remove" aria-label={w.remove(i + 1)} onClick={() => remove(i)}>
                     <span className="ss-photos-x"><Cross /></span>
                   </button>
                 )}
                 {it.status !== 'ready' && (
-                  <span className="ss-photos-strip" data-status={it.status}>
+                  <span className="ss-photos-strip" data-status={it.status} title={it.status === 'failed' ? it.reason : undefined}>
                     <span className="ss-photos-sr">{w.photo(i + 1)}, </span>
                     {it.status === 'sent' && <Tick />}
                     {it.status === 'failed' && <Alert />}
@@ -342,13 +393,17 @@ export function PhotoPicker(p: PhotoPickerProps) {
           <div className="ss-photos-line" aria-live="polite" data-tone={phase === 'failed' || (phase === 'ready' && noteText) ? 'destructive' : undefined}>
             {phase === 'sending' ? w.keepOpen
               : phase === 'sent' ? w.allSent(items.length)
-              : phase === 'failed' ? <span role="alert">{w.failed(failed.length)}</span>
+              : phase === 'failed' ? <span role="alert">{w.failed(failed.length)}{reasons.length ? ` ${reasons.join(' ')}` : ''}</span>
               : noteText ?? w.count(items.length)}
           </div>
 
-          <div className="ss-photos-caption">
-            <VoiceField {...p.voice} label={w.captionLabel} value={caption} onChange={setCaption} placeholder={w.caption} multiline rows={1} disabled={!canEdit} />
-          </div>
+          {withCaption && (
+            <div className="ss-photos-caption">
+              <VoiceField {...voice} label={w.captionLabel} value={caption} onChange={setCaption} placeholder={w.caption} multiline rows={1} disabled={!canEdit} />
+            </div>
+          )}
+
+          {p.fields != null && <div className="ss-photos-fields">{p.fields}</div>}
 
           <div className="ss-photos-buttons">
             {phase === 'ready' && <>
