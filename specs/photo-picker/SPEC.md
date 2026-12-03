@@ -1,0 +1,171 @@
+# Photo picker: the spec
+
+Status: draft, awaiting the maintainer's approval
+
+Pick several photos, see them as a grid, add one caption, and send. Each photo shows its own progress. Only the photos that fail are sent again. On a phone it sits in a sheet; on a desktop, inside the [app shell](../app-shell/SPEC.md), the sheet becomes a dialog and you can drop photos onto it.
+
+- **Mockup:** [mockup.png](mockup.png), from [its HTML source](mockup.html). It shows every state below at phone width (390 px) and desktop width (1440 px, shown at 50%), in Maison Dawn and Maison Night.
+- **Plan:** the component library adoption and desktop superarchitecture, approved 2026-12-02 (component 6 of 7).
+- **Engineering promise:** `eng:every-screen`.
+- **No code before approval.** When approved, the date goes into this line and the mockup's file name.
+
+## Purpose
+
+Five templates each carry their own copy of a photo picker, because the shared one is not exported. They differ in almost everything: the limit (none, 4 or 10), the grid (4 or 5 columns), how one photo is removed (a 44 px button, a 28 px button, a text link, or not at all), what happens when some photos fail, and how big a photo is kept (2000, 2560 or 4096 px). The photo picker is one part for all of them. The app says where the photos go; the part does the picking, the grid, the caption, the sending and the retry.
+
+## Anatomy
+
+1. **Title** (from the app), in the display face: "Add photos".
+2. **Add photos button.** Shown while nothing is picked. At least 56 px tall, full width, on `card`, with a 1 px `input` edge, a photo icon and "Add photos". Under it, a hint: "Pick up to 10 at a time."
+   - It opens the phone's own photo picker (`<input type="file" accept="image/*" multiple>`). The phone's picker also offers the camera, so there is no second camera button.
+3. **Grid.** 4 columns on a phone, 5 in a desktop dialog. 8 px gaps. Each photo is a square, 12 px corners, cut to fill (`object-fit: cover`).
+   - **Remove button** on each photo: 44 × 44 px at the top right. What you see is a 24 px `popover` circle with a 14 px ×.
+   - **Add more**: the last cell, a 1.5 px dashed `input` edge with a plus and "Add more". Hidden at the limit.
+   - **Status strip** while sending, 22 px at the foot of each photo: "Sending" with a 3 px progress line, "Sent" with a tick, or "Not sent" with an alert icon.
+4. **Count line**, 14 px `muted-foreground`: "3 photos". It turns into the left-out line or the failure line when needed (see Words).
+5. **Caption.** One [voice field](../voice-field/SPEC.md) for the whole batch, single line, that grows. Placeholder "Add a caption, if you want".
+6. **Buttons.** Cancel (quiet) and Send (filled `primary`), each at least 48 px tall. The app gives the verb; the part adds the count: "Send 3 photos".
+
+## States
+
+| # | State | What shows |
+| --- | --- | --- |
+| 1 | Nothing picked | The Add photos button and the hint. |
+| 2 | Photos picked | The grid, each photo with its remove button, Add more at the end, the count line, the caption, Cancel and Send. |
+| 3 | Over the limit | Ten kept, in the order picked. "2 left out: 10 at a time." in `destructive`. No Add more. |
+| 4 | Focus on remove | The remove button shows the ring around its circle. Its name is "Remove photo 2". |
+| 5 | Sending | No remove buttons. Each photo has a status strip. Three photos send at once. The button reads "1 of 4 sent" and waits. "Keep this open until it finishes." |
+| 6 | Some did not send | "Sent" or "Not sent" on each photo. "2 did not send. The rest are in." Done and "Try 2 again". |
+| 7 | All sent | "Sent 4 photos." and Done. The sheet closes on Done, never on its own. |
+| 8 | A photo could not be read | The photo is left out. "1 photo could not be read, so it was left out." The rest stay picked. |
+| 9 | Kept on this phone (proposal) | The connection dropped. "Saved on this phone. They will send when you're back online." See open question 6. |
+| 10 | Desktop, photos dragged over | A dashed `accent-ink` drop area fills the dialog: "Drop to add 3 photos". Under it, "Or choose photos from this computer. Up to 10 at a time." |
+
+## Sizes and breakpoints
+
+| Part | Size |
+| --- | --- |
+| Panel padding | 14 px top, 16 px sides and foot; 12 px between parts |
+| Add photos button | at least 56 px tall; radius 16 px; 22 px icon; 16 px semibold text |
+| Grid | 4 columns (phone), 5 columns (dialog); 8 px gap |
+| Photo | 1:1; radius 12 px; about 82 px on a 390 px phone |
+| Remove button | 44 × 44 px tap target; 24 px visible circle; 14 px × with a 2.4 px line; 5 px in from the corner |
+| Add more | 1:1; radius 12 px; 1.5 px dashed edge; 20 px plus; 12 px semibold text |
+| Status strip | 22 px tall; 11 px semibold; progress line 3 px |
+| Count line | 14 px; at least 20 px tall; 16 px icon when it carries one |
+| Caption | the voice field: at least 52 px tall, radius 18 px, 17 px text, a 44 px mic |
+| Send and Cancel | at least 48 px tall; radius 14 px; 16 px semibold |
+| Desktop dialog | the app shell's dialog: 560 px wide, radius 18 px |
+| Drop area | at least 180 px tall; radius 16 px; 2 px dashed `accent-ink` |
+
+**Breakpoint.** Below 1024 px the app puts the picker in the app shell's sheet, and the grid has 4 columns. From 1024 px the sheet becomes the shell's 560 px dialog, the grid has 5 columns, and the dialog takes dropped files. The part reads the shell's breakpoint; it has none of its own.
+
+## Behaviour
+
+- **Picking.** The input accepts `image/*` and several files. Photos are added in the order picked, after any already in the grid. A second pick (Add more) adds to the grid; it never replaces it.
+- **The limit** is 10 by default (`max`). Picks past the limit are left out, and the count line says how many. It never drops them in silence.
+- **A photo the phone cannot open** (a broken file, or a HEIC the browser cannot decode) is left out, and the line says so.
+- **Making each photo ready.** Before it sends, a photo is turned the right way up. It is redrawn as a JPEG (quality 0.92, longest edge 4096 px) only when it is not a JPEG or is over 25 MB. A small JPEG is sent as it is.
+- **Remove** takes one photo out. Removing the last one goes back to state 1. Remove is not shown while sending.
+- **The caption** is one for the whole batch. The part hands it to the app with the photos; the app decides whether it becomes one post or one moment per photo.
+- **Sending.** The app gives a `send(photo)` function. The part calls it for three photos at once, shows each photo's progress, and counts sent photos on the button. The panel cannot be closed by a swipe or a scrim tap while it sends; a warning shows before the page is left.
+- **Some fail.** Each failed photo is marked "Not sent". "Try {n} again" sends only those. Photos that were sent are never sent twice: each photo carries the same key on every try.
+- **Done.** After all are sent the part says so and waits for Done. It calls `onDone()`.
+- **Desktop drop.** Files dragged over the dialog show the drop area. Dropped images are added as if picked. Files that are not images are left out, and the line says how many.
+
+### Keyboard, focus and screen readers
+
+- The Add photos button is a `<button>` that opens the hidden input. The input is visually hidden but not `display: none`, so every phone opens it.
+- The grid is a `<ul>` named "Chosen photos". Each photo is an `<li>` with an `<img alt="Photo {n}">`.
+- Each remove button is a `<button>` named "Remove photo {n}". After a remove, focus moves to the next photo's remove button, or to Add more.
+- The count line is `aria-live="polite"`. A failure line is `role="alert"`.
+- While sending, the button's name is "{sent} of {n} sent", and each status strip is read with its photo: "Photo 2, sending".
+- Focus shows a 2 px `ring` outline. Escape closes the dialog only when nothing is sending.
+
+## Words
+
+| When | Words |
+| --- | --- |
+| The title (default) | Add photos |
+| The button | Add photos |
+| The hint under it | Pick up to {max} at a time. |
+| Add more | Add more |
+| The count line | {n} photos ("1 photo" for one) |
+| Over the limit | {n} left out: {max} at a time. |
+| A file that could not be read | {n} photo could not be read, so it was left out. ("photos ... were" for more than one) |
+| Not an image (desktop drop) | {n} files were not photos, so they were left out. |
+| Remove, for a screen reader | Remove photo {n} |
+| The grid, for a screen reader | Chosen photos |
+| Caption placeholder | Add a caption, if you want |
+| Send (the verb comes from the app) | Send {n} photos |
+| Cancel | Cancel |
+| While sending, on the button | {sent} of {n} sent |
+| While sending, the line | Keep this open until it finishes. |
+| Status strip | Sending / Sent / Not sent |
+| Some failed | {n} did not send. The rest are in. |
+| Retry | Try {n} again |
+| All sent | Sent {n} photos. |
+| Close | Done |
+| Kept on this phone (proposal) | Saved on this phone. They will send when you're back online. |
+| Desktop drop area | Drop to add {n} photos |
+| Under the drop area | Or choose photos from this computer. Up to {max} at a time. |
+
+## Maison tokens used
+
+| Role | Use | Dawn | Night |
+| --- | --- | --- | --- |
+| `popover` | the sheet or dialog; the remove circle; the status strip | `#FAF7F2` | mist 11% into night (raised) |
+| `card` | the Add photos button | `#FAF7F2` | mist 8% into night (raised) |
+| `input` | the button edge, the Add more dashed edge | `#C5B399` | mist 28% into night |
+| `field` | the caption box | `#FFFFFF` | mist 6% into night |
+| `foreground` | text, the × | ink `#2A231B` | marble `#F4F1EC` |
+| `muted-foreground` | the count line, the hint | `#665B4D` | mist 62% into night |
+| `placeholder` | the caption placeholder | pebble `#A39C93` | mist 46% into night |
+| `accent-ink` | icons, "Sent", the progress line, the drop area edge | slate `#2B3B50` | bronze `#A8834F` |
+| `destructive` | "Not sent", the left-out and failure lines | bad `#9F4B3F` | bad `#E38877` |
+| `primary` / `primary-foreground` | Send, Try again, Done | navy / paper | bronze / night |
+| `scrim` | behind the sheet or dialog | ink / 34% | abyss / 62% |
+| `ring` | focus | slate | bronze |
+| Display face | the title | Instrument Serif | DM Serif Display |
+
+## Where it appears today
+
+| App | File | How it is drawn |
+| --- | --- | --- |
+| Us template | `src/app/components/add-photos-button.tsx`, `upload-sheet.tsx`, `upload-sheet-view.tsx` (`PhotoInput`) | The album. Photos and videos, no limit. A 4-column grid with 8 px gaps and `rounded-xl` corners. A 24 px × inside a 44 px button, "Remove photo {n}". No caption: you pick or make a moment instead. "Add {n} photos". One photo at a time, "Adding {n} of {total}" with a bar. "{n} did not upload" with Retry for only the failed ones. 4096 px, 0.92, always redrawn. |
+| Us template | `src/app/components/thread.tsx` | Pictures in a message. At most 4; extra picks are dropped with no word. 80 px squares in a wrapping row. A 28 px ✕, "Remove this picture". The message text is the caption (2000 characters). "Not sent, try again". No progress. |
+| Us template | `src/app/components/note-editor.tsx` | Pictures placed into a note, one by one, no grid. "Picture not added: {reason}". |
+| First Years template | `src/app/components/several-photos.tsx`, `src/lib/fy/photo-batch.ts`, `src/lib/fy/shrink-image.ts` | "Several photos" on Today. At most 10, with "{n} left out: 10 at a time." A 5-column grid with 4 px gaps and `rounded-lg`. No way to remove one photo, only Cancel. One caption for all, typed only (500), "One caption for all of them"; each photo becomes its own moment. "Share {n} photos", three at once, a strip on each tile, "Try {n} again", "Shared {n} photos." Redrawn at 4096 px only when needed. A "Just us" box. |
+| Family template (and the Sheng family app) | `src/app/components/several-photos.tsx`, `src/lib/fy/photo-batch.ts` | The same file as First Years, on the Cowitness screen, without "Just us". |
+| First Years template | `src/app/app/letters/letter-form.tsx` | One photo on a letter. A plain, unstyled file input, no preview, no remove. 2000 px, 0.85. |
+| First Years template | `src/app/app/growth/growth-actions.tsx` | One photo of a doctor's visit summary, read on the server and not kept. Camera only. |
+| Cofounders template | `src/app/expenses/receipt-input.tsx`, `src/app/expenses/new/capture.tsx`, `src/app/expenses/[id]/detail.tsx` | The receipt. One photo, a camera button and a library button, one 80 × 112 px preview, Retake / Choose a photo / Remove as text links. Kept on the phone until it is saved. 2560 px, 0.92. |
+| `@supersuit/cowitness` (shared package) | `AddSnap` | One snap: one photo, a 160 px preview, a caption (500), "Send", "Sending {n}%", "Not sent. Try again." Its `PhotoInput` is not exported, which is why each template copies its own. |
+
+Liberty has no photo picker (it only records voice), and Continent only mounts the shared single snap.
+
+### What differs, and what this spec settles
+
+| Difference | Settled by this spec |
+| --- | --- |
+| Limit: none, 4 or 10; extras dropped in silence or counted | 10 by default, and the line counts what was left out |
+| Grid: 4 or 5 columns; 8 or 4 px gaps; 12 or 8 px corners | 4 on a phone, 5 in a dialog; 8 px; 12 px |
+| Remove one photo: 44 px button, 28 px button, text link, not possible | A 44 px button with a 24 px circle on every photo |
+| Hidden input: visually hidden, or `display: none` (which some iPhones will not open) | Visually hidden, never `display: none` |
+| A camera button beside the library button (receipt) | One button; the phone's picker offers the camera |
+| Send word: Add, Share, Send, Seal, Save | The app gives the verb; "Send" by default (open question 4) |
+| Progress: none, a percentage, "n of total", a strip on each photo | A strip on each photo, and "{sent} of {n} sent" on the button |
+| One at a time, or three at once | Three at once |
+| Retry all, or only the failed ones | Only the failed ones, with the same key each try |
+| When to redraw: always, or only when needed; 2000, 2560 or 4096 px; 0.85 or 0.92 | Only when not a JPEG or over 25 MB; 4096 px; 0.92 |
+
+## Open questions for the maintainer
+
+1. **The limit:** none (Us album), 4 (Us message) or 10 (First Years)? Recommended: 10 by default, and an app may set its own `max`. The line always says what was left out.
+2. **One caption or one per photo?** Recommended: one caption for the batch, as in First Years and Us messages. A caption on each photo makes ten photos ten chores.
+3. **Is the caption a voice field?** Only the Cofounders receipt takes voice today. Recommended: yes, the [voice field](../voice-field/SPEC.md), so a caption can be said as well as typed, the same as every other box in the apps.
+4. **The verb on the button:** Send, Share, Add or Save? Recommended: the app gives it, and the default is "Send {n} photos". The words around it ("Sent", "did not send") follow the same verb.
+5. **Videos?** The Us album takes videos up to 4 GB. Recommended: photos only in version 1. Videos need their own progress and size rules, and only one app picks them.
+6. **Keep photos on the phone until they are sent?** Only the Cofounders receipt does today. Recommended: yes (state 9), the same promise as the voice field: nothing picked is lost when the connection drops or the app closes. It needs on-device storage, so it may ship after version 1.
+7. **Single photo:** should this part also cover one photo (a receipt, a letter, a snap)? Recommended: yes, as `max={1}`, which shows one larger preview and Retake. The receipt keeps its own reading step around it, and moves to this part at its own move.
+8. **Reorder?** No app lets you reorder today. Recommended: no reorder in version 1. Photos keep the order picked.
