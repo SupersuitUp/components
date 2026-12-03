@@ -16,6 +16,7 @@ import '@supersuit/components/voice-field/styles.css'
 | Component | Import | Spec |
 | --- | --- | --- |
 | Voice field: one text box that can also be spoken | `@supersuit/components/voice-field` | [specs/voice-field](specs/voice-field/SPEC.md) |
+| Row: one line in a list, and the fold that groups rows | `@supersuit/components/row` | [specs/row](specs/row/SPEC.md) |
 
 `test/library.test.ts` refuses a component that is missing its spec, its mockup, its conformance test, its subpath export or its place in the `components` list.
 
@@ -136,6 +137,27 @@ The recording red (`#DE6152`) and the answering teal (`#58E1D1`) are the same in
 To restyle, set the variables: `--vf-ground`, `--vf-card`, `--vf-field`, `--vf-text`, `--vf-mute`, `--vf-placeholder`, `--vf-line`, `--vf-border`, `--vf-accent`, `--vf-filled`, `--vf-on-filled`, `--vf-rec`, `--vf-rec-text`, `--vf-on`, `--vf-on-live`, `--vf-toast-bg`, `--vf-toast-text`, `--vf-radius`, `--vf-font`, and the trace colours `--vf-trace-tail`, `--vf-trace-head`, `--vf-trace-rec-tail`, `--vf-trace-rec-head`.
 
 An app with its own CSS can skip `styles.css` and pass classes instead (`className`, `classNames`). Supertools does this.
+
+## Row
+
+One line in a list: an optional picture, a title, a quieter second line, and one end item (a count, a chevron or a time). A `Fold` groups rows, says how many it holds, and opens or closes. The spec is [specs/row/SPEC.md](specs/row/SPEC.md).
+
+```tsx
+import { Row, RowList, Fold } from '@supersuit/components/row'
+import '@supersuit/components/row/styles.css'
+
+<RowList>
+  <Row href="/meetings/1" title="Weekly sync" second="Ada and Bo, 45 minutes" lead={{ initials: 'AB' }} end={{ time: 'Tue' }} unread />
+</RowList>
+<Fold label="Done" count={2} open={open} onToggle={setOpen}>
+  <Row href="/x" title="Rent" end={{ chevron: true }} />
+</Fold>
+```
+
+- The whole row is one target: a link with `href` (`linkAs` takes Next.js `Link`), else a button. `action` draws an optional button beside it, never inside it.
+- `selected` sets `aria-current="page"`; use it only in a desktop list beside its detail. `unread` adds the dot and "Unread" before the name. A count is read as "{n} waiting".
+- A title takes two lines on a phone and one from 1024 px or in a `look="pane"` list (`titleLines` overrides). The colours are the theme roles a compiled brand theme sets (`.theme-maison-dawn`, `.theme-maison-night`); with no theme, Maison Dawn.
+- `test/row/conformance.test.tsx` renders every state in both themes.
 
 ## Brand themes: `@supersuit/components/theme` and `supersuit-theme`
 

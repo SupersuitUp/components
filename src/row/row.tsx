@@ -1,0 +1,152 @@
+'use client'
+// ONE LINE IN A LIST (spec approved 2026-12-02): an optional picture, a title, a quieter second line, and one item at
+// the end (a count, a chevron or a time). The whole row is one target: a link when it opens something, else a
+// button. An action is its own button beside the target, never inside it. A Fold groups rows and opens or closes;
+// the app keeps whether it is open, and the app says when a row is unread or selected.
+import { useId, useRef, useState, type ElementType, type PointerEvent, type ReactNode } from 'react'
+
+export interface RowWords {
+  /** Said before the name of an unread row. */
+  unread: string
+  /** Said for a count. */
+  waiting: (n: number) => string
+  /** The fold's label. */
+  fold: (label: string, n: number) => string
+}
+export const defaultRowWords: RowWords = {
+  unread: 'Unread',
+  waiting: (n) => `${n} waiting`,
+  fold: (label, n) => `${label} · ${n}`,
+}
+
+export type RowLead = { initials: string; tone?: 'primary' | 'accent' } | { src: string; alt?: string } | { icon: ReactNode }
+export type RowEnd = { count: number } | { chevron: true } | { time: string; label?: string }
+
+export interface RowProps {
+  title: string
+  second?: string
+  lead?: RowLead
+  /** One end item at most. */
+  end?: RowEnd
+  unread?: boolean
+  /** The open item in a list beside its detail (desktop only). Sets aria-current="page". */
+  selected?: boolean
+  /** A link when given; else the row is a button. */
+  href?: string
+  onClick?: () => void
+  /** The link component, e.g. Next.js `Link`. Default `a`. */
+  linkAs?: ElementType
+  /** An optional button after the end item, outside the row's own target. */
+  action?: ReactNode
+  /** Title lines before the ellipsis. Default: two on a phone, one from 1024 px and in a `pane` list. */
+  titleLines?: 1 | 2
+  words?: Partial<RowWords>
+  className?: string
+}
+
+/** A drag past this many pixels is a scroll, and the press is dropped. */
+export const PRESS_SLOP = 10
+
+function Lead({ lead }: { lead: RowLead }) {
+  if ('initials' in lead) return <span className="ss-row-lead" data-lead="avatar" data-tone={lead.tone ?? 'primary'} aria-hidden="true">{lead.initials}</span>
+  if ('src' in lead) return <span className="ss-row-lead" data-lead="photo" aria-hidden="true"><img src={lead.src} alt={lead.alt ?? ''} /></span>
+  return <span className="ss-row-lead" data-lead="icon" aria-hidden="true">{lead.icon}</span>
+}
+
+export const Chevron = ({ className }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+)
+
+function endWords(end: RowEnd | undefined, w: RowWords): string | null {
+  if (!end) return null
+  if ('count' in end) return w.waiting(end.count)
+  if ('time' in end) return end.label ?? end.time
+  return null
+}
+
+export function Row(p: RowProps) {
+  const w = { ...defaultRowWords, ...p.words }
+  const [pressed, setPressed] = useState(false)
+  const from = useRef<{ x: number; y: number } | null>(null)
+  const down = (e: PointerEvent) => { from.current = { x: e.clientX, y: e.clientY }; setPressed(true) }
+  const move = (e: PointerEvent) => {
+    const f = from.current
+    if (!f) return
+    if (Math.hypot(e.clientX - f.x, e.clientY - f.y) > PRESS_SLOP) { from.current = null; setPressed(false) }
+  }
+  const up = () => { from.current = null; setPressed(false) }
+
+  const name = [p.unread ? w.unread : null, p.title, p.second ?? null, endWords(p.end, w)].filter(Boolean).join(', ')
+  const end = p.end
+  const inner = <>
+    {p.unread && <span className="ss-row-dot" aria-hidden="true" />}
+    {p.lead && <Lead lead={p.lead} />}
+    <span className="ss-row-text" aria-hidden="true">
+      <span className="ss-row-title" title={p.title}>{p.title}</span>
+      {p.second && <span className="ss-row-second">{p.second}</span>}
+    </span>
+    {end && <span className="ss-row-end" aria-hidden="true">
+      {'count' in end && <span className="ss-row-count">{end.count}</span>}
+      {'chevron' in end && <Chevron className="ss-row-chevron" />}
+      {'time' in end && <span className="ss-row-time">{end.time}</span>}
+    </span>}
+  </>
+  const shared = {
+    className: 'ss-row-target',
+    'aria-label': name,
+    'aria-current': p.selected ? ('page' as const) : undefined,
+    onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: up, onPointerLeave: up,
+  }
+  const Link = p.linkAs ?? 'a'
+  return (
+    <li className={['ss-row', p.className].filter(Boolean).join(' ')}
+      data-lead={p.lead ? '' : undefined} data-unread={p.unread ? '' : undefined} data-selected={p.selected ? '' : undefined}
+      data-pressed={pressed ? '' : undefined} data-title-lines={p.titleLines}>
+      {p.href != null
+        ? <Link href={p.href} onClick={p.onClick} {...shared}>{inner}</Link>
+        : <button type="button" onClick={p.onClick} {...shared}>{inner}</button>}
+      {p.action && <span className="ss-row-action">{p.action}</span>}
+    </li>
+  )
+}
+
+export interface RowListProps {
+  children: ReactNode
+  /** `card` (default): a card with 18 px corners, as on a phone. `pane`: edge to edge, as in a desktop list pane. */
+  look?: 'card' | 'pane'
+  id?: string
+  hidden?: boolean
+  className?: string
+  'aria-label'?: string
+}
+
+export function RowList({ children, look = 'card', className, ...rest }: RowListProps) {
+  return <ul className={['ss-rows', className].filter(Boolean).join(' ')} data-look={look} {...rest}>{children}</ul>
+}
+
+export interface FoldProps {
+  label: string
+  /** How many rows it holds. */
+  count: number
+  open: boolean
+  onToggle: (open: boolean) => void
+  children: ReactNode
+  look?: 'card' | 'pane'
+  words?: Partial<RowWords>
+  className?: string
+}
+
+export function Fold(p: FoldProps) {
+  const w = { ...defaultRowWords, ...p.words }
+  const id = useId()
+  const listId = `ss-fold-${id.replace(/[^a-zA-Z0-9_-]/g, '')}`
+  return (
+    <div className={['ss-fold', p.className].filter(Boolean).join(' ')} data-open={p.open ? '' : undefined}>
+      <button type="button" className="ss-fold-button" aria-expanded={p.open} aria-controls={listId} onClick={() => p.onToggle(!p.open)}>
+        <span className="ss-fold-label">{w.fold(p.label, p.count)}</span>
+        <svg className="ss-fold-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </button>
+      <RowList id={listId} look={p.look} hidden={!p.open}>{p.children}</RowList>
+    </div>
+  )
+}

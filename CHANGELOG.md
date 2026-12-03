@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+The first four components of the component library adoption and desktop superarchitecture, built from the specs approved 2026-12-02 with every open-question recommendation taken.
+
+- **row** (`@supersuit/components/row`): `Row`, `RowList` and `Fold`. One target per row (a link, else a button), an optional `action` beside it, pressed (dropped by a drag past 10 px), selected (`aria-current="page"`), unread, two title lines on a phone and one from 1024 px, and a fold with `aria-expanded` and `aria-controls`.
+
 ## 0.2.0 (2026-12-01)
 
 Brand themes, one sound engine, a measured depth check and the `@supersuit` registry. Approved in the component library on shadcn superarchitecture (2026-12-01). The first version on npm; 0.1.0 was never published.
