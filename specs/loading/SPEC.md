@@ -2,9 +2,9 @@
 
 One part, `@supersuit/components/loading`, holds the six pieces a screen uses while it waits: the **page loader**, **skeleton rows**, the **busy button**, **step progress**, **slow and offline**, and the **working indicator**. They share one set of timings, one shine and one rule for words, so they live in one folder and one shared module (see "Why one part" below).
 
-Status: draft for the owner's review, written 2026-12-03. Nothing is built until the owner approves it.
+Status: approved by the maintainer (Gary Sheng) on 2026-12-03, with every recommendation in the open questions taken
 
-- **Mockup:** [draft-2026-12-03.png](draft-2026-12-03.png), from [its HTML source](draft-2026-12-03.html). The page is responsive: open it at 390 px for the phone layout and at 1440 px for the desktop layout. `?part=page|skeleton|busy|steps|slow|working` shows one piece; `?theme=night` shows Maison Night. The per-piece pictures are beside it: `draft-2026-12-03-<piece>-390.png` and `-1440.png` in Maison Dawn, `-night-390.png` in Maison Night, and the whole page in Night as `draft-2026-12-03-night.png`. Every picture is frozen 2.6 s into its loops (`?shot=1`).
+- **Mockup:** [approved-2026-12-03.png](approved-2026-12-03.png), from [its HTML source](approved-2026-12-03.html). The page is responsive: open it at 390 px for the phone layout and at 1440 px for the desktop layout. `?part=page|skeleton|busy|steps|slow|working` shows one piece; `?theme=night` shows Maison Night. The per-piece pictures are beside it: `approved-2026-12-03-<piece>-390.png` and `-1440.png` in Maison Dawn, `-night-390.png` in Maison Night, and the whole page in Night as `approved-2026-12-03-night.png`. Every picture is frozen 2.6 s into its loops (`?shot=1`).
 - **Asked for:** the owner, 2026-12-03, after the page loader's words and shine landed in Supertools: the other loading indicators belong in the library, and Pluma specs the whole family.
 - **Engineering promise:** `eng:every-screen`.
 - **No code before approval.** When approved, the date goes into this line and the mockup's file names change from `draft-` to `approved-`.
