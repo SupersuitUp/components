@@ -1,0 +1,112 @@
+/* @supersuit/components/app-shell: the page frame every app sits in (spec approved 2026-12-02).
+ *
+ * One breakpoint: 1024 px, measured on the window (a media query), never on the device. Below it, a phone column at
+ * most 30rem wide, centred, with safe-area padding. From it, a 240 px side menu and a wide main area.
+ *
+ * Every colour is a theme role (--background, --card, --popover, --foreground, --muted-foreground, --border,
+ * --secondary, --muted, --accent-ink, --primary, --primary-foreground, --input, --scrim, --ring) and titles use
+ * --font-display, as a compiled brand theme names them: put `.theme-maison-dawn` or `.theme-maison-night` on any
+ * element above. With no theme, the Maison Dawn values are the fallbacks.
+ */
+
+.ss-shell {
+  position: relative; box-sizing: border-box; min-height: 100vh; min-height: 100dvh;
+  background: var(--background, #F3E5D5); color: var(--foreground, #2A231B);
+  font-family: var(--font-text, "DM Sans", system-ui, sans-serif);
+}
+.ss-shell :focus { outline: none; }
+.ss-shell :focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
+
+.ss-shell-skip {
+  position: absolute; z-index: 50; left: 12px; top: 12px; transform: translateY(-200%);
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  background: var(--primary, #22324A); color: var(--primary-foreground, #F3EDE3); font-weight: 600; text-decoration: none;
+}
+.ss-shell-skip:focus, .ss-shell-skip:focus-visible { transform: none; }
+
+/* ---------- phone: one column ---------- */
+.ss-shell-side { display: none; }
+.ss-shell-main {
+  display: block; box-sizing: border-box; width: 100%; max-width: 30rem; margin: 0 auto;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .ss-shell[data-grow] .ss-shell-main { max-width: 44rem; }
+}
+/* List and detail on a phone: the open item alone, or the list alone. */
+.ss-shell-ld[data-open] .ss-shell-list { display: none; }
+.ss-shell-ld:not([data-open]) .ss-shell-detail { display: none; }
+.ss-shell-detail-body { box-sizing: border-box; padding: 0 16px 24px; }
+.ss-shell-columns { display: grid; gap: 20px; }
+
+/* ---------- the side menu ---------- */
+.ss-shell-app { display: flex; align-items: center; gap: 10px; padding: 4px 12px 18px; font-family: var(--font-display, "Instrument Serif", Georgia, serif); font-size: 26px; letter-spacing: var(--display-tracking, -0.01em); }
+.ss-shell-mark { flex: none; width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: var(--primary, #22324A); color: var(--primary-foreground, #F3EDE3); font-family: var(--font-text, "DM Sans", system-ui, sans-serif); font-size: 14px; font-weight: 600; }
+.ss-shell-app-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ss-shell-nav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.ss-shell-nav-link {
+  position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 10px 0 12px;
+  border-radius: 10px; color: var(--foreground, #2A231B); font-size: 15px; text-decoration: none;
+}
+.ss-shell-nav-link:hover { background: var(--muted, #EFE4D6); }
+.ss-shell-nav-link[aria-current="page"] { background: var(--secondary, #EADCC9); font-weight: 600; }
+.ss-shell-nav-link[aria-current="page"]::before { content: ""; position: absolute; left: -12px; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent-ink, #2B3B50); }
+.ss-shell-nav-link:focus-visible { outline-offset: -2px; }
+.ss-shell-nav-icon { flex: none; display: flex; color: var(--accent-ink, #2B3B50); }
+.ss-shell-nav-icon svg { width: 20px; height: 20px; }
+.ss-shell-nav-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ss-shell-count {
+  flex: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 7px;
+  border-radius: 11px; background: none; color: var(--muted-foreground, #665B4D); box-shadow: inset 0 0 0 1px var(--border, #D9CDBB);
+  font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.ss-shell-count[data-waiting] { background: var(--primary, #22324A); color: var(--primary-foreground, #F3EDE3); box-shadow: none; }
+.ss-shell-sep { height: 1px; margin: 10px 12px; background: var(--border, #D9CDBB); }
+.ss-shell-who { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 8px 12px; font-size: 14px; color: var(--muted-foreground, #665B4D); }
+.ss-shell-who-av { flex: none; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--primary, #22324A); color: var(--primary-foreground, #F3EDE3); font-size: 13px; font-weight: 600; }
+
+/* ---------- the empty detail pane ---------- */
+.ss-shell-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; color: var(--muted-foreground, #665B4D); }
+.ss-shell-empty-icon { width: 64px; height: 64px; border-radius: 20px; display: flex; align-items: center; justify-content: center; background: var(--muted, #EFE4D6); color: var(--accent-ink, #2B3B50); }
+.ss-shell-empty-title { font-family: var(--font-display, "Instrument Serif", Georgia, serif); font-weight: var(--display-weight, 400); font-size: 26px; letter-spacing: var(--display-tracking, -0.01em); color: var(--foreground, #2A231B); }
+.ss-shell-empty p { margin: 0; max-width: 22rem; font-size: 15px; }
+
+/* ---------- the overlay: a sheet on a phone ---------- */
+.ss-sheet-layer { position: fixed; inset: 0; z-index: 40; }
+.ss-sheet-scrim { position: absolute; inset: 0; background: var(--scrim, rgb(42 35 27 / 0.34)); }
+.ss-sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; max-height: 92vh; overflow-y: auto;
+  padding: 8px 8px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 24px 24px 0 0;
+  background: var(--popover, #FAF7F2); color: var(--foreground, #2A231B); box-shadow: 0 -12px 30px -16px rgb(0 0 0 / 0.35);
+}
+.ss-sheet-grab { width: 38px; height: 5px; margin: 4px auto 10px; border-radius: 3px; background: var(--input, #C5B399); touch-action: none; cursor: grab; }
+.ss-sheet-head { display: flex; align-items: center; min-height: 44px; padding: 6px 4px 6px 16px; }
+.ss-sheet-title { flex: 1; font-family: var(--font-display, "Instrument Serif", Georgia, serif); font-weight: var(--display-weight, 400); font-size: 26px; letter-spacing: var(--display-tracking, -0.01em); }
+.ss-sheet-close { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--foreground, #2A231B); cursor: pointer; }
+.ss-sheet-close:hover { background: var(--muted, #EFE4D6); }
+.ss-sheet-body { padding: 0 8px; }
+/* From 1024 px, the same content as a centred dialog. */
+.ss-sheet[data-form="dialog"] {
+  left: 50%; right: auto; top: 50%; bottom: auto; width: min(560px, calc(100vw - 32px)); max-height: 86vh; transform: translate(-50%, -50%);
+  padding: 8px 8px 16px; border-radius: 18px; box-shadow: 0 0 0 1px var(--border, #D9CDBB), 0 30px 60px -20px rgb(0 0 0 / 0.4);
+}
+
+/* ---------- desktop: the side menu and the main area ---------- */
+@media (min-width: 1024px) {
+  .ss-shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); height: 100vh; height: 100dvh; }
+  .ss-shell-side {
+    display: flex; flex-direction: column; gap: 2px; box-sizing: border-box; min-height: 0; overflow-y: auto; padding: 20px 12px;
+    background: var(--card, #FAF7F2); border-right: 1px solid var(--border, #D9CDBB);
+  }
+  .ss-shell-main { max-width: none; margin: 0; padding: 0; min-height: 0; overflow-y: auto; }
+  .ss-shell-main[data-layout="list-detail"] { overflow: hidden; }
+  .ss-shell-page { max-width: 52rem; margin: 0 auto; padding-bottom: 32px; }
+  .ss-shell-ld { display: grid; grid-template-columns: 360px minmax(0, 1fr); height: 100%; }
+  .ss-shell-ld .ss-shell-list, .ss-shell-ld[data-open] .ss-shell-list,
+  .ss-shell-ld .ss-shell-detail, .ss-shell-ld:not([data-open]) .ss-shell-detail { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .ss-shell-list { border-right: 1px solid var(--border, #D9CDBB); }
+  .ss-shell-list-body, .ss-shell-detail { overflow-y: auto; }
+  .ss-shell-list-body { flex: 1; min-height: 0; }
+  .ss-shell-detail-body { max-width: 44rem; padding: 24px 36px; font-size: 16px; line-height: 1.6; }
+  .ss-shell-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 24px 32px; }
+}

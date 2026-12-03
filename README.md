@@ -19,6 +19,7 @@ import '@supersuit/components/voice-field/styles.css'
 | Row: one line in a list, and the fold that groups rows | `@supersuit/components/row` | [specs/row](specs/row/SPEC.md) |
 | Choice chips: pick one or pick several, as pills | `@supersuit/components/choice-chips` | [specs/choice-chips](specs/choice-chips/SPEC.md) |
 | Page header: Back, the screen's name and More | `@supersuit/components/page-header` | [specs/page-header](specs/page-header/SPEC.md) |
+| App shell: a phone column, or a side menu and a wide main area from 1024 px | `@supersuit/components/app-shell` | [specs/app-shell](specs/app-shell/SPEC.md) |
 
 `test/library.test.ts` refuses a component that is missing its spec, its mockup, its conformance test, its subpath export or its place in the `components` list.
 
@@ -197,6 +198,31 @@ import '@supersuit/components/page-header/styles.css'
 - **More** is a menu button: the app's `menu` items, then Suggest a change and My suggestions. Arrow keys move, Enter picks, Escape closes and returns focus to More. `signedIn={false}` drops it.
 - The shell's state (`ShellContext`, `useDesktop`, `DESKTOP_QUERY`) is exported here too. The app shell provides it.
 - `@supersuit/home-screen-app` is not a dependency of this package, so the app passes its rule in. Without `backReveal`, nothing floats.
+
+## App shell
+
+The page frame every app sits in. Below 1024 px it is one phone column, at most 30rem, with safe-area padding. From 1024 px (measured on the window) it is a 240 px side menu and a wide main area. The spec is [specs/app-shell/SPEC.md](specs/app-shell/SPEC.md).
+
+```tsx
+import { AppShell, ShellSheet } from '@supersuit/components/app-shell'
+import '@supersuit/components/app-shell/styles.css'
+
+const tiles = [
+  { id: 'waiting', name: 'Waiting on you', href: '/waiting', icon: <Inbox />, count: 3, waiting: true },
+  { id: 'meetings', name: 'Meetings', href: '/meetings', icon: <Calendar />, count: 12 },
+]
+
+<AppShell appName="Cofounders" tiles={tiles} current="meetings" person={{ name: 'Ada Lovelace' }}
+  layout="list-detail" thing="meeting" listLabel="Meetings" list={<RowList look="pane">...</RowList>}
+  detailLabel={item?.title} detailHeader={item && <PageHeader pane="detail" title={item.title} back={{ href: '/meetings' }} />}
+  detail={item && <Meeting item={item} />} />
+```
+
+- **The shell draws the side menu from `tiles`**, the same list the launcher reads: icon, name, count. A filled count waits on this person (`waiting`); an outlined one is a plain total. `off` tiles are left out. `folder: 'more'` tiles show under the separator only while something in them waits. `extra` holds app-wide entries such as Search.
+- **A screen declares its layout:** `single` (one page, at most 52rem) or `list-detail` (a 360 px list and a detail pane whose text is at most 44rem). On a phone, the open item shows alone. When another item opens, focus goes to the detail pane's heading.
+- **`ShellSheet`** is a sheet on a phone and a centred 560 px dialog from 1024 px, with the same content. Escape, the scrim and Close close it. It traps focus and gives it back.
+- `HomeColumns` sets the home's sections side by side on a desktop. `grow` lets a screen widen to 44rem from 768 px inside the phone column.
+- "Skip to content" is the first focusable item. The layout is plain CSS media queries, so it works in Next.js and Vite apps alike; the same 1024 px query, read in script, tells the page header and the sheet which form to take.
 
 ## Brand themes: `@supersuit/components/theme` and `supersuit-theme`
 
