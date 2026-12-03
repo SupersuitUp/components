@@ -14,6 +14,9 @@
 
 .ss-loader-frame { container-type: inline-size; min-width: 0; }
 .ss-loader { box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding-top: 18px; }
+/* No script (SupersuitUp/components#3): this stylesheet paints the drawing from its first frame, so words no script
+ * has reached start styles.css's fade at once, with the drawing, instead of after 4 s. */
+.ss-loader-frame .ss-loader .ss-load-words[data-motion][data-size="page"][data-shown="false"]:not([data-watch]) { animation-delay: 0s; }
 
 /* ---------- sheets (the default) ---------- */
 .ss-sheets { position: relative; height: 376px; margin-top: 4px; margin-bottom: 24px; }
@@ -85,6 +88,28 @@
 .ss-letter-bottom { top: 248px; z-index: 2; transform-origin: 50% 0; transform-style: preserve-3d; }
 .ss-letter-top .ss-letter-front { border-radius: 6px 6px 0 0; }
 .ss-letter-bottom .ss-letter-front { border-radius: 0 0 6px 6px; }
+/* Folded, only the middle panel shows; left mid-box it floated 140 px above the words (SupersuitUp/components#4).
+ * While the bottom fold is shut the letter sits 119 px lower (one 124 px panel, less the 5 px the flipped fold reaches
+ * below it in perspective), and rises exactly as that fold swings down past its hinge, so its lowest painted edge stays
+ * 16 px above the words all through the loop. The stops are the swing's own measured depth (bottom fold 22-40%, past
+ * its hinge 30-33.75%; folding again 68-86%, back over its hinge by 76.5625%). The still picture never moves. */
+.ss-loader[data-motion="moving"] .ss-letter { animation: ss-letter-settle 6.4s linear infinite both; }
+@keyframes ss-letter-settle {
+  0%, 30% { transform: translateY(119px); }
+  30.3125% { transform: translateY(115px); }
+  30.625% { transform: translateY(93px); }
+  31.25% { transform: translateY(56px); }
+  31.875% { transform: translateY(30px); }
+  32.5% { transform: translateY(14px); }
+  33.125% { transform: translateY(5px); }
+  33.75%, 73.125% { transform: translateY(0); }
+  73.75% { transform: translateY(4px); }
+  74.375% { transform: translateY(15px); }
+  75% { transform: translateY(34px); }
+  75.625% { transform: translateY(66px); }
+  76.25% { transform: translateY(109px); }
+  76.5625%, 100% { transform: translateY(119px); }
+}
 .ss-loader[data-motion="moving"] .ss-letter-top { animation: ss-letter-top 6.4s cubic-bezier(.6, 0, .3, 1) infinite both; }
 .ss-loader[data-motion="moving"] .ss-letter-bottom { animation: ss-letter-bottom 6.4s cubic-bezier(.6, 0, .3, 1) infinite both; }
 .ss-loader[data-motion="moving"] .ss-letter-top .ss-letter-back { animation: ss-letter-top-back 6.4s step-end infinite both; }

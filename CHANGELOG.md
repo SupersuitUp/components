@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.3 (2026-12-03)
+
+Two page loader fixes, found moving the templates onto 0.7.x. Nothing changes in the API but one optional prop.
+
+- **loading:** on a cold page load the page loader's words show (SupersuitUp/components#3). The loader arrives as server HTML inside a Suspense or route `loading.tsx` placeholder that React never hydrates, so no script ever marked the drawing painted and the words stayed at opacity 0. The stylesheets now bring in words no script has reached: `page-loader.css`, which paints the drawing, fades them in over 400 ms from the first frame, with the shine; with `styles.css` alone (the drawing stylesheet failed) they fade in after 4 s; with reduced motion they show at once. The timings are `WORDS_FADE_MS` and `ART_WAIT_MS`, checked by the conformance test. Once a script runs it marks the words `data-watch` and decides itself, as before, and it now looks at the drawing on mount before waiting a frame, so a hydrated page never blinks them out. `WaitWords` takes an optional `watched` prop for this.
+- **loading:** the letter drawing sits on its floor (SupersuitUp/components#4). Folded, only its middle panel showed, mid-box, 140 px above the words, which was glaring in a wide column at 1440 px. While its bottom fold is shut the letter sits 119 px lower, and it rises as that fold swings down past its hinge, so its lowest edge stays 13 to 16 px above the words through the whole loop, at 390 and 1440, where sheets and ink are 16. Panels, timings and the still picture (the open letter) are unchanged.
+
 ## 0.7.2 (2026-12-03)
 
 Found moving the Us template onto 0.7.1 (SupersuitUp/components#2). Nothing else changes.
