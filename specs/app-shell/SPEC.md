@@ -1,10 +1,10 @@
 # App shell: the spec
 
-Status: draft, awaiting the maintainer's approval
+Status: approved by the maintainer (Gary Sheng) on 2026-12-02, with every recommendation in the open questions taken
 
 The page frame every app sits in. On a phone it is one column. From 1024 px it is a side menu that holds the app's tiles, and a wide main area. A screen can show a list beside its open item.
 
-- **Mockup:** [draft-2026-12-02.png](draft-2026-12-02.png), from [its HTML source](draft-2026-12-02.html). It shows every state below at phone width (390 px) and desktop width (1440 px, shown at 50%), in Maison Dawn and Maison Night.
+- **Mockup:** [approved-2026-12-02.png](approved-2026-12-02.png), from [its HTML source](approved-2026-12-02.html). It shows every state below at phone width (390 px) and desktop width (1440 px, shown at 50%), in Maison Dawn and Maison Night.
 - **Plan:** the component library adoption and desktop superarchitecture, approved 2026-12-02 (component 1 of 7).
 - **Engineering promise:** `eng:every-screen`. Every screen looks right from a phone to a wide desktop, checked at 390 px and 1440 px.
 - **No code before approval.** When approved, the date goes into this line and the mockup's file name.

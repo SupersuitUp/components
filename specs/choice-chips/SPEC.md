@@ -1,10 +1,10 @@
 # Choice chips: the spec
 
-Status: draft, awaiting the maintainer's approval
+Status: approved by the maintainer (Gary Sheng) on 2026-12-02, with every recommendation in the open questions taken
 
 Pick one or pick several, as pills. **Pick several** is a row of toggle chips. **Pick one** is a segmented track with radio semantics. Every chip is at least 44 px tall.
 
-- **Mockup:** [draft-2026-12-02.png](draft-2026-12-02.png), from [its HTML source](draft-2026-12-02.html). It shows every state below at phone width (390 px) and desktop width (1440 px, shown at 50%), in Maison Dawn and Maison Night.
+- **Mockup:** [approved-2026-12-02.png](approved-2026-12-02.png), from [its HTML source](approved-2026-12-02.html). It shows every state below at phone width (390 px) and desktop width (1440 px, shown at 50%), in Maison Dawn and Maison Night.
 - **Plan:** the component library adoption and desktop superarchitecture, approved 2026-12-02 (component 3 of 7).
 - **Engineering promise:** `eng:every-screen`.
 - **No code before approval.**
