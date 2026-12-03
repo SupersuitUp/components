@@ -225,6 +225,9 @@ describe.each(['theme-maison-dawn', 'theme-maison-night'])('%s', (theme) => {
     expect(rule('.ss-photos[data-form="dialog"] .ss-photos-grid')).toMatch(/grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/)
     expect(rule('.ss-photos-drop')).toMatch(/2px dashed var\(--accent-ink/)
     expect(rule('.ss-photos-drop')).toMatch(/min-height: 180px/)
+    // The drop area is drawn 8 px inside the part, so the part holds 180 + 16 px while it shows. With nothing picked
+    // the part is shorter than that, and the area ran out of the dialog's foot (seen in the demo at 1440 px).
+    expect(rule('.ss-photos:has(> .ss-photos-drop)')).toMatch(/min-height: 196px/)
   })
 })
 
