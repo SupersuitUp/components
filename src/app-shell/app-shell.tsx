@@ -30,10 +30,17 @@ export interface AppShellWords {
   /** A count's screen-reader text. A plain total is read as the number alone. */
   waiting: (n: number) => string
 }
+/** "a" or "an" by the sound a word starts with: an FYI (an acronym is read letter by letter), an expense, a meeting. */
+export function article(word: string): 'a' | 'an' {
+  const w = word.trim()
+  const acronym = w.length > 1 && /^[A-Z]+$/.test(w.split(/\s/)[0])
+  return (acronym ? /^[AEFHILMNORSX]/ : /^[aeiou]/i).test(w) ? 'an' : 'a'
+}
+
 export const defaultAppShellWords: AppShellWords = {
   skip: 'Skip to content',
   emptyTitle: 'Nothing open',
-  emptyLine: (thing) => `Pick a ${thing} on the left to see it here.`,
+  emptyLine: (thing) => `Pick ${article(thing)} ${thing} on the left to see it here.`,
   close: 'Close',
   waiting: (n) => `${n} waiting`,
 }
@@ -64,7 +71,7 @@ export interface AppShellProps {
   detailLabel?: string
   /** Changes when another item opens: focus then goes to the detail pane's heading. Default: detailLabel. */
   detailKey?: string
-  /** What the list holds, for "Pick a {thing} on the left to see it here." */
+  /** What the list holds, for "Pick a {thing} on the left to see it here." ("an" before a vowel sound.) */
   thing?: string
   /** Let this screen grow to 44rem from 768 px, inside the phone column. */
   grow?: boolean

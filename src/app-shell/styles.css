@@ -56,7 +56,7 @@
 .ss-shell-nav-link:focus-visible { outline-offset: -2px; }
 .ss-shell-nav-icon { flex: none; display: flex; color: var(--accent-ink, #2B3B50); }
 .ss-shell-nav-icon svg { width: 20px; height: 20px; }
-.ss-shell-nav-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ss-shell-nav-name { flex: 1; min-width: 0; padding: 6px 0; line-height: 1.25; overflow-wrap: anywhere; }
 .ss-shell-count {
   flex: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 7px;
   border-radius: 11px; background: none; color: var(--muted-foreground, #665B4D); box-shadow: inset 0 0 0 1px var(--border, #D9CDBB);

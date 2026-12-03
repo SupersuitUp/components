@@ -243,3 +243,20 @@ describe('first load leaves focus alone (Cofounders screen check, 2026-12-02: a 
     expect(css).toContain('.ss-shell :is(h1, h2, h3)[tabindex="-1"]:focus-visible { outline: none; }')
   })
 })
+
+describe('words that read right (Cofounders screen check, 2026-12-02)', () => {
+  it('the empty pane says "an" before a vowel sound: an FYI, an expense, a meeting', () => {
+    windowWidth(1440)
+    for (const [thing, line] of [['FYI', 'Pick an FYI on the left to see it here.'], ['expense', 'Pick an expense on the left to see it here.'],
+      ['meeting', 'Pick a meeting on the left to see it here.'], ['deal', 'Pick a deal on the left to see it here.']]) {
+      const { unmount } = render(<AppShell {...shell} current="meetings" layout="list-detail" thing={thing} listLabel="List" list={<ul />} />)
+      expect(screen.getByText(line)).toBeInTheDocument()
+      unmount()
+    }
+  })
+  it('a long tile name in the side menu wraps onto a second line instead of being cut off ("Supersession exampl...")', () => {
+    const r = rule('.ss-shell-nav-name')
+    expect(r).not.toMatch(/ellipsis|nowrap/)
+    expect(r).toMatch(/overflow-wrap: anywhere/)
+  })
+})
