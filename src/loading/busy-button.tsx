@@ -6,6 +6,7 @@
 // never `disabled`, so it keeps focus and stays in the tab order. The working word shows at once and holds at least
 // 400 ms. It never shows the result: on done or failed it goes back to its label, and the status line under it
 // (`@supersuit/components/empty-state`, unchanged) says what happened, with the one Try again.
+// Changed 2026-12-03: `look="app"` wears the app's own button shape (its `className`); the library keeps the behaviour.
 import { useEffect, useRef, useState, type ButtonHTMLAttributes } from 'react'
 import { BUSY_MIN_MS } from './timing.js'
 
@@ -22,11 +23,17 @@ export interface BusyButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   kind?: 'primary' | 'quiet'
   /** Fill the width, as in a phone sheet's footer. */
   full?: boolean
+  /**
+   * `library` (default): the library's own button. `app`: the app's own button shape, from its `className`. The
+   * library's size, corner, fill and type rules step aside (`kind` is ignored); the behaviour stays the library's: one
+   * tap, the width kept, the working word, aria-busy. Changed 2026-12-03.
+   */
+  look?: 'library' | 'app'
 }
 
 const noEllipsis = (s: string) => s.replace(/\s*(…|\.\.\.)$/, '')
 
-export function BusyButton({ label, working, busy, onClick, kind = 'primary', full, className, type = 'button', ...rest }: BusyButtonProps) {
+export function BusyButton({ label, working, busy, onClick, kind = 'primary', full, look = 'library', className, type = 'button', ...rest }: BusyButtonProps) {
   const [pending, setPending] = useState(false)
   const [holding, setHolding] = useState(false)
   const lock = useRef(false)
@@ -58,7 +65,8 @@ export function BusyButton({ label, working, busy, onClick, kind = 'primary', fu
   }
 
   return (
-    <button {...rest} type={type} className={['ss-busy', className].filter(Boolean).join(' ')} data-kind={kind} data-full={full ? '' : undefined}
+    <button {...rest} type={type} className={['ss-busy', className].filter(Boolean).join(' ')} data-kind={look === 'app' ? undefined : kind}
+      data-look={look === 'app' ? 'app' : undefined} data-full={full ? '' : undefined}
       aria-busy={on ? 'true' : 'false'} aria-disabled={on ? 'true' : undefined} onClick={click}>
       <span className="ss-busy-label" aria-hidden={on ? 'true' : undefined}>{label}</span>
       <span className="ss-busy-work" aria-hidden={on ? undefined : 'true'}>{noEllipsis(working)}</span>

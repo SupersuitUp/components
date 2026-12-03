@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.1 (2026-12-03)
+
+Found moving the Us template's covenant buttons (48 px pills) onto 0.7.0. Nothing changes for an app that does not pass the new prop.
+
+- **loading:** `BusyButton` takes `look="app"`, which wears the app's own button shape from its `className`. The library's size, corner, fill and type rules step aside (`revert-layer`) and `kind` does not apply; the behaviour stays the library's: one tap, the width kept, the working word, `aria-busy`, the status line pairing. Spec: the "Changed 2026-12-03" section of `specs/loading/SPEC.md`.
+- **Demo:** the loading demo loads its stylesheet inside the `components` layer, as the package ships it, and shows the app-look state (a 48 px pill, idle and working).
+
 ## 0.7.0 (2026-12-03)
 
 The Loading family, from the spec the maintainer approved on 2026-12-03 (`specs/loading/SPEC.md`). Every change is additive: no existing prop changes meaning.

@@ -491,3 +491,13 @@ Each carries Pluma's recommendation.
    - The recorder's spinner ring and the voice box held while it writes down words: they stay in the voice field, which owns them.
    - The photo picker's per-photo strip: it stays in the photo picker, and takes piece 4's bar from the shared module.
    - A reload onto a new build (`stale-chunk.ts`): nothing new on screen; the page loader's words show while it reloads.
+
+---
+
+## Changed 2026-12-03
+
+Additive, found moving the Us template onto 0.7.0: its covenant Save and Send buttons are 48 px pills, and the busy button drew only its own 44 px button with 14 px corners. Approved by the maintainer in chat on 2026-12-03: "the library's busy button will take the app's own button shape". The approved parts above stand.
+
+- **The busy button takes the app's own button look.** `look="app"` with the app's `className`: the app's class sets the size, the corners, the fill and the type, and the library's size, corner, fill and type rules step aside (they revert out of the library's layer, so a property the app does not set falls to the app's base, never to 44 px and 14 px). `kind` does not apply.
+- **The library keeps the behaviour:** one tap, the width kept (both words in one cell), the working word with no ellipsis, `aria-busy` and `aria-disabled`, the 400 ms hold, and the status line under it.
+- With no `look`, nothing changes.

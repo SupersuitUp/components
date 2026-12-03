@@ -131,3 +131,54 @@ it('no ellipsis on a working word: a trailing one is dropped', () => {
   const b = render(<BusyButton label="Save" working="Saving..." />)
   expect(b.container.querySelector('.ss-busy-work')?.textContent).toBe('Saving')
 })
+
+// Changed 2026-12-03: `look="app"` wears the app's own button shape. The app's className sets the size, the corners,
+// the fill and the type; the library's look rules revert out of the way (`revert-layer`, so even a property the app does
+// not set falls to the app's base, never to 44 px and 14 px). The library keeps the behaviour: one tap, the width kept,
+// the working word, aria-busy, and the status line pairing.
+describe('look="app": the app\'s own button shape', () => {
+  const pill = 'min-h-12 rounded-full px-5 text-[16px]'
+  const LOOK_PROPS = ['min-height', 'padding', 'border', 'border-radius', 'font-family', 'font-size', 'font-weight', 'line-height', 'background', 'color', 'box-shadow']
+
+  it('the app\'s class is on the button and the library\'s kind is not', () => {
+    render(<BusyButton look="app" className={pill} label="Save" working="Saving" kind="quiet" />)
+    const btn = screen.getByRole('button', { name: 'Save' })
+    expect(btn.className).toBe(`ss-busy ${pill}`)
+    expect(btn.dataset.look).toBe('app')
+    expect(btn.hasAttribute('data-kind')).toBe(false)
+  })
+
+  it('the library\'s size, corner, fill and type rules do not apply', () => {
+    const r = rule('.ss-busy[data-look="app"]')
+    for (const p of LOOK_PROPS) expect(r, p).toMatch(new RegExp(`(^|[\\s;{])${p}: revert-layer`))
+  })
+
+  it('without look, nothing changes: the library\'s own button', () => {
+    render(<BusyButton label="Save" working="Saving" />)
+    const btn = screen.getByRole('button', { name: 'Save' })
+    expect(btn.hasAttribute('data-look')).toBe(false)
+    expect(btn.dataset.kind).toBe('primary')
+  })
+
+  it('the width is kept: both words in one cell, and the cell rules still apply', () => {
+    const { container } = render(<BusyButton look="app" className={pill} label="Save for us to confirm" working="Saving" busy />)
+    const spans = container.querySelectorAll('.ss-busy > span')
+    expect(spans).toHaveLength(2)
+    expect(spans[0].getAttribute('aria-hidden')).toBe('true')
+    const r = rule('.ss-busy[data-look="app"]')
+    expect(r).not.toMatch(/display|grid|visibility|width/)
+  })
+
+  it('one tap, the working word, aria-busy, and the status line under it', async () => {
+    const send = deferred()
+    const onClick = vi.fn(() => send.promise)
+    render(<div><BusyButton look="app" className={pill} label="Send verse" working="Sending" onClick={onClick} /><StatusLine state="working" text="Sending" /></div>)
+    const btn = screen.getByRole('button', { name: 'Send verse' })
+    fireEvent.click(btn); fireEvent.click(btn)
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(btn).toHaveAccessibleName('Sending')
+    expect(btn.getAttribute('aria-busy')).toBe('true')
+    expect(btn.getAttribute('aria-disabled')).toBe('true')
+    await act(async () => { send.resolve(); await send.promise })
+  })
+})

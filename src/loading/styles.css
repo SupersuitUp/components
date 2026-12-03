@@ -87,6 +87,14 @@
 .ss-busy:focus { outline: none; }
 .ss-busy:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
 .ss-busy-status { margin-top: 8px; }
+/* Changed 2026-12-03: look="app" wears the app's own button shape. The look rules above revert out of this layer, so the
+ * app's className (or its base styles, for a property it does not set) decides size, corners, fill and type. The cell,
+ * the hidden word and the cursor stay: the width is kept and the behaviour is the library's. */
+.ss-busy[data-look="app"] {
+  min-height: revert-layer; padding: revert-layer; border: revert-layer; border-radius: revert-layer;
+  font-family: revert-layer; font-size: revert-layer; font-weight: revert-layer; line-height: revert-layer;
+  background: revert-layer; color: revert-layer; box-shadow: revert-layer;
+}
 
 /* ---------- step progress ---------- */
 .ss-steps { box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; max-width: 32rem; min-width: 0; font-family: var(--font-text, "DM Sans", system-ui, sans-serif); }
