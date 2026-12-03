@@ -70,5 +70,14 @@ for (const sub of SUBPATHS) {
   }
 }
 
+// 7. every built stylesheet declares the layer order, then holds all its rules inside @layer components (2026-12-03),
+// so an app's utility classes beat the library.
+for (const file of walk(DIST).filter((p) => p.endsWith('.css'))) {
+  const css = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').trim()
+  if (!css.startsWith('@layer theme, base, components, utilities;') || !/^@layer theme, base, components, utilities;\s*@layer components \{[\s\S]*\}$/.test(css)) {
+    bad.push(`dist/${relative(DIST, file)} is not wholly inside @layer components after the layer order`)
+  }
+}
+
 if (bad.length) { console.error(bad.join('\n')); process.exit(1) }
 console.log('dist ok')
