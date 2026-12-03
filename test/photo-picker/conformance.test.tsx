@@ -1,0 +1,295 @@
+// THE PHOTO PICKER'S APPROVED STATES (spec approved 2026-12-02, every open-question recommendation taken), each in both
+// Maison themes: nothing picked, photos picked, over the limit, focus on remove, sending, some did not send, all sent,
+// a photo that could not be read, kept on this phone (NOT in version 1), and the desktop drop area. Plus the rules:
+// the caption is the library's voice field; uploading is the app's (an async send per photo, which reports progress);
+// three photos send at once; only failed photos are sent again, each with the same key on every try; max is 10 by
+// default and an app may change it (max={1} is one larger preview with Retake); the input is visually hidden, never
+// display: none; every tap target is at least 44 px.
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { PhotoPicker, defaultPhotoPickerWords, readyPhoto, type PhotoToSend, type SendPhoto } from '../../src/photo-picker/index.js'
+import { memoryStore } from '../../src/voice-field/index.js'
+import { AppShell } from '../../src/app-shell/index.js'
+
+const css = readFileSync(resolve(__dirname, '../../src/photo-picker/styles.css'), 'utf8')
+const rule = (sel: string) => { const i = css.indexOf(`${sel} {`); expect(i, `${sel} is in styles.css`).toBeGreaterThan(-1); return css.slice(i, css.indexOf('}', i)) }
+afterEach(() => { vi.unstubAllGlobals() })
+beforeEach(() => { keyN = 0 })
+
+function windowWidth(px: number) {
+  vi.stubGlobal('matchMedia', (q: string) => {
+    const m = /min-width:\s*(\d+)px/.exec(q)
+    return { matches: m ? px >= Number(m[1]) : false, media: q, addEventListener() {}, removeEventListener() {} }
+  })
+}
+
+const photo = (n: number, type = 'image/jpeg') => new File([`p${n}`], `p${n}.${type.split('/')[1]}`, { type })
+const photos = (k: number) => Array.from({ length: k }, (_, i) => photo(i + 1))
+
+/** A send the test resolves or rejects by hand, one call at a time. */
+function manualSend() {
+  const calls: { photo: PhotoToSend; progress: (f: number) => void; ok: () => void; fail: () => void }[] = []
+  const send: SendPhoto = (p, progress) => new Promise<void>((res, rej) => {
+    calls.push({ photo: p, progress, ok: () => res(), fail: () => rej(new Error('offline')) })
+  })
+  return { calls, send: vi.fn(send) }
+}
+
+let keyN = 0
+const picker = (p: Partial<Parameters<typeof PhotoPicker>[0]> = {}) => (
+  <PhotoPicker send={async () => {}} voice={{ store: memoryStore(), id: 'photo-caption' }} newKey={() => `k${++keyN}`} prepare={async (f) => f} {...p} />
+)
+const input = () => document.querySelector('input[type="file"]') as HTMLInputElement
+async function pick(files: File[]) {
+  await act(async () => { fireEvent.change(input(), { target: { files } }) })
+}
+const line = () => document.querySelector('.ss-photos-line') as HTMLElement
+
+describe.each(['theme-maison-dawn', 'theme-maison-night'])('%s', (theme) => {
+  it('1. nothing picked: the Add photos button and the hint; the input takes several images and is visually hidden, never display: none', () => {
+    render(<div className={theme}>{picker()}</div>)
+    const add = screen.getByRole('button', { name: 'Add photos' })
+    expect(screen.getByText('Pick up to 10 at a time.')).toBeInTheDocument()
+    const el = input()
+    expect(el.accept).toBe('image/*')
+    expect(el.multiple).toBe(true)
+    expect(el.style.display).not.toBe('none')
+    expect(el.className).toContain('ss-photos-input')
+    expect(rule('.ss-photos-input')).not.toMatch(/display: none/)
+    expect(rule('.ss-photos-input')).toMatch(/clip/)
+    const click = vi.spyOn(el, 'click')
+    fireEvent.click(add)
+    expect(click).toHaveBeenCalled()
+    expect(rule('.ss-photos-add')).toMatch(/min-height: 56px/)
+    expect(screen.queryByRole('list')).toBeNull()
+  })
+
+  it('2. photos picked: the grid, a remove button on each, Add more, the count line, the caption voice field, Cancel and Send; a second pick adds', async () => {
+    const onCancel = vi.fn()
+    render(<div className={theme}>{picker({ onCancel })}</div>)
+    await pick(photos(2))
+    await pick([photo(3)])
+    const grid = screen.getByRole('list', { name: 'Chosen photos' })
+    expect(grid.tagName).toBe('UL')
+    expect(within(grid).getAllByRole('img').map((i) => i.getAttribute('alt'))).toEqual(['Photo 1', 'Photo 2', 'Photo 3'])
+    for (const n of [1, 2, 3]) expect(screen.getByRole('button', { name: `Remove photo ${n}` })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add more' })).toBeInTheDocument()
+    expect(line()).toHaveTextContent('3 photos')
+    expect(line().getAttribute('aria-live')).toBe('polite')
+    // The caption is the library's voice field.
+    const caption = screen.getByPlaceholderText('Add a caption, if you want')
+    expect(caption.closest('[data-voice-field]')).not.toBeNull()
+    expect(screen.getByRole('button', { name: 'Send 3 photos' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(onCancel).toHaveBeenCalledTimes(1)
+    expect(rule('.ss-photos-remove')).toMatch(/width: 44px/)
+    expect(rule('.ss-photos-remove')).toMatch(/height: 44px/)
+    expect(rule('.ss-photos-grid')).toMatch(/grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/)
+    expect(rule('.ss-photos-grid')).toMatch(/gap: 8px/)
+    expect(rule('.ss-photos-thumb')).toMatch(/border-radius: 12px/)
+    expect(rule('.ss-photos-thumb img')).toMatch(/object-fit: cover/)
+    expect(rule('.ss-photos-button')).toMatch(/min-height: 48px/)
+  })
+
+  it('3. over the limit: ten kept in the order picked, "2 left out: 10 at a time." in destructive, no Add more', async () => {
+    render(<div className={theme}>{picker()}</div>)
+    await pick(photos(12))
+    const imgs = within(screen.getByRole('list', { name: 'Chosen photos' })).getAllByRole('img')
+    expect(imgs).toHaveLength(10)
+    expect(line()).toHaveTextContent('2 left out: 10 at a time.')
+    expect(line().dataset.tone).toBe('destructive')
+    expect(screen.queryByRole('button', { name: 'Add more' })).toBeNull()
+    expect(rule('.ss-photos-line[data-tone="destructive"]')).toMatch(/var\(--destructive/)
+  })
+
+  it('4. focus on remove: "Remove photo 2"; after a remove focus goes to the next photo\'s remove, then to Add more; the last one goes back to state 1', async () => {
+    render(<div className={theme}>{picker()}</div>)
+    await pick(photos(3))
+    fireEvent.click(screen.getByRole('button', { name: 'Remove photo 2' }))
+    // Photo 3 is now photo 2.
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove photo 2' }))
+    expect(line()).toHaveTextContent('2 photos')
+    fireEvent.click(screen.getByRole('button', { name: 'Remove photo 2' }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Add more' }))
+    expect(line()).toHaveTextContent('1 photo')
+    fireEvent.click(screen.getByRole('button', { name: 'Remove photo 1' }))
+    expect(screen.queryByRole('list')).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Add photos' }))
+    expect(rule('.ss-photos-remove:focus-visible .ss-photos-x')).toMatch(/outline: 2px solid var\(--ring/)
+  })
+
+  it('5. sending: no remove buttons, a strip on each photo, three at once, "1 of 4 sent", "Keep this open until it finishes."; it cannot be closed', async () => {
+    const m = manualSend()
+    const onBusy = vi.fn()
+    const outerKey = vi.fn()
+    render(<div className={theme} onKeyDown={outerKey}>{picker({ send: m.send, onBusyChange: onBusy })}</div>)
+    await pick(photos(4))
+    fireEvent.change(screen.getByPlaceholderText('Add a caption, if you want'), { target: { value: 'At the lake' } })
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Send 4 photos' })) })
+    expect(m.send).toHaveBeenCalledTimes(3)
+    expect(m.calls[0].photo).toMatchObject({ key: 'k1', index: 0, caption: 'At the lake', name: 'p1.jpeg' })
+    expect(onBusy).toHaveBeenLastCalledWith(true)
+    expect(screen.queryByRole('button', { name: /Remove photo/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Add more' })).toBeNull()
+    const status = screen.getByRole('button', { name: '0 of 4 sent' })
+    expect(status).toBeDisabled()
+    expect(screen.getByText('Keep this open until it finishes.')).toBeInTheDocument()
+    const strips = [...document.querySelectorAll('.ss-photos-strip')] as HTMLElement[]
+    expect(strips).toHaveLength(4)
+    expect(strips[1].textContent).toBe('Photo 2, Sending')
+    // Progress is the app's to report.
+    act(() => { m.calls[0].progress(0.5) })
+    expect((strips[0].querySelector('.ss-photos-progress > span') as HTMLElement).style.width).toBe('50%')
+    await act(async () => { m.calls[0].ok() })
+    expect(screen.getByRole('button', { name: '1 of 4 sent' })).toBeInTheDocument()
+    expect(m.send).toHaveBeenCalledTimes(4)
+    expect(document.querySelectorAll('.ss-photos-strip')[0].textContent).toBe('Photo 1, Sent')
+    // Escape does not reach the sheet while sending, and leaving the page asks first.
+    fireEvent.keyDown(screen.getByRole('button', { name: '1 of 4 sent' }), { key: 'Escape' })
+    expect(outerKey).not.toHaveBeenCalled()
+    const leave = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(leave)
+    expect(leave.defaultPrevented).toBe(true)
+    expect(rule('.ss-photos-strip')).toMatch(/height: 22px/)
+    expect(rule('.ss-photos-progress')).toMatch(/height: 3px/)
+  })
+
+  it('6. some did not send: "Sent" or "Not sent" on each, "2 did not send. The rest are in.", Done and "Try 2 again", which sends only those, with the same keys', async () => {
+    const m = manualSend()
+    render(<div className={theme}>{picker({ send: m.send })}</div>)
+    await pick(photos(4))
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Send 4 photos' })) })
+    await act(async () => { m.calls[0].ok(); m.calls[1].fail(); m.calls[2].ok() })
+    await act(async () => { m.calls[3].fail() })
+    expect(screen.getByRole('alert')).toHaveTextContent('2 did not send. The rest are in.')
+    const strips = [...document.querySelectorAll('.ss-photos-strip')].map((s) => s.textContent)
+    expect(strips).toEqual(['Photo 1, Sent', 'Photo 2, Not sent', 'Photo 3, Sent', 'Photo 4, Not sent'])
+    expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument()
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Try 2 again' })) })
+    expect(m.send).toHaveBeenCalledTimes(6)
+    expect(m.calls.slice(4).map((c) => c.photo.key)).toEqual(['k2', 'k4'])
+    await act(async () => { m.calls[4].ok(); m.calls[5].ok() })
+    expect(line()).toHaveTextContent('Sent 4 photos.')
+  })
+
+  it('7. all sent: "Sent 4 photos." and Done; the picker waits for Done, never closing on its own', async () => {
+    const onDone = vi.fn()
+    const onBusy = vi.fn()
+    render(<div className={theme}>{picker({ onDone, onBusyChange: onBusy })}</div>)
+    await pick(photos(4))
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Send 4 photos' })) })
+    await waitFor(() => expect(line()).toHaveTextContent('Sent 4 photos.'))
+    expect(onBusy).toHaveBeenLastCalledWith(false)
+    expect(onDone).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }))
+    expect(onDone).toHaveBeenCalledTimes(1)
+  })
+
+  it('8. a photo that could not be read is left out, the line says so, the rest stay picked', async () => {
+    const decode = async (f: File) => f.name !== 'p2.jpeg'
+    render(<div className={theme}>{picker({ decode })}</div>)
+    await pick(photos(3))
+    expect(within(screen.getByRole('list', { name: 'Chosen photos' })).getAllByRole('img')).toHaveLength(2)
+    expect(line()).toHaveTextContent('1 photo could not be read, so it was left out.')
+    // More than one uses the plural.
+    expect(defaultPhotoPickerWords.unreadable(2)).toBe('2 photos could not be read, so they were left out.')
+  })
+
+  it('9. kept on this phone is not in version 1: a dropped connection is a failure that can be tried again', async () => {
+    const m = manualSend()
+    render(<div className={theme}>{picker({ send: m.send })}</div>)
+    await pick(photos(1))
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Send 1 photo' })) })
+    await act(async () => { m.calls[0].fail() })
+    expect(screen.getByRole('alert')).toHaveTextContent('1 did not send.')
+    expect(screen.getByRole('button', { name: 'Try 1 again' })).toBeInTheDocument()
+    expect(JSON.stringify(Object.keys(defaultPhotoPickerWords))).not.toMatch(/saved|offline|kept/i)
+  })
+
+  it('10. desktop, photos dragged over: a dashed drop area, "Drop to add 3 photos"; dropped images are added, other files are counted out; 5 columns', async () => {
+    windowWidth(1440)
+    const { container } = render(<div className={theme}><AppShell appName="Us" tiles={[]}>{picker()}</AppShell></div>)
+    const root = container.querySelector('.ss-photos') as HTMLElement
+    expect(root.dataset.form).toBe('dialog')
+    const files = [photo(1), photo(2), new File(['t'], 'notes.txt', { type: 'text/plain' })]
+    const dataTransfer = { types: ['Files'], items: files.map((f) => ({ kind: 'file', type: f.type })), files }
+    fireEvent.dragEnter(root, { dataTransfer })
+    expect(screen.getByText('Drop to add 3 photos')).toBeInTheDocument()
+    expect(screen.getByText('Or choose photos from this computer. Up to 10 at a time.')).toBeInTheDocument()
+    await act(async () => { fireEvent.drop(root, { dataTransfer }) })
+    expect(screen.queryByText('Drop to add 3 photos')).toBeNull()
+    expect(within(screen.getByRole('list', { name: 'Chosen photos' })).getAllByRole('img')).toHaveLength(2)
+    expect(line()).toHaveTextContent('1 file was not a photo, so it was left out.')
+    expect(rule('.ss-photos[data-form="dialog"] .ss-photos-grid')).toMatch(/grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/)
+    expect(rule('.ss-photos-drop')).toMatch(/2px dashed var\(--accent-ink/)
+    expect(rule('.ss-photos-drop')).toMatch(/min-height: 180px/)
+  })
+})
+
+describe('the rules', () => {
+  it('max is 10 by default, and an app may change it', async () => {
+    render(picker({ max: 4 }))
+    expect(screen.getByText('Pick up to 4 at a time.')).toBeInTheDocument()
+    await pick(photos(6))
+    expect(line()).toHaveTextContent('2 left out: 4 at a time.')
+  })
+
+  it('max={1}: one larger preview and Retake, which replaces it', async () => {
+    render(picker({ max: 1 }))
+    await pick([photo(1)])
+    const grid = screen.getByRole('list', { name: 'Chosen photos' })
+    expect(grid.dataset.single).toBe('')
+    const retake = screen.getByRole('button', { name: 'Retake' })
+    const click = vi.spyOn(input(), 'click')
+    fireEvent.click(retake)
+    expect(click).toHaveBeenCalled()
+    await pick([photo(2)])
+    expect(within(screen.getByRole('list', { name: 'Chosen photos' })).getAllByRole('img')).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Send 1 photo' })).toBeInTheDocument()
+    expect(screen.queryByText(/left out/)).toBeNull()
+    expect(rule('.ss-photos-retake')).toMatch(/min-height: 44px/)
+  })
+
+  it('the app gives the verb', async () => {
+    render(picker({ verb: 'Share' }))
+    await pick(photos(2))
+    expect(screen.getByRole('button', { name: 'Share 2 photos' })).toBeInTheDocument()
+  })
+
+  it('each photo is made ready before it sends; a small JPEG is sent as it is', async () => {
+    const small = photo(1)
+    expect(await readyPhoto(small)).toBe(small)
+    const sent: PhotoToSend[] = []
+    const made: Blob[] = []
+    const prepare = vi.fn(async (f: File) => { const b = new Blob([f.name, '-ready'], { type: 'image/jpeg' }); made.push(b); return b })
+    render(picker({ prepare, send: async (p) => { sent.push(p) } }))
+    await pick([photo(1, 'image/png')])
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Send 1 photo' })) })
+    await waitFor(() => expect(sent).toHaveLength(1))
+    expect(prepare).toHaveBeenCalledTimes(1)
+    expect(sent[0].file).toBe(made[0])
+  })
+
+  it('the words: plain, "did not", never "didn\'t"', () => {
+    const w = defaultPhotoPickerWords
+    expect(w.count(1)).toBe('1 photo')
+    expect(w.count(3)).toBe('3 photos')
+    expect(w.send('Send', 1)).toBe('Send 1 photo')
+    expect(w.failed(2)).toBe('2 did not send. The rest are in.')
+    expect(w.retry(2)).toBe('Try 2 again')
+    expect(w.notPhotos(2)).toBe('2 files were not photos, so they were left out.')
+    for (const v of Object.values(w)) {
+      const s = typeof v === 'function' ? String(v('Send', 2)) + String((v as (n: number) => string)(2)) : v
+      expect(s).not.toMatch(/n't/)
+    }
+  })
+
+  it('every colour is a theme role; every tap target is at least 44 px', () => {
+    for (const role of ['--popover', '--card', '--input', '--foreground', '--muted-foreground', '--accent-ink', '--destructive', '--primary', '--primary-foreground', '--ring']) {
+      expect(css, role).toContain(`var(${role}`)
+    }
+    expect(rule('.ss-photos-more')).toMatch(/1\.5px dashed var\(--input/)
+  })
+})

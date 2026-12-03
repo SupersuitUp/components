@@ -38,6 +38,11 @@
       "import": "./dist/tile-grid/index.js"
     },
     "./tile-grid/styles.css": "./dist/tile-grid/styles.css",
+    "./photo-picker": {
+      "types": "./dist/photo-picker/index.d.ts",
+      "import": "./dist/photo-picker/index.js"
+    },
+    "./photo-picker/styles.css": "./dist/photo-picker/styles.css",
     "./empty-state": {
       "types": "./dist/empty-state/index.d.ts",
       "import": "./dist/empty-state/index.js"

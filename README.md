@@ -21,6 +21,7 @@ import '@supersuit/components/voice-field/styles.css'
 | Page header: Back, the screen's name and More | `@supersuit/components/page-header` | [specs/page-header](specs/page-header/SPEC.md) |
 | App shell: a phone column, or a side menu and a wide main area from 1024 px | `@supersuit/components/app-shell` | [specs/app-shell](specs/app-shell/SPEC.md) |
 | Tile grid: the home screen, from the app shell's tile list | `@supersuit/components/tile-grid` | [specs/tile-grid](specs/tile-grid/SPEC.md) |
+| Photo picker: pick several photos, one caption, send | `@supersuit/components/photo-picker` | [specs/photo-picker](specs/photo-picker/SPEC.md) |
 | Empty state and status line: "Nothing yet", and what happened after a button | `@supersuit/components/empty-state` | [specs/empty-state](specs/empty-state/SPEC.md) |
 
 `test/library.test.ts` refuses a component that is missing its spec, its mockup, its conformance test, its subpath export or its place in the `components` list.
@@ -244,6 +245,29 @@ import '@supersuit/components/app-shell/styles.css'     // the More folder's she
 - `folder: 'more'` tiles sit in the More folder ("More, {n} tiles"), which opens the shell's sheet; a tile that waits moves out onto the home.
 - `loading` shows six skeleton tiles. With no tiles it shows the empty state. Inside the app shell from 1024 px it is not drawn: the side menu holds the same tiles.
 - A press held 500 ms, or a right-click, calls `onHold(tile)`; the app draws its own sheet. A drift past 10 px cancels it.
+
+## Photo picker
+
+Pick several photos, see them as a grid, add one caption, and send. The app owns uploading. The spec is [specs/photo-picker/SPEC.md](specs/photo-picker/SPEC.md).
+
+```tsx
+import { PhotoPicker } from '@supersuit/components/photo-picker'
+import '@supersuit/components/photo-picker/styles.css'
+import '@supersuit/components/voice-field/styles.css'
+
+<ShellSheet open={open} title="Add photos" onClose={() => { if (!busy) setOpen(false) }}>
+  <PhotoPicker voice={{ store, id: 'album-caption', transcribe }} max={10} onBusyChange={setBusy}
+    send={async ({ file, key, caption }, progress) => upload(file, { key, caption, onProgress: progress })}
+    onDone={() => setOpen(false)} onCancel={() => setOpen(false)} />
+</ShellSheet>
+```
+
+- **`send(photo, progress)`** is called for three photos at once. It reports progress from 0 to 1 and throws when a photo did not send. "Try {n} again" sends only the failed photos, each with the same `key` on every try.
+- **`max`** is 10 by default. Picks past it are left out, and the line says how many. `max={1}` shows one larger preview and Retake.
+- The caption is one voice field for the batch. The app gives the verb (`verb="Share"`); the default is "Send {n} photos".
+- A photo is made ready before it sends (`readyPhoto`): a JPEG of 25 MB or less goes as it is; anything else is turned the right way up and redrawn as a JPEG, quality 0.92, at most 4096 px. A photo the browser cannot open is left out, and the line says so.
+- From 1024 px the grid has 5 columns and photos can be dropped onto it. While it sends, Escape does nothing, leaving the page asks first, and `onBusyChange(true)` tells the app to keep the sheet open.
+- Not in version 1: keeping picked photos on the phone until they are sent.
 
 ## Empty state and status line
 
