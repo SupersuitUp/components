@@ -4,3 +4,4 @@
 //   import '@supersuit/components/loading/page-loader.css'
 export * from './timing.js'
 export * from './words.js'
+export { useLoadWait, WaitWords, SavedCopyNote, type LoadFailure, type UseLoadWaitOptions, type WaitWordsProps, type SavedCopyNoteProps } from './wait.js'
