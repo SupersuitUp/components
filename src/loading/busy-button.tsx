@@ -7,7 +7,7 @@
 // 400 ms. It never shows the result: on done or failed it goes back to its label, and the status line under it
 // (`@supersuit/components/empty-state`, unchanged) says what happened, with the one Try again.
 // Changed 2026-12-03: `look="app"` wears the app's own button shape (its `className`); the library keeps the behaviour.
-import { useEffect, useRef, useState, type ButtonHTMLAttributes } from 'react'
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type MouseEvent } from 'react'
 import { BUSY_MIN_MS } from './timing.js'
 
 export interface BusyButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick' | 'children'> {
@@ -52,8 +52,10 @@ export function BusyButton({ label, working, busy, onClick, kind = 'primary', fu
   useEffect(() => () => clearTimeout(hold.current), [])
   useEffect(() => { if (!on) lock.current = false }, [on])
 
-  const click = () => {
-    if (lock.current) return
+  // While it works (the hold included), the tap is cancelled too, so a `type="submit"` button does not submit its form
+  // a second time (SupersuitUp/components#2).
+  const click = (e: MouseEvent<HTMLButtonElement>) => {
+    if (lock.current) { e.preventDefault(); return }
     lock.current = true
     startHold()
     let out: unknown
