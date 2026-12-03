@@ -79,6 +79,8 @@ describe.each(['theme-maison-dawn', 'theme-maison-night'])('%s', (theme) => {
     expect(css).toMatch(/@container \(min-width: 36rem\) \{\s*\.ss-loader \{ max-width: 42rem; \}\s*\.ss-loader \.ss-sheets-s1, \.ss-loader \.ss-sheets-s2 \{ display: none; \}/)
     expect(css).toMatch(/@keyframes ss-sheets-grow-wide \{ 0% \{ transform: scaleX\(0\); \} 12%, 100%/)
     expect(css).toMatch(/@container \(min-width: 56rem\) \{ \.ss-loader \{ margin-inline: auto; \} \}/)
+    // The flat sheet beats the moving drop: its selector is at least as specific and comes later.
+    expect(css).toMatch(/@container \(min-width: 36rem\) \{[^@]*\.ss-loader\[data-motion\] \.ss-sheets-s3 \{[^}]*animation: none/)
     expect(rule(css, '.ss-loader')).toMatch(/padding-top: 18px/)
     expect(rule(css, '.ss-loader')).toMatch(/gap: 16px/)
   })

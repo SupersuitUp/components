@@ -47,7 +47,7 @@
   .ss-loader { max-width: 42rem; }
   .ss-loader .ss-sheets-s1, .ss-loader .ss-sheets-s2 { display: none; }
   .ss-loader .ss-sheets { height: auto; margin-bottom: 0; }
-  .ss-loader .ss-sheets-s3 { position: static; padding: 0; transform: none; animation: none; background: none; box-shadow: none; }
+  .ss-loader[data-motion] .ss-sheets-s3 { position: static; padding: 0; transform: none; animation: none; background: none; box-shadow: none; }
   .ss-loader[data-motion="moving"] .ss-sheets-s3 .ss-sheets-l { animation: ss-sheets-grow-wide 5.6s cubic-bezier(.3, .7, .2, 1) calc(var(--ld) - 0.3s) infinite both; }
   .ss-loader .ss-sheets-l[data-kind="badge"] { background: var(--card, #FAF7F2); box-shadow: inset 0 0 0 1px var(--border, #D9CDBB); }
 }
