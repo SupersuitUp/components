@@ -5,3 +5,4 @@
 export * from './timing.js'
 export * from './words.js'
 export { useLoadWait, WaitWords, SavedCopyNote, type LoadFailure, type UseLoadWaitOptions, type WaitWordsProps, type SavedCopyNoteProps } from './wait.js'
+export { PageLoader, LoaderLine, DRAWINGS, SHEET_LINES, INK_LINES, type Drawing, type PageLoaderProps, type LoaderLineProps } from './page-loader.js'
