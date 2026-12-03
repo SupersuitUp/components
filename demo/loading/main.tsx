@@ -7,7 +7,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../../src/row/styles.css'
 import '../../src/empty-state/styles.css'
-import '../../src/loading/styles.css'
+// Loaded the way the built package ships it, inside the `components` layer (scripts/copy-css.mjs), so the app-look state
+// below shows an app's own class beating the library as it does in an app.
+import loadingCss from '../../src/loading/styles.css?raw'
 import '../../src/loading/page-loader.css'
 import { compileTheme } from '../../src/theme/compile.ts'
 import dawn from '../../themes/maison-dawn.theme.json'
@@ -23,7 +25,7 @@ const PART = q.get('part')
 const THEMES = q.get('theme') === 'night' ? ['night'] : q.get('theme') === 'dawn' ? ['dawn'] : ['dawn', 'night']
 
 const style = document.createElement('style')
-style.textContent = compileTheme(dawn as never).css + compileTheme(night as never).css + `
+style.textContent = `@layer theme, base, components, utilities;\n@layer components {\n${loadingCss}\n}\n` + compileTheme(dawn as never).css + compileTheme(night as never).css + `
 * { box-sizing: border-box; }
 .band { background: var(--background); color: var(--foreground); padding: 32px 16px 48px; }
 .band:last-child { min-height: 100vh; }
@@ -57,6 +59,8 @@ section.piece:first-of-type { border-top: 0; margin-top: 0; padding-top: 8px; }
 .job { background: var(--card); border-radius: 18px; box-shadow: 0 0 0 1px var(--border); padding: 18px 18px 20px; }
 .job h5 { margin: 0 0 4px; font-family: var(--font-display, Georgia, serif); font-weight: 400; font-size: 24px; }
 .job p { margin: 0 0 16px; font-size: 15px; color: var(--muted-foreground); }
+.app-pill { min-height: 48px; border-radius: 9999px; padding: 0 20px; font-size: 16px; background: var(--foreground); color: var(--background); border: 0; }
+.app-pill.line { background: transparent; color: var(--foreground); box-shadow: inset 0 0 0 1px var(--border); }
 .clock { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--accent-ink); margin-bottom: 8px; }
 .clock::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 /* A screen: one markup, a phone column under 900 px, a side menu and panes from 900 px. */
@@ -186,6 +190,7 @@ function BusyStates() {
         <State n={5} title="Failed, no connection"><BusyButton label="Send" working="Sending" /><StatusLine state="failed" offline onRetry={() => {}} /></State>
         <State n={6} title="Long label" hint="It keeps the long label's width while it works."><div style={{ display: 'flex', gap: 10 }}><BusyButton label="Approve and send" working="Sending" /><BusyButton label="Approve and send" working="Sending" busy /></div></State>
         <State n="L" title="Live" hint="Send works, then fails, then works. A timer, not a network call."><LiveSend /></State>
+        <State n="A" title="The app's own button" hint={'look="app": a 48 px pill from the app\'s class. Same width while it works; one tap.'}><div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}><BusyButton look="app" className="app-pill" label="Save for us to confirm" working="Saving" /><BusyButton look="app" className="app-pill" label="Save for us to confirm" working="Saving" busy /><BusyButton look="app" className="app-pill line" label="Send verse" working="Sending" busy /></div></State>
         <State n="Q" title="Quiet kind"><div style={{ display: 'flex', gap: 10 }}><BusyButton kind="quiet" label="Save" working="Saving" /><BusyButton kind="quiet" label="Save" working="Saving" busy /></div></State>
       </div>
     </Piece>
