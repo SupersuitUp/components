@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0 (2026-12-03)
+
+What the Us template's album upload sheet needs to move onto the photo picker with nothing worse for people. Every change is additive: no existing prop changes meaning.
+
+- **photo-picker:**
+  - `sendBlocked` holds Send (and Try again) off with the app's reason shown above the buttons, next to Send ("Pick a moment first."). The button is `aria-disabled`, not `disabled`, so it stays in the tab order and is read with the reason.
+  - `onChange(files)` hears the picked files, in grid order, on every add (after the limit's trim), remove and Retake, so the app's title and date suggestions stay right. Not on the first draw, and not for a send.
+  - A video with no type (an iPhone's `.MOV` often has none) is known by its extension: `accept` matches it by the type the extension names, it never goes to the photo decoder (which called it "could not be read"), it is drawn as a video, and `send` gets it with that type. New exports: `isVideo`, `accepts`, `VIDEO_TYPES`, `PHOTOS_ONLY`.
+  - A video tile shows a poster frame and its length ("0:06") when the browser draws one within 1.5 s (`videoPoster`, `videoLength`, `POSTER_TIMEOUT_MS`; an app may pass its own `poster`). Picking never waits for it. Until then, and when the browser cannot (often iOS Safari; an all-black frame counts as none), the tile keeps its icon and name.
+  - The caption takes the brand theme's colours. On Maison Night it stayed white, because the voice field follows only its own `vf-theme-night` class; inside the picker it now maps the voice field's variables to the brand roles, and keeps the voice field's own theme when no brand theme is set.
+  - The drop area no longer runs out of the dialog with nothing picked: the part holds 196 px (the 180 px area plus its inset) while it shows (found in the new demo at 1440 px).
+- **Demos** for tile-grid, photo-picker and empty-state (`npx vite demo/<name>`), every state in Maison Dawn and Maison Night. The photo-picker demo also shows Send held off, a typeless iPhone video, a poster frame with its length (a 16 KB clip made with ffmpeg) and the Night caption with no voice-field theme class.
+
 ## 0.5.0 (2026-12-03)
 
 The gaps four template moves (Us, Family, First Years and Continent, 2026-12-03) had to work around, closed so the next app needs no workaround. Every change is additive: no existing prop changes meaning.
