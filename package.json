@@ -18,6 +18,11 @@
       "import": "./dist/row/index.js"
     },
     "./row/styles.css": "./dist/row/styles.css",
+    "./choice-chips": {
+      "types": "./dist/choice-chips/index.d.ts",
+      "import": "./dist/choice-chips/index.js"
+    },
+    "./choice-chips/styles.css": "./dist/choice-chips/styles.css",
     "./sound": {
       "types": "./dist/sound/index.d.ts",
       "import": "./dist/sound/index.js"

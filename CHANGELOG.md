@@ -5,6 +5,7 @@
 The first four components of the component library adoption and desktop superarchitecture, built from the specs approved 2026-12-02 with every open-question recommendation taken.
 
 - **row** (`@supersuit/components/row`): `Row`, `RowList` and `Fold`. One target per row (a link, else a button), an optional `action` beside it, pressed (dropped by a drag past 10 px), selected (`aria-current="page"`), unread, two title lines on a phone and one from 1024 px, and a fold with `aria-expanded` and `aria-controls`.
+- **choice-chips** (`@supersuit/components/choice-chips`): `ChoiceChips` in two modes. Pick several: `aria-pressed` toggle chips with a tick. Pick one: a segmented `radiogroup` with roving focus and arrow keys that skip disabled options, a second tap that clears only an optional question, and a measured switch to wrapping chips when the track does not fit. Every chip at least 44 px tall.
 
 ## 0.2.0 (2026-12-01)
 

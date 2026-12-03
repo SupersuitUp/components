@@ -17,6 +17,7 @@ import '@supersuit/components/voice-field/styles.css'
 | --- | --- | --- |
 | Voice field: one text box that can also be spoken | `@supersuit/components/voice-field` | [specs/voice-field](specs/voice-field/SPEC.md) |
 | Row: one line in a list, and the fold that groups rows | `@supersuit/components/row` | [specs/row](specs/row/SPEC.md) |
+| Choice chips: pick one or pick several, as pills | `@supersuit/components/choice-chips` | [specs/choice-chips](specs/choice-chips/SPEC.md) |
 
 `test/library.test.ts` refuses a component that is missing its spec, its mockup, its conformance test, its subpath export or its place in the `components` list.
 
@@ -158,6 +159,23 @@ import '@supersuit/components/row/styles.css'
 - `selected` sets `aria-current="page"`; use it only in a desktop list beside its detail. `unread` adds the dot and "Unread" before the name. A count is read as "{n} waiting".
 - A title takes two lines on a phone and one from 1024 px or in a `look="pane"` list (`titleLines` overrides). The colours are the theme roles a compiled brand theme sets (`.theme-maison-dawn`, `.theme-maison-night`); with no theme, Maison Dawn.
 - `test/row/conformance.test.tsx` renders every state in both themes.
+
+## Choice chips
+
+Pick one or pick several, as pills, every chip at least 44 px tall. The spec is [specs/choice-chips/SPEC.md](specs/choice-chips/SPEC.md).
+
+```tsx
+import { ChoiceChips } from '@supersuit/components/choice-chips'
+import '@supersuit/components/choice-chips/styles.css'
+
+<ChoiceChips mode="several" label="Category" optional options={[{ value: 'meals', label: 'Meals' }]} value={tags} onChange={setTags} />
+<ChoiceChips mode="one" label="Paid with" required options={[{ value: 'me', label: 'I paid' }, { value: 'company', label: 'The company paid' }]} value={paid} onChange={setPaid} />
+```
+
+- **Pick several** is a `role="group"` of `aria-pressed` buttons. A chosen chip is filled and carries a tick. A disabled option stays focusable, is `aria-disabled`, and is described by the help line.
+- **Pick one** is a `role="radiogroup"`: one option in the tab order, arrow keys move the choice and skip disabled options. A second tap clears an `optional` question, never a `required` one.
+- A track that does not fit its container draws as wrapping chips with the same radio semantics. The switch is measured with a `ResizeObserver`; `layout="track"` or `"wrap"` forces one form.
+- `onChange` runs on every tap. There is no Apply button.
 
 ## Brand themes: `@supersuit/components/theme` and `supersuit-theme`
 
