@@ -48,6 +48,12 @@
       "import": "./dist/empty-state/index.js"
     },
     "./empty-state/styles.css": "./dist/empty-state/styles.css",
+    "./loading": {
+      "types": "./dist/loading/index.d.ts",
+      "import": "./dist/loading/index.js"
+    },
+    "./loading/styles.css": "./dist/loading/styles.css",
+    "./loading/page-loader.css": "./dist/loading/page-loader.css",
     "./sound": {
       "types": "./dist/sound/index.d.ts",
       "import": "./dist/sound/index.js"
