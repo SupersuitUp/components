@@ -82,3 +82,16 @@ export function elapsed(ms: number): string {
   const m = min % 60
   return m ? `${h} h ${m} min` : `${h} h`
 }
+
+/** Step progress words (piece 4). `count` is the bold part; `rest` follows it in the same line. */
+export function stepWords(o: { done: number; total?: number; failed?: number; ended?: boolean }): { count: string; rest?: string; retry?: string; state: 'running' | 'done' | 'failed' } {
+  const failed = o.failed ?? 0
+  if (o.total === undefined) {
+    if (o.ended && failed) return { count: `${o.done} done.`, rest: `${failed} did not finish.`, retry: `Try the ${failed} again`, state: 'failed' }
+    if (o.ended) return { count: `${o.done} done.`, state: 'done' }
+    return { count: o.done ? `Working. ${o.done} done so far.` : 'Working', state: 'running' }
+  }
+  if (o.ended && failed) return { count: `${o.done} of ${o.total} done.`, rest: `${failed} did not finish.`, retry: `Try the ${failed} again`, state: 'failed' }
+  if (o.ended) return { count: `${o.total} of ${o.total}. Done.`, state: 'done' }
+  return { count: `${o.done} of ${o.total}`, state: 'running' }
+}

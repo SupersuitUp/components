@@ -8,3 +8,4 @@ export { useLoadWait, WaitWords, SavedCopyNote, type LoadFailure, type UseLoadWa
 export { PageLoader, LoaderLine, DRAWINGS, SHEET_LINES, INK_LINES, type Drawing, type PageLoaderProps, type LoaderLineProps } from './page-loader.js'
 export { SkeletonRows, type SkeletonRowsProps } from './skeleton-rows.js'
 export { BusyButton, type BusyButtonProps } from './busy-button.js'
+export { StepProgress, type StepProgressProps } from './step-progress.js'
