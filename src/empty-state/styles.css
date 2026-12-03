@@ -1,0 +1,60 @@
+/* @supersuit/components/empty-state: the empty state and the status line (spec approved 2026-12-02).
+ *
+ * Every colour is a theme role (--card, --muted, --accent-ink, --foreground, --muted-foreground, --destructive,
+ * --border, --input, --primary, --primary-foreground, --ring) and titles use --font-display, as a compiled brand theme
+ * names them: put `.theme-maison-dawn` or `.theme-maison-night` on any element above. With no theme, the Maison Dawn
+ * values are the fallbacks. Neither part has a breakpoint: they fill the width they are given.
+ */
+
+/* ---------- the empty state ---------- */
+.ss-empty { box-sizing: border-box; margin: 0; font-family: var(--font-text, "DM Sans", system-ui, sans-serif); color: var(--muted-foreground, #665B4D); }
+.ss-empty[data-size="compact"] { padding: 14px 16px; font-size: 15px; line-height: 1.45; text-align: left; }
+.ss-empty[data-size="full"] { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 36px 24px; text-align: center; }
+.ss-empty[data-size="pane"] { flex: 1; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 36px 24px; text-align: center; }
+.ss-empty-icon {
+  flex: none; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 18px;
+  background: var(--muted, #EFE4D6); color: var(--accent-ink, #2B3B50);
+}
+.ss-empty-icon svg { width: 26px; height: 26px; }
+.ss-empty-title {
+  margin: 0; font-family: var(--font-display, "Instrument Serif", Georgia, serif); font-weight: var(--display-weight, 400);
+  font-size: 24px; line-height: 1.15; letter-spacing: var(--display-tracking, -0.01em); color: var(--foreground, #2A231B); overflow-wrap: anywhere;
+}
+.ss-empty-line { margin: 0; max-width: 20rem; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+.ss-empty[data-size="pane"] .ss-empty-icon { width: 64px; height: 64px; border-radius: 20px; }
+.ss-empty[data-size="pane"] .ss-empty-icon svg { width: 30px; height: 30px; }
+.ss-empty[data-size="pane"] .ss-empty-title { font-size: 26px; }
+.ss-empty-action {
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin: 10px 0 0; padding: 0 18px;
+  border: 0; border-radius: 14px; background: var(--primary, #22324A); color: var(--primary-foreground, #F3EDE3);
+  font: inherit; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.ss-empty-action:focus { outline: none; }
+.ss-empty-action:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
+
+/* ---------- the status line ---------- */
+.ss-status {
+  box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 44px;
+  font-family: var(--font-text, "DM Sans", system-ui, sans-serif); font-size: 14px; line-height: 1.4; color: var(--muted-foreground, #665B4D);
+}
+.ss-status[data-state="done"] { color: var(--foreground, #2A231B); }
+.ss-status[data-state="done"] .ss-status-icon { color: var(--accent-ink, #2B3B50); }
+.ss-status[data-state="failed"] { color: var(--destructive, #9F4B3F); }
+.ss-status-icon { flex: none; width: 18px; height: 18px; }
+.ss-status-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ss-status-spin {
+  flex: none; box-sizing: border-box; width: 16px; height: 16px; margin: 1px; border-radius: 50%;
+  border: 2px solid var(--border, #D9CDBB); border-top-color: var(--accent-ink, #2B3B50); animation: ss-status-spin 0.8s linear infinite;
+}
+@keyframes ss-status-spin { to { transform: rotate(360deg); } }
+.ss-status-retry {
+  flex: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin: 0; padding: 0 16px;
+  border: 0; border-radius: 999px; background: var(--card, #FAF7F2); box-shadow: inset 0 0 0 1px var(--input, #C5B399);
+  color: var(--foreground, #2A231B); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.ss-status-retry:focus { outline: none; }
+.ss-status-retry:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-status-spin { animation-duration: 2.4s; }
+}

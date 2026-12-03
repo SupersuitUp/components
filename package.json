@@ -33,6 +33,11 @@
       "import": "./dist/app-shell/index.js"
     },
     "./app-shell/styles.css": "./dist/app-shell/styles.css",
+    "./empty-state": {
+      "types": "./dist/empty-state/index.d.ts",
+      "import": "./dist/empty-state/index.js"
+    },
+    "./empty-state/styles.css": "./dist/empty-state/styles.css",
     "./sound": {
       "types": "./dist/sound/index.d.ts",
       "import": "./dist/sound/index.js"

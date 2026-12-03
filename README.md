@@ -20,6 +20,7 @@ import '@supersuit/components/voice-field/styles.css'
 | Choice chips: pick one or pick several, as pills | `@supersuit/components/choice-chips` | [specs/choice-chips](specs/choice-chips/SPEC.md) |
 | Page header: Back, the screen's name and More | `@supersuit/components/page-header` | [specs/page-header](specs/page-header/SPEC.md) |
 | App shell: a phone column, or a side menu and a wide main area from 1024 px | `@supersuit/components/app-shell` | [specs/app-shell](specs/app-shell/SPEC.md) |
+| Empty state and status line: "Nothing yet", and what happened after a button | `@supersuit/components/empty-state` | [specs/empty-state](specs/empty-state/SPEC.md) |
 
 `test/library.test.ts` refuses a component that is missing its spec, its mockup, its conformance test, its subpath export or its place in the `components` list.
 
@@ -223,6 +224,24 @@ const tiles = [
 - **`ShellSheet`** is a sheet on a phone and a centred 560 px dialog from 1024 px, with the same content. Escape, the scrim and Close close it. It traps focus and gives it back.
 - `HomeColumns` sets the home's sections side by side on a desktop. `grow` lets a screen widen to 44rem from 768 px inside the phone column.
 - "Skip to content" is the first focusable item. The layout is plain CSS media queries, so it works in Next.js and Vite apps alike; the same 1024 px query, read in script, tells the page header and the sheet which form to take.
+
+## Empty state and status line
+
+One part, two pieces. The spec is [specs/empty-state/SPEC.md](specs/empty-state/SPEC.md).
+
+```tsx
+import { EmptyState, StatusLine } from '@supersuit/components/empty-state'
+import '@supersuit/components/empty-state/styles.css'
+
+<EmptyState size="compact" />                                          // "Nothing yet."
+<EmptyState title="No meetings yet" line="A recording lands here once your machine archives it." icon={<Calendar />} />
+<EmptyState kind="no-results" line="Try fewer words." />
+<StatusLine state={state} text={state === 'failed' ? 'That did not send.' : undefined} offline={!navigator.onLine}
+  onRetry={send} onHidden={() => setState('idle')} />
+```
+
+- **`EmptyState`**: `compact` (one left-aligned line), `full` (centred: an optional icon, a title that is a `<p>`, an optional line, one button at most) or `pane` (a desktop detail pane). No results never shows an icon.
+- **`StatusLine`**: always in the page as a polite live region that keeps 44 px. `working` shows a spinner and one word; `done` a tick, gone after 4 seconds; `failed` the alert icon, the words in `destructive` with `role="alert"`, and a 44 px Try again button. No toasts.
 
 ## Brand themes: `@supersuit/components/theme` and `supersuit-theme`
 
