@@ -109,7 +109,9 @@ export function useArtShown(art: RefObject<Element | null>, skip = false): boole
       if (art.current && artPainted(art.current)) { clearTimeout(late); setShown(true); return }
       frame = raf(look)
     }
-    frame = raf(look)
+    // Look once now: on a hydrated server page the stylesheets may already have brought the words in, and a frame
+    // marked watched but not shown would blink them out.
+    look()
     return () => { caf(frame); clearTimeout(late) }
   }, [shown, art, skip])
   return shown

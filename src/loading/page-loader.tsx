@@ -8,12 +8,13 @@
 // The pen (option A of 2026-11-28) is retired and not shipped.
 //
 // The words are a role="status" region from the first frame, at opacity 0 until the drawing paints (or 4 s), so a
-// screen reader hears them before they are seen. Reduced motion: the finished picture, still, and the words at once.
+// screen reader hears them before they are seen. With no script (a cold load's server-drawn placeholder, which React
+// never hydrates) the stylesheets bring them in with the drawing (SupersuitUp/components#3). Reduced motion: the finished picture, still, and the words at once.
 // The loader reads its own width (page-loader.css): from 36rem one flat sheet, from 56rem a centred 42rem column.
 // LoaderLine is the line size: the words alone, with the shine, for a section inside a screen.
 // When `loaded` turns true the page replaces the loader and fades in over 220 ms; a page that was loaded from the
 // first draw opens at once. Focus never moves to the loader.
-import { useRef, type CSSProperties, type ReactNode, type Ref } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { useArtShown, useMotion } from './timing.js'
 import { WaitWords, type WaitWordsProps } from './wait.js'
 
@@ -134,13 +135,17 @@ function Loader(p: PageLoaderProps) {
   const motion = useMotion()
   const art = useRef<HTMLDivElement>(null)
   const shown = useArtShown(art, motion === 'still')
+  // Server HTML has no data-watch, so the stylesheets bring the words in with no script (a cold load's Suspense
+  // placeholder is never hydrated). Once this runs, the script decides, as the spec's states say.
+  const [watched, setWatched] = useState(false)
+  useEffect(() => setWatched(true), [])
   const stopped = p.wait === 'away' || p.wait === 'offline'
   const Art = ART[p.drawing ?? 'sheets']
   return (
     <div className={['ss-loader-frame', p.className].filter(Boolean).join(' ')}>
       <div className="ss-loader" data-drawing={p.drawing ?? 'sheets'} data-motion={stopped ? 'still' : motion} aria-busy="true">
         <Art ref={art} />
-        <WaitWords own={p.words} size="page" shown={shown} motion={motion} wait={p.wait} host={p.host} device={p.device} late={p.late} onRetry={p.onRetry} words={p.labels} />
+        <WaitWords own={p.words} size="page" shown={shown} watched={watched} motion={motion} wait={p.wait} host={p.host} device={p.device} late={p.late} onRetry={p.onRetry} words={p.labels} />
       </div>
     </div>
   )

@@ -81,6 +81,9 @@ export interface WaitWordsProps {
   onRetry?: () => void
   /** Whether the words are in sight. A changed wait is always in sight. */
   shown: boolean
+  /** True once a script is watching the drawing (`data-watch`). Until then, on a server-drawn page loader React never
+   *  hydrates, the stylesheets bring the words in by themselves (SupersuitUp/components#3). */
+  watched?: boolean
   motion: 'still' | 'moving'
   /** `page` under a drawing (17 px); `line` in a line or above skeleton rows (15 px). */
   size?: 'page' | 'line'
@@ -99,7 +102,7 @@ export function WaitWords(p: WaitWordsProps) {
   const shown = own ? p.shown : true
   return (
     <div className="ss-load-wait">
-      <p role="status" className="ss-load-words" data-size={p.size ?? 'line'} data-shown={shown ? 'true' : 'false'} data-motion={p.motion}
+      <p role="status" className="ss-load-words" data-size={p.size ?? 'line'} data-shown={shown ? 'true' : 'false'} data-motion={p.motion} data-watch={p.watched ? '' : undefined}
         data-shine={own && p.shine !== false ? '' : undefined}>{ww.words ?? p.own}</p>
       {ww.second && <p className="ss-load-second">{ww.second}</p>}
       {ww.retry && p.onRetry && <button type="button" className="ss-load-retry" onClick={p.onRetry}>{w.retry}</button>}

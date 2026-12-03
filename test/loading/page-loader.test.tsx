@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ART_WAIT_MS } from '../../src/loading/timing.js'
+import { ART_WAIT_MS, WORDS_FADE_MS } from '../../src/loading/timing.js'
 import { artPainted } from '../../src/loading/timing.js'
 import { DRAWINGS, INK_LINES, LoaderLine, PageLoader, SHEET_LINES } from '../../src/loading/page-loader.js'
 
@@ -120,6 +120,56 @@ describe.each(['theme-maison-dawn', 'theme-maison-night'])('%s', (theme) => {
   })
 })
 
+// A cold page load (SupersuitUp/components#3): the loader arrives as server HTML inside a Suspense or route loading
+// placeholder that React never hydrates, so no script ever marks the drawing as painted. The stylesheets alone must
+// bring the words in: with the drawing's stylesheet, as the drawing paints; without it, after ART_WAIT_MS. Once a
+// script runs, it marks the words data-watch and decides itself, as before.
+const topRules = (text: string) => {
+  const flat = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@(media|container)[^{]*\{([^{}]*\{[^}]*\})*\s*\}/g, '').replace(/@keyframes[^{]*\{([^{}]*\{[^}]*\})*\s*\}/g, '')
+  return [...flat.matchAll(/([^{}]+)\{([^}]*)\}/g)].map((m) => ({ sel: m[1].trim(), body: m[2] }))
+}
+const reducedRules = (text: string) => {
+  const m = text.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/)
+  return m ? [...m[1].matchAll(/([^{}]+)\{([^}]*)\}/g)].map((r) => ({ sel: r[1].trim(), body: r[2] })) : []
+}
+const specificity = (sel: string) => (sel.match(/\.[\w-]+|\[[^\]]+\]/g) ?? []).length
+const matching = (el: Element, rules: { sel: string; body: string }[]) =>
+  rules.flatMap((r) => r.sel.split(/,(?![^(]*\))/).map((s) => s.trim()).filter((s) => el.matches(s)).map((s) => ({ sel: s, body: r.body })))
+const fromServer = (html: string) => { const host = document.createElement('div'); host.innerHTML = html; document.body.appendChild(host); return host }
+
+describe('a cold load: server HTML that React never hydrates', () => {
+  afterEach(() => { document.body.innerHTML = '' })
+
+  it.each(DRAWINGS)('%s: the words come in with no script, with the drawing, or after 4 s if the drawing stylesheet is missing', async (drawing) => {
+    const { renderToString } = await import('react-dom/server')
+    const host = fromServer(renderToString(<PageLoader words={words} drawing={drawing} />))
+    const status = host.querySelector('[role="status"]') as HTMLElement
+    expect(status.dataset.shown).toBe('false')
+    expect(status.hasAttribute('data-watch')).toBe(false)
+    // Every rule that sets the words' animation on the server HTML brings them in, so none can override the fade.
+    const fade = `ss-load-words-in ${WORDS_FADE_MS}ms ease-out`
+    const small_ = matching(status, topRules(small)).filter((r) => /(^|;)\s*animation:/.test(r.body))
+    expect(small_.length, 'styles.css brings the words in on its own').toBeGreaterThan(0)
+    for (const r of small_) expect(r.body, r.sel).toContain(`${fade} ${ART_WAIT_MS / 1000}s both`)
+    expect(small).toMatch(/@keyframes ss-load-words-in \{ from \{ opacity: 0; \} to \{ opacity: 1; \} \}/)
+    // With page-loader.css, which paints the drawing, the words start fading in on the first frame: delay 0.
+    const now = matching(status, topRules(css)).filter((r) => /animation-delay: 0s/.test(r.body))
+    expect(now.length, 'page-loader.css starts the fade at once').toBeGreaterThan(0)
+    expect(Math.max(...now.map((r) => specificity(r.sel)))).toBeGreaterThan(Math.max(...small_.map((r) => specificity(r.sel))))
+    // Reduced motion kills every animation, so the words must still show, at once.
+    expect(matching(status, reducedRules(small)).some((r) => /opacity: 1/.test(r.body)), 'reduced motion shows the words').toBe(true)
+  })
+
+  it('once a script runs, it marks the words data-watch and the no-script rules no longer apply', () => {
+    reduce(false)
+    render(<PageLoader words={words} drawing="letter" />)
+    const status = screen.getByRole('status')
+    expect(status.hasAttribute('data-watch')).toBe(true)
+    expect(status.dataset.shown).toBe('false')
+    expect(matching(status, [...topRules(small), ...topRules(css)]).filter((r) => /ss-load-words-in|animation-delay/.test(r.body))).toEqual([])
+  })
+})
+
 describe('the three drawings', () => {
   it('ships sheets, ink and letter; the pen is retired', () => {
     expect([...DRAWINGS]).toEqual(['sheets', 'ink', 'letter'])
@@ -162,6 +212,22 @@ describe('the three drawings', () => {
     expect(rule(css, '.ss-letter')).toMatch(/height: 372px/)
     expect(rule(css, '.ss-letter-panel')).toMatch(/height: 124px/)
     expect(rule(css, '.ss-letter-seal')).toMatch(/width: 46px; height: 46px/)
+  })
+
+  it('letter: folded, it rests on its bottom edge, so the words sit 16 px under it at every width (SupersuitUp/components#4)', () => {
+    // Folded, only the middle 124 px panel shows. Left in the middle of the 372 px box it left a 140 px gap above the
+    // words, glaring in a wide column. The letter sits 119 px lower while its bottom fold is shut and rises as that fold
+    // swings down past its hinge, so its lowest painted edge stays 16 px above the words (measured through the loop in
+    // Chromium at 390 and 1440, every 20 ms: 13 to 16 px, one 20 ms frame at 25; it was 135 folded).
+    expect(rule(css, '.ss-loader[data-motion="moving"] .ss-letter')).toMatch(/animation: ss-letter-settle 6\.4s linear/)
+    const kf = css.match(/@keyframes ss-letter-settle \{([\s\S]*?)\}\s*\}/)?.[1] ?? ''
+    const at = (stop: string) => kf.match(new RegExp(`(^|[ ,{\\n])${stop.replace('.', '\\.')}(,[^{]*)? \\{([^}]*)`))?.[3] ?? ''
+    // Bottom fold shut (0%) up to its hinge (30%), and from back over its hinge (76.5625%) to the end: lower.
+    for (const stop of ['0%', '30%', '76.5625%', '100%']) expect(at(stop), stop).toMatch(/translateY\(119px\)/)
+    // Open (33.75% to 73.125%): where it always was.
+    for (const stop of ['33.75%', '73.125%']) expect(at(stop), stop).toMatch(/translateY\(0(px)?\)/)
+    // Still (reduced motion, away, offline) is the open letter, unmoved.
+    expect(rule(css, '.ss-letter')).not.toMatch(/transform/)
   })
 })
 

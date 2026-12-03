@@ -17,12 +17,21 @@
 }
 .ss-load-words[data-size="page"] { max-width: 42rem; font-size: 17px; }
 .ss-load-words[data-shown="false"] { opacity: 0; }
-.ss-load-words[data-motion="moving"][data-shine][data-shown="true"] {
+.ss-load-words[data-motion="moving"][data-shine][data-shown="true"],
+.ss-load-words[data-motion="moving"][data-shine][data-size="page"][data-shown="false"]:not([data-watch]) {
   color: transparent;
   background: linear-gradient(100deg, var(--muted-foreground, #665B4D) 40%, color-mix(in srgb, var(--muted-foreground, #665B4D) 30%, var(--sheen-color, #FFFFFF)) 50%, var(--muted-foreground, #665B4D) 60%) 100% 0 / 250% 100% no-repeat;
-  -webkit-background-clip: text; background-clip: text; animation: ss-load-shine 3.6s ease-in-out infinite;
+  -webkit-background-clip: text; background-clip: text;
 }
+.ss-load-words[data-motion="moving"][data-shine][data-shown="true"] { animation: ss-load-shine 3.6s ease-in-out infinite; }
 @keyframes ss-load-shine { 0% { background-position: 100% 0; } 70%, 100% { background-position: 0% 0; } }
+/* No script (SupersuitUp/components#3): a page loader drawn on the server inside a Suspense or route loading
+ * placeholder is never hydrated, so nothing marks the drawing painted. Words no script has reached (no data-watch)
+ * come in by CSS: here after 4 s (ART_WAIT_MS), for when the drawing's stylesheet never loads; page-loader.css, which
+ * paints the drawing, starts the same fade at once. A script marks the words data-watch and decides itself. */
+.ss-load-words[data-motion="moving"][data-size="page"][data-shown="false"]:not([data-watch]) { animation: ss-load-words-in 400ms ease-out 4s both; }
+.ss-load-words[data-motion="moving"][data-shine][data-size="page"][data-shown="false"]:not([data-watch]) { animation: ss-load-words-in 400ms ease-out 4s both, ss-load-shine 3.6s ease-in-out 4s infinite; }
+@keyframes ss-load-words-in { from { opacity: 0; } to { opacity: 1; } }
 .ss-load-line { box-sizing: border-box; padding: 14px 16px; }
 .ss-load-line .ss-load-words { font-size: 15px; }
 .ss-load-arrive { animation: ss-load-arrive 220ms ease-out; }
@@ -135,6 +144,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ss-load-words { color: var(--muted-foreground, #665B4D) !important; background: none !important; animation: none !important; transition: none !important; }
+  .ss-load-words[data-size="page"][data-shown="false"]:not([data-watch]) { opacity: 1; }
   .ss-skel-bar { background: var(--skeleton, #E6D6C2) !important; animation: none !important; }
   .ss-steps-bar > i { transition: none !important; animation: none !important; }
   .ss-working-mark::after { display: none !important; }

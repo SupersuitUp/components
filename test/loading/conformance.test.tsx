@@ -51,6 +51,11 @@ describe('the timings', () => {
     expect(drawings).toContain(`ss-sheets-drop ${s(timing.DRAWING_LOOP_MS.sheets)}`)
     expect(drawings).toContain(`ss-ink-in ${s(timing.DRAWING_LOOP_MS.ink)}`)
     expect(drawings).toContain(`ss-letter-top ${s(timing.DRAWING_LOOP_MS.letter)}`)
+    expect(drawings).toContain(`ss-letter-settle ${s(timing.DRAWING_LOOP_MS.letter)}`)
+    // With no script, the words fade in over WORDS_FADE_MS, after ART_WAIT_MS (SupersuitUp/components#3).
+    for (const m of small.match(/ss-load-words-in \d+ms ease-out [\d.]+s/g) ?? []) expect(m).toBe(`ss-load-words-in ${timing.WORDS_FADE_MS}ms ease-out ${s(timing.ART_WAIT_MS)}`)
+    expect(small).toContain(`ss-load-words-in ${timing.WORDS_FADE_MS}ms ease-out ${s(timing.ART_WAIT_MS)} both`)
+    expect(small).toContain(`ss-load-shine ${s(timing.SHINE_MS)} ease-in-out ${s(timing.ART_WAIT_MS)} infinite`)
     expect(both).toContain(`opacity ${timing.WORDS_FADE_MS}ms ease-out`)
     expect(both).toContain(`ss-load-arrive ${timing.ARRIVE_MS}ms ease-out`)
     expect(small).toContain(`width ${timing.FILL_MS}ms ease-out`)
