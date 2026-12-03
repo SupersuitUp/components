@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ART_WAIT_MS, WORDS_FADE_MS } from '../../src/loading/timing.js'
 import { artPainted } from '../../src/loading/timing.js'
 import { DRAWINGS, INK_LINES, LoaderLine, PageLoader, SHEET_LINES } from '../../src/loading/page-loader.js'
+import { fromServer, matching, reducedRules, specificity, topRules } from './css-rules.js'
 
 const css = readFileSync(resolve(__dirname, '../../src/loading/page-loader.css'), 'utf8')
 const small = readFileSync(resolve(__dirname, '../../src/loading/styles.css'), 'utf8')
@@ -124,18 +125,6 @@ describe.each(['theme-maison-dawn', 'theme-maison-night'])('%s', (theme) => {
 // placeholder that React never hydrates, so no script ever marks the drawing as painted. The stylesheets alone must
 // bring the words in: with the drawing's stylesheet, as the drawing paints; without it, after ART_WAIT_MS. Once a
 // script runs, it marks the words data-watch and decides itself, as before.
-const topRules = (text: string) => {
-  const flat = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@(media|container)[^{]*\{([^{}]*\{[^}]*\})*\s*\}/g, '').replace(/@keyframes[^{]*\{([^{}]*\{[^}]*\})*\s*\}/g, '')
-  return [...flat.matchAll(/([^{}]+)\{([^}]*)\}/g)].map((m) => ({ sel: m[1].trim(), body: m[2] }))
-}
-const reducedRules = (text: string) => {
-  const m = text.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/)
-  return m ? [...m[1].matchAll(/([^{}]+)\{([^}]*)\}/g)].map((r) => ({ sel: r[1].trim(), body: r[2] })) : []
-}
-const specificity = (sel: string) => (sel.match(/\.[\w-]+|\[[^\]]+\]/g) ?? []).length
-const matching = (el: Element, rules: { sel: string; body: string }[]) =>
-  rules.flatMap((r) => r.sel.split(/,(?![^(]*\))/).map((s) => s.trim()).filter((s) => el.matches(s)).map((s) => ({ sel: s, body: r.body })))
-const fromServer = (html: string) => { const host = document.createElement('div'); host.innerHTML = html; document.body.appendChild(host); return host }
 
 describe('a cold load: server HTML that React never hydrates', () => {
   afterEach(() => { document.body.innerHTML = '' })

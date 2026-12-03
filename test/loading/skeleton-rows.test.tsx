@@ -6,8 +6,9 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { SKELETON_SECOND_WIDTHS, SKELETON_TITLE_WIDTHS, WORDLESS_MAX_MS } from '../../src/loading/timing.js'
+import { SKELETON_SECOND_WIDTHS, SKELETON_TITLE_WIDTHS, WORDLESS_MAX_MS, WORDS_FADE_MS } from '../../src/loading/timing.js'
 import { SkeletonRows } from '../../src/loading/skeleton-rows.js'
+import { fromServer, matching, reducedRules, specificity, topRules, winner } from './css-rules.js'
 
 const css = readFileSync(resolve(__dirname, '../../src/loading/styles.css'), 'utf8')
 const row = readFileSync(resolve(__dirname, '../../src/row/styles.css'), 'utf8')
@@ -118,4 +119,60 @@ it('the pane look: no card, on the background, edge to edge', () => {
   const { container } = render(<SkeletonRows words="x" look="pane" />)
   expect((container.querySelector('ul') as HTMLElement).dataset.look).toBe('pane')
   expect(rule(css, '.ss-skel-rows[data-look="pane"]')).toMatch(/background: transparent/)
+})
+
+// A cold page load (SupersuitUp/components#5, the same shape as #3): skeleton rows arrive as server HTML inside a
+// Suspense or route loading placeholder that React never hydrates, so the 1 s timer never runs. The stylesheet alone
+// must bring the words in after WORDLESS_MAX_MS. Once a script runs it marks the words data-watch and decides itself.
+describe('a cold load: server HTML that React never hydrates', () => {
+  afterEach(() => { document.body.innerHTML = '' })
+  const fade = `ss-load-words-in ${WORDS_FADE_MS}ms ease-out`
+
+  it('the words come in after 1 s with no script, with the shine', async () => {
+    const { renderToString } = await import('react-dom/server')
+    const host = fromServer(renderToString(<SkeletonRows lead="avatar" words="Opening your people." />))
+    const status = host.querySelector('[role="status"]') as HTMLElement
+    expect(status.dataset.shown).toBe('false')
+    expect(status.hasAttribute('data-watch')).toBe(false)
+    // The rule that sets the words' animation fades them in, with the shine.
+    const animation = winner(status, topRules(css), 'animation')
+    expect(animation?.body, 'styles.css brings the skeleton words in on its own').toContain(fade)
+    expect(animation?.body).toContain('ss-load-shine')
+    // ... and its delay, the strongest rule that sets one, is WORDLESS_MAX_MS.
+    const delay = winner(status, topRules(css), 'animation-delay')
+    expect(delay?.body, 'the skeleton words wait 1 s').toMatch(new RegExp(`animation-delay: ${WORDLESS_MAX_MS / 1000}s`))
+    expect(specificity(delay?.sel ?? '')).toBeGreaterThan(specificity(animation?.sel ?? ''))
+    expect(css).toMatch(/@keyframes ss-load-words-in \{ from \{ opacity: 0; \} to \{ opacity: 1; \} \}/)
+  })
+
+  it('reduced motion: still, no shine, and the words appear at 1 s with no fade', async () => {
+    const { renderToString } = await import('react-dom/server')
+    const host = fromServer(renderToString(<SkeletonRows words="Opening your people." />))
+    const status = host.querySelector('[role="status"]') as HTMLElement
+    // Reduced motion turns every animation off with !important; the skeleton words take one step at 1 s instead.
+    const r = matching(status, reducedRules(css)).find((x) => /ss-load-words-in/.test(x.body))
+    expect(r?.body, 'reduced motion still brings the skeleton words in').toMatch(new RegExp(`animation: ss-load-words-in 0s linear ${WORDLESS_MAX_MS / 1000}s both !important`))
+  })
+
+  it('once a script runs, it marks the words data-watch and the no-script rules no longer apply', () => {
+    reduce(false)
+    render(<SkeletonRows words="Opening your people." />)
+    const status = screen.getByRole('status')
+    expect(status.hasAttribute('data-watch')).toBe(true)
+    expect(status.dataset.shown).toBe('false')
+    expect(matching(status, [...topRules(css), ...reducedRules(css)]).filter((r) => /ss-load-words-in|animation-delay/.test(r.body))).toEqual([])
+  })
+
+  it('hydrated after the stylesheet already brought the words in: they stay in sight, no blink', () => {
+    reduce(false)
+    vi.useFakeTimers()
+    const real = window.getComputedStyle.bind(window)
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el: Element, p?: string | null) => {
+      const cs = real(el, p)
+      return el.classList?.contains('ss-load-words') ? ({ ...cs, opacity: '1', getPropertyValue: (k: string) => (k === 'opacity' ? '1' : cs.getPropertyValue(k)) } as CSSStyleDeclaration) : cs
+    })
+    render(<SkeletonRows words="Opening your people." />)
+    expect(screen.getByRole('status').dataset.shown).toBe('true')
+    vi.restoreAllMocks()
+  })
 })

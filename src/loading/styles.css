@@ -18,19 +18,20 @@
 .ss-load-words[data-size="page"] { max-width: 42rem; font-size: 17px; }
 .ss-load-words[data-shown="false"] { opacity: 0; }
 .ss-load-words[data-motion="moving"][data-shine][data-shown="true"],
-.ss-load-words[data-motion="moving"][data-shine][data-size="page"][data-shown="false"]:not([data-watch]) {
+.ss-load-words[data-motion="moving"][data-shine][data-shown="false"]:not([data-watch]) {
   color: transparent;
   background: linear-gradient(100deg, var(--muted-foreground, #665B4D) 40%, color-mix(in srgb, var(--muted-foreground, #665B4D) 30%, var(--sheen-color, #FFFFFF)) 50%, var(--muted-foreground, #665B4D) 60%) 100% 0 / 250% 100% no-repeat;
   -webkit-background-clip: text; background-clip: text;
 }
 .ss-load-words[data-motion="moving"][data-shine][data-shown="true"] { animation: ss-load-shine 3.6s ease-in-out infinite; }
 @keyframes ss-load-shine { 0% { background-position: 100% 0; } 70%, 100% { background-position: 0% 0; } }
-/* No script (SupersuitUp/components#3): a page loader drawn on the server inside a Suspense or route loading
- * placeholder is never hydrated, so nothing marks the drawing painted. Words no script has reached (no data-watch)
- * come in by CSS: here after 4 s (ART_WAIT_MS), for when the drawing's stylesheet never loads; page-loader.css, which
- * paints the drawing, starts the same fade at once. A script marks the words data-watch and decides itself. */
-.ss-load-words[data-motion="moving"][data-size="page"][data-shown="false"]:not([data-watch]) { animation: ss-load-words-in 400ms ease-out 4s both; }
-.ss-load-words[data-motion="moving"][data-shine][data-size="page"][data-shown="false"]:not([data-watch]) { animation: ss-load-words-in 400ms ease-out 4s both, ss-load-shine 3.6s ease-in-out 4s infinite; }
+/* No script (SupersuitUp/components#3, #5): a page loader or skeleton rows drawn on the server inside a Suspense or
+ * route loading placeholder is never hydrated, so no timer runs and nothing marks the drawing painted. Words no script
+ * has reached (no data-watch) come in by CSS: here after 4 s (ART_WAIT_MS), for a page loader whose drawing's
+ * stylesheet never loads; page-loader.css, which paints the drawing, starts the same fade at once; skeleton rows
+ * start it after 1 s (WORDLESS_MAX_MS, below). A script marks the words data-watch and decides itself. */
+.ss-load-words[data-motion="moving"][data-shown="false"]:not([data-watch]) { animation: ss-load-words-in 400ms ease-out 4s both; }
+.ss-load-words[data-motion="moving"][data-shine][data-shown="false"]:not([data-watch]) { animation: ss-load-words-in 400ms ease-out 4s both, ss-load-shine 3.6s ease-in-out 4s infinite; }
 @keyframes ss-load-words-in { from { opacity: 0; } to { opacity: 1; } }
 .ss-load-line { box-sizing: border-box; padding: 14px 16px; }
 .ss-load-line .ss-load-words { font-size: 15px; }
@@ -58,6 +59,7 @@
 /* ---------- skeleton rows: the Row's own sizes, so nothing moves when the rows arrive ---------- */
 .ss-skel { min-width: 0; }
 .ss-skel > .ss-load-wait { padding: 0 16px 10px; }
+.ss-skel > .ss-load-wait > .ss-load-words[data-motion][data-shown="false"]:not([data-watch]) { animation-delay: 1s; }
 .ss-skel > .ss-load-wait > .ss-load-retry { margin-top: 8px; }
 .ss-skel-rows { list-style: none; margin: 0; padding: 0; }
 .ss-skel-rows[data-look="card"] { background: var(--card, #FAF7F2); border-radius: 18px; box-shadow: 0 0 0 1px var(--border, #D9CDBB); overflow: hidden; }
@@ -145,6 +147,9 @@
 @media (prefers-reduced-motion: reduce) {
   .ss-load-words { color: var(--muted-foreground, #665B4D) !important; background: none !important; animation: none !important; transition: none !important; }
   .ss-load-words[data-size="page"][data-shown="false"]:not([data-watch]) { opacity: 1; }
+  /* No script, skeleton rows: no fade and no shine, but the words still wait 1 s (WORDLESS_MAX_MS), then show in one
+   * step. Server HTML is always data-motion="moving": the server cannot ask the device. */
+  .ss-skel > .ss-load-wait > .ss-load-words[data-motion="moving"][data-shown="false"]:not([data-watch]) { animation: ss-load-words-in 0s linear 1s both !important; }
   .ss-skel-bar { background: var(--skeleton, #E6D6C2) !important; animation: none !important; }
   .ss-steps-bar > i { transition: none !important; animation: none !important; }
   .ss-working-mark::after { display: none !important; }
