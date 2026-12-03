@@ -313,6 +313,7 @@ npm run build             # dist/, checked by scripts/check-dist.mjs
 npm run check:consumer    # packs the tarball, installs it under .tmp/, imports each subpath
 bash scripts/mutate.sh    # breaks each voice-field rule on purpose; every line must say "caught"
 npx vite demo/voice-field # the five states, live, in both themes
+npx vite demo/app-shell   # also demo/row, demo/choice-chips, demo/page-header: every state, both themes
 ```
 
 ## Contributing

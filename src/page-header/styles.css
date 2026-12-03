@@ -6,7 +6,7 @@
  * the fallbacks. The form (phone or desktop) is chosen by the app shell at 1024 px; outside it, always the phone.
  */
 
-.ss-ph { position: relative; font-family: var(--font-text, "DM Sans", system-ui, sans-serif); color: var(--foreground, #2A231B); }
+.ss-ph { position: relative; min-width: 0; font-family: var(--font-text, "DM Sans", system-ui, sans-serif); color: var(--foreground, #2A231B); }
 .ss-ph :focus { outline: none; }
 .ss-ph :focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
 
