@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 (2026-12-02)
+
+- **app-shell:** first load no longer focuses the open item's heading. Under React's strict mode (on in `next dev`) the mount effect ran twice and its first-run flag let the second run move focus, which drew a ring round the title. The shell now moves focus only when the open item changes. A heading the shell focuses for a screen reader draws no ring.
+
 ## 0.3.0 (2026-12-02)
 
 The first four components of the component library adoption and desktop superarchitecture, built from the specs approved 2026-12-02 with every open-question recommendation taken.

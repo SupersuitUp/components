@@ -7,7 +7,7 @@
 // when an item opens; a dialog traps focus, closes on Escape and the scrim, and gives focus back.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { useState } from 'react'
+import { StrictMode, useState } from 'react'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AppShell, HomeColumns, ShellSheet, type ShellTile } from '../../src/app-shell/index.js'
@@ -228,4 +228,18 @@ it('a window narrowed below 1024 px gets the phone column, whatever the device',
   const { container } = render(<AppShell {...shell}><p>Home</p></AppShell>)
   expect((container.querySelector('.ss-shell') as HTMLElement).dataset.desktop).toBeUndefined()
   act(() => {})
+})
+
+describe('first load leaves focus alone (Cofounders screen check, 2026-12-02: a ring round the title on load)', () => {
+  it('under strict mode, the open item\'s heading is not focused until another item opens', () => {
+    windowWidth(390)
+    render(<StrictMode><div>
+      <AppShell {...shell} current="meetings" layout="list-detail" thing="meeting" listLabel="Meetings"
+        list={<ul><li>Weekly sync</li></ul>} detailKey="1" detailLabel="Weekly sync" detail={<h2>Weekly sync</h2>} />
+    </div></StrictMode>)
+    expect(document.activeElement).not.toBe(screen.getByRole('heading', { name: 'Weekly sync' }))
+  })
+  it('a heading focused for a screen reader draws no ring', () => {
+    expect(css).toContain('.ss-shell :is(h1, h2, h3)[tabindex="-1"]:focus-visible { outline: none; }')
+  })
 })

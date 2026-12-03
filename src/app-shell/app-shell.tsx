@@ -103,9 +103,12 @@ export function AppShell(p: AppShellProps) {
 
   // Opening another item moves focus to the detail pane's heading; the list keeps its scroll position.
   const key = p.detailKey ?? p.detailLabel
-  const firstKey = useRef(true)
+  // Compared with the last key rather than a first-run flag: React's strict mode runs an effect twice on mount, and a
+  // flag let the second run focus the heading on first load (Cofounders screen check, 2026-12-02).
+  const lastKey = useRef(key)
   useEffect(() => {
-    if (firstKey.current) { firstKey.current = false; return }
+    if (lastKey.current === key) return
+    lastKey.current = key
     if (key == null) return
     const h = detailPane.current?.querySelector<HTMLElement>('h1, h2, h3')
     if (!h) return

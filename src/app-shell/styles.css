@@ -16,6 +16,8 @@
 }
 .ss-shell :focus { outline: none; }
 .ss-shell :focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
+/* A heading the shell focuses for a screen reader is not a control, so it draws no ring. */
+.ss-shell :is(h1, h2, h3)[tabindex="-1"]:focus-visible { outline: none; }
 
 .ss-shell-skip {
   position: absolute; z-index: 50; left: 12px; top: 12px; transform: translateY(-200%);
