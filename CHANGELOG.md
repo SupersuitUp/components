@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.0 (2026-12-03)
+
+The gaps four template moves (Us, Family, First Years and Continent, 2026-12-03) had to work around, closed so the next app needs no workaround. Every change is additive: no existing prop changes meaning.
+
+- **Every stylesheet is in the cascade layer `components`** (found in all four templates, which put every margin on a wrapper). The build wraps each `styles.css` in `@layer components`, after Tailwind v4's order statement (`@layer theme, base, components, utilities;`), so a utility class passed in `className` now beats the library, whichever stylesheet loads first, and the library still beats Tailwind's preflight and the browser's defaults. An app's own unlayered CSS beats the library too: keep a global reset in `@layer base`. The README says how an app orders the layers. `test/styles-layer.test.ts` and `check-dist` refuse a built rule outside the layer.
+- **app-shell and tile-grid:** a More-folder tile marked `new` (the dot) comes out of the folder, onto the home and into the side menu, as one with a filled count does (found in the Us template). An outlined count still leaves it in.
+- **app-shell:** `ShellTile.menuIcon`, the side menu's own icon, for a painted grid picture that turns to a smudge at 20 px. The side menu falls back to `icon`; the grid keeps `icon` (found in the Us template; First Years drew its own menu picture in CSS).
+- **photo-picker** (found in the First Years and Us templates):
+  - `caption={false}` leaves the caption field out, and `voice` is now optional.
+  - When `send` throws an `Error` with a message, the status line shows it after the default words ("1 did not send. The rest are in. The album is full."), once per distinct reason, and it is the failed photo's `title`.
+  - `accept` (default `image/*`): `image/*,video/*` takes videos, shown by file name and a video icon, read "Video {n}", sent as they are.
+  - `capture="environment"` or `"user"` opens the camera first.
+  - `fields`: the app's own fields for the batch, under the caption.
+- **page-header** (found in the Continent and First Years templates): an action with `href` is a link drawn with `linkAs` (it already was, and now it is in the spec and its test), and `external: true` opens it in a new tab as a plain `<a>` with `rel="noopener noreferrer"`. `quietTitle` keeps the title as the heading for a screen reader and does not draw it under the back row on a phone.
+
 ## 0.4.0 (2026-12-02)
 
 The last three components of the component library adoption and desktop superarchitecture (components 5 to 7), built from the specs approved 2026-12-02 with every open-question recommendation taken.

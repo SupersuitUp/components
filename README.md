@@ -26,6 +26,16 @@ import '@supersuit/components/voice-field/styles.css'
 
 `test/library.test.ts` refuses a component that is missing its spec, its mockup, its conformance test, its subpath export or its place in the `components` list.
 
+### The stylesheets sit in a cascade layer, so your classes win
+
+Every built `styles.css` puts its rules in the cascade layer `components` (since 0.5.0). So a class you pass in `className`, such as a Tailwind margin, beats the library's own rule for that element, and you no longer need a wrapper to space a library part.
+
+- **Tailwind v4** declares `@layer theme, base, components, utilities`, and each library file opens with the same statement. So the order holds whichever stylesheet the page loads first: utilities beat the library, and the library beats Tailwind's preflight (its button reset in `base`). Nothing to set up.
+- **Your own CSS with no layers** (any app without Tailwind) beats the library too, because unlayered CSS beats every layer. The library still beats the browser's defaults. So a global reset you write unlayered, such as `button { background: none }`, now wins over the library's buttons: put resets in `@layer base` to keep them under the library.
+- **Your own layers:** name `components` in your order statement where you want the library, for example `@layer reset, base, components, app, utilities;`.
+
+`npm run build` writes the layer (`scripts/copy-css.mjs`); `test/styles-layer.test.ts` and `scripts/check-dist.mjs` refuse a built stylesheet with a rule outside it.
+
 ## Voice field
 
 One text box that can also be spoken. A React text field with a microphone inside it. It keeps every recording on the device until the recording is safely turned into words. It was extracted from the VoiceField and Recorder in Supertools, where it runs on every text box.
@@ -198,6 +208,8 @@ import '@supersuit/components/page-header/styles.css'
 - **Back is a link to a fixed parent**, named "Back to {parent}", never `history.back()`.
 - **On a phone** (and at every width outside the app shell): the 44 px back row, then the title under it. The floating Back is drawn only while `backReveal` says it is shown. It follows the page and any scroller at least 60% of the window tall.
 - **On a desktop inside the app shell** (1024 px and up): a 72 px title row with no Back. Each action is a filled pill with its word. `pane="detail"` makes the item title an `h2`; `pane="list"` keeps the screen's `h1`. `deep` adds the "‹ Parent" crumb.
+- **An action with `href` is a link** drawn with `linkAs` (Next.js `Link`); one without is a button. `external: true` opens it in a new tab as a plain `<a>`.
+- **`quietTitle`** keeps the title as the screen's heading for a screen reader but does not draw it under the back row on a phone. The desktop title row keeps it.
 - **More** is a menu button: the app's `menu` items, then Suggest a change and My suggestions. Arrow keys move, Enter picks, Escape closes and returns focus to More. `signedIn={false}` drops it.
 - The shell's state (`ShellContext`, `useDesktop`, `DESKTOP_QUERY`) is exported here too. The app shell provides it.
 - `@supersuit/home-screen-app` is not a dependency of this package, so the app passes its rule in. Without `backReveal`, nothing floats.
@@ -221,7 +233,7 @@ const tiles = [
   detail={item && <Meeting item={item} />} />
 ```
 
-- **The shell draws the side menu from `tiles`**, the same list the launcher reads: icon, name, count. A filled count waits on this person (`waiting`); an outlined one is a plain total. `off` tiles are left out. `folder: 'more'` tiles show under the separator only while something in them waits. `extra` holds app-wide entries such as Search.
+- **The shell draws the side menu from `tiles`**, the same list the launcher reads: icon, name, count. A filled count waits on this person (`waiting`); an outlined one is a plain total. `off` tiles are left out. `folder: 'more'` tiles show under the separator only while something in them waits or is new. `extra` holds app-wide entries such as Search. A tile's `menuIcon`, when given, is the side menu's icon in place of `icon`, for a grid picture that would not read at 20 px.
 - **A screen declares its layout:** `single` (one page, at most 52rem) or `list-detail` (a 360 px list and a detail pane whose text is at most 44rem). On a phone, the open item shows alone. When another item opens, focus goes to the detail pane's heading.
 - **`ShellSheet`** is a sheet on a phone and a centred 560 px dialog from 1024 px, with the same content. Escape, the scrim and Close close it. It traps focus and gives it back.
 - `HomeColumns` sets the home's sections side by side on a desktop. `grow` lets a screen widen to 44rem from 768 px inside the phone column.
@@ -242,7 +254,7 @@ import '@supersuit/components/app-shell/styles.css'     // the More folder's she
 
 - **It reads the app shell's `tiles`, with the shell's own count rules** (`src/app-shell/tiles.ts`, shared by both): filled when `waiting`, outlined for a total, "99+" over 99 (the screen reader hears the real number), a dot for `new` with no number. Read "Expenses, 2 waiting", "Agenda, 4", "Photos, new".
 - `size="large"` is 2 columns with bigger icons and names. A tile may give a `picture` that fills its square.
-- `folder: 'more'` tiles sit in the More folder ("More, {n} tiles"), which opens the shell's sheet; a tile that waits moves out onto the home.
+- `folder: 'more'` tiles sit in the More folder ("More, {n} tiles"), which opens the shell's sheet; a tile that waits or is new (the dot) moves out onto the home.
 - `loading` shows six skeleton tiles. With no tiles it shows the empty state. Inside the app shell from 1024 px it is not drawn: the side menu holds the same tiles.
 - A press held 500 ms, or a right-click, calls `onHold(tile)`; the app draws its own sheet. A drift past 10 px cancels it.
 
@@ -264,7 +276,9 @@ import '@supersuit/components/voice-field/styles.css'
 
 - **`send(photo, progress)`** is called for three photos at once. It reports progress from 0 to 1 and throws when a photo did not send. "Try {n} again" sends only the failed photos, each with the same `key` on every try.
 - **`max`** is 10 by default. Picks past it are left out, and the line says how many. `max={1}` shows one larger preview and Retake.
-- The caption is one voice field for the batch. The app gives the verb (`verb="Share"`); the default is "Send {n} photos".
+- The caption is one voice field for the batch. The app gives the verb (`verb="Share"`); the default is "Send {n} photos". `caption={false}` leaves the caption out (then `voice` is not needed).
+- **When `send` throws an `Error` with a message**, the status line shows the message after the default words. Throw words written for the person, never a raw network error.
+- **`accept`** is `image/*` by default. `accept="image/*,video/*"` takes videos too; a video shows its file name, not a frame, and is sent as it is. **`capture="environment"`** opens the camera first. **`fields`** holds the app's own fields for the batch, under the caption.
 - A photo is made ready before it sends (`readyPhoto`): a JPEG of 25 MB or less goes as it is; anything else is turned the right way up and redrawn as a JPEG, quality 0.92, at most 4096 px. A photo the browser cannot open is left out, and the line says so.
 - From 1024 px the grid has 5 columns and photos can be dropped onto it. While it sends, Escape does nothing, leaving the page asks first, and `onBusyChange(true)` tells the app to keep the sheet open.
 - Not in version 1: keeping picked photos on the phone until they are sent.
