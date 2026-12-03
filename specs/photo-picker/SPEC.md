@@ -1,10 +1,10 @@
 # Photo picker: the spec
 
-Status: draft, awaiting the maintainer's approval
+Status: approved by the maintainer (Gary Sheng) on 2026-12-02, with every recommendation in the open questions taken
 
 Pick several photos, see them as a grid, add one caption, and send. Each photo shows its own progress. Only the photos that fail are sent again. On a phone it sits in a sheet; on a desktop, inside the [app shell](../app-shell/SPEC.md), the sheet becomes a dialog and you can drop photos onto it.
 
-- **Mockup:** [mockup.png](mockup.png), from [its HTML source](mockup.html). It shows every state below at phone width (390 px) and desktop width (1440 px, shown at 50%), in Maison Dawn and Maison Night.
+- **Mockup:** [approved-2026-12-02.png](approved-2026-12-02.png), from [its HTML source](approved-2026-12-02.html). It shows every state below at phone width (390 px) and desktop width (1440 px, shown at 50%), in Maison Dawn and Maison Night.
 - **Plan:** the component library adoption and desktop superarchitecture, approved 2026-12-02 (component 6 of 7).
 - **Engineering promise:** `eng:every-screen`.
 - **No code before approval.** When approved, the date goes into this line and the mockup's file name.
@@ -38,7 +38,7 @@ Five templates each carry their own copy of a photo picker, because the shared o
 | 6 | Some did not send | "Sent" or "Not sent" on each photo. "2 did not send. The rest are in." Done and "Try 2 again". |
 | 7 | All sent | "Sent 4 photos." and Done. The sheet closes on Done, never on its own. |
 | 8 | A photo could not be read | The photo is left out. "1 photo could not be read, so it was left out." The rest stay picked. |
-| 9 | Kept on this phone (proposal) | The connection dropped. "Saved on this phone. They will send when you're back online." See open question 6. |
+| 9 | Kept on this phone (not in version 1) | The connection dropped. "Saved on this phone. They will send when you're back online." Not built in version 1, because it needs on-device storage. See open question 6. |
 | 10 | Desktop, photos dragged over | A dashed `accent-ink` drop area fills the dialog: "Drop to add 3 photos". Under it, "Or choose photos from this computer. Up to 10 at a time." |
 
 ## Sizes and breakpoints
@@ -106,7 +106,7 @@ Five templates each carry their own copy of a photo picker, because the shared o
 | Retry | Try {n} again |
 | All sent | Sent {n} photos. |
 | Close | Done |
-| Kept on this phone (proposal) | Saved on this phone. They will send when you're back online. |
+| Kept on this phone (not in version 1) | Saved on this phone. They will send when you're back online. |
 | Desktop drop area | Drop to add {n} photos |
 | Under the drop area | Or choose photos from this computer. Up to {max} at a time. |
 
@@ -159,13 +159,23 @@ Liberty has no photo picker (it only records voice), and Continent only mounts t
 | Retry all, or only the failed ones | Only the failed ones, with the same key each try |
 | When to redraw: always, or only when needed; 2000, 2560 or 4096 px; 0.85 or 0.92 | Only when not a JPEG or over 25 MB; 4096 px; 0.92 |
 
-## Open questions for the maintainer
+## Open questions for the maintainer, decided 2026-12-02
+
+Gary approved this spec on his phone on 2026-12-02 with no notes, taking the recommendation in every question below.
 
 1. **The limit:** none (Us album), 4 (Us message) or 10 (First Years)? Recommended: 10 by default, and an app may set its own `max`. The line always says what was left out.
+   - **Decided 2026-12-02:** 10 by default (`max`), and an app may set its own. The count line says how many were left out.
 2. **One caption or one per photo?** Recommended: one caption for the batch, as in First Years and Us messages. A caption on each photo makes ten photos ten chores.
+   - **Decided 2026-12-02:** one caption for the batch.
 3. **Is the caption a voice field?** Only the Cofounders receipt takes voice today. Recommended: yes, the [voice field](../voice-field/SPEC.md), so a caption can be said as well as typed, the same as every other box in the apps.
+   - **Decided 2026-12-02:** yes, the [voice field](../voice-field/SPEC.md).
 4. **The verb on the button:** Send, Share, Add or Save? Recommended: the app gives it, and the default is "Send {n} photos". The words around it ("Sent", "did not send") follow the same verb.
+   - **Decided 2026-12-02:** the app gives the verb; the default is "Send {n} photos".
 5. **Videos?** The Us album takes videos up to 4 GB. Recommended: photos only in version 1. Videos need their own progress and size rules, and only one app picks them.
+   - **Decided 2026-12-02:** photos only in version 1.
 6. **Keep photos on the phone until they are sent?** Only the Cofounders receipt does today. Recommended: yes (state 9), the same promise as the voice field: nothing picked is lost when the connection drops or the app closes. It needs on-device storage, so it may ship after version 1.
+   - **Decided 2026-12-02:** the promise stands, but state 9 is **not in version 1**: it needs on-device storage, so it ships after version 1. Version 1 keeps the picked photos in the open picker and sends only the failed ones again.
 7. **Single photo:** should this part also cover one photo (a receipt, a letter, a snap)? Recommended: yes, as `max={1}`, which shows one larger preview and Retake. The receipt keeps its own reading step around it, and moves to this part at its own move.
+   - **Decided 2026-12-02:** yes, as `max={1}`: one larger preview and Retake.
 8. **Reorder?** No app lets you reorder today. Recommended: no reorder in version 1. Photos keep the order picked.
+   - **Decided 2026-12-02:** no reorder in version 1. Photos keep the order picked.

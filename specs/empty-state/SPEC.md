@@ -1,10 +1,12 @@
 # Empty state and status line: the spec
 
-Status: draft, awaiting the maintainer's approval
+One part, `@supersuit/components/empty-state`, holds both pieces: `EmptyState` and `StatusLine` (decided 2026-12-02).
+
+Status: approved by the maintainer (Gary Sheng) on 2026-12-02, with every recommendation in the open questions taken
 
 Two small parts that every screen needs. The **empty state** says what a list will hold when it has nothing yet: "Nothing yet". The **status line** sits under the button that started an action and says what happened: "That did not send. Try again".
 
-- **Mockup:** [mockup.png](mockup.png), from [its HTML source](mockup.html). It shows every state below at phone width (390 px) and desktop width (1440 px, shown at 50%), in Maison Dawn and Maison Night.
+- **Mockup:** [approved-2026-12-02.png](approved-2026-12-02.png), from [its HTML source](approved-2026-12-02.html). It shows every state below at phone width (390 px) and desktop width (1440 px, shown at 50%), in Maison Dawn and Maison Night.
 - **Plan:** the component library adoption and desktop superarchitecture, approved 2026-12-02 (component 7 of 7).
 - **Engineering promise:** `eng:every-screen`.
 - **No code before approval.** When approved, the date goes into this line and the mockup's file name.
@@ -182,13 +184,23 @@ The rules for these words:
 | Retry: words only, a pill, a filled button, underlined words | A 44 px Try again pill that runs the same action |
 | Toasts for copying a link, in three places and three timings | No toasts; a done line beside the button |
 
-## Open questions for the maintainer
+## Open questions for the maintainer, decided 2026-12-02
+
+Gary approved this spec on his phone on 2026-12-02 with no notes, taking the recommendation in every question below.
 
 1. **The colour of a failure:** red, muted, or ink? Family and First Years have no red at all. Recommended: Maison's `destructive` (`bad`), always with the alert icon, so it reads as a failure without relying on colour.
+   - **Decided 2026-12-02:** Maison's `destructive`, always with the alert icon.
 2. **A button for Try again, or only the words?** Cofounders writes "Try again." and expects you to press the first button again. Recommended: a real Try again button that repeats the same action, so the person does not have to work out what to press.
+   - **Decided 2026-12-02:** a real 44 px Try again button that repeats the same action.
 3. **Does a done line hide itself?** Recommended: yes, after 4 seconds, the same time as the shipped toast. A failure stays until the next try.
+   - **Decided 2026-12-02:** yes, after 4 seconds. A failure stays until the next try.
 4. **Toasts:** keep them for "Link copied"? Recommended: no toasts. The confirmation is a done line beside the Copy link button, where the eye already is.
+   - **Decided 2026-12-02:** no toasts. A confirmation is a done line beside its button.
 5. **Centred or left-aligned empty states?** Recommended: centred for a full empty state (a whole list or pane), left-aligned for the compact line in a section, so it lines up with the section's other text.
+   - **Decided 2026-12-02:** centred for a full empty state, left-aligned for the compact line.
 6. **An icon in every full empty state?** Today only the desktop pane has one. Recommended: optional, and the app's tile icon when used, so an empty list looks like the tile it came from. No icon for no results.
+   - **Decided 2026-12-02:** optional, and the app's tile icon when used. No icon for no results.
 7. **"did not" or "didn't"?** Recommended: "did not". Five of six apps write it, and it reads plainly to someone who reads English as a second language.
+   - **Decided 2026-12-02:** "did not".
 8. **The working word:** on the button ("Saving") or on the line? Today it is usually the button's text. Recommended: both. The button keeps its own word and waits; the line carries the spinner, so a screen reader hears "Saving" from the live region.
+   - **Decided 2026-12-02:** both. The button keeps its own word and waits; the line carries the spinner.
