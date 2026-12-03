@@ -193,3 +193,18 @@ Additive, found moving the First Years and Us templates onto the library. Every 
 | When | Words |
 | --- | --- |
 | A video's name in the grid | Video {n} |
+
+## Changed 2026-12-03, again: the Us album upload sheet (0.6.0)
+
+Additive, found moving the Us template's album upload sheet onto the library. Every new prop defaults to the behaviour above; the approved parts and the first change of 2026-12-03 stand, except where this section says it replaces a line.
+
+- **Send held off, with a reason.** `sendBlocked` is a reason in the app's words ("Pick a moment first."). While it is set and not empty, Send does nothing and Try again does nothing. The reason shows in 14 px `muted-foreground` just above the buttons, at the right, next to Send. The button is dimmed and marked `aria-disabled="true"`, never `disabled`, so it stays in the tab order and a screen reader reads the reason with it (`aria-describedby`). Nothing shows before a photo is picked. Clearing it lets Send go.
+- **The app hears the picked set.** `onChange(files)` is called with the picked files, in grid order, every time the set changes: an add (after the limit's trim, so only the kept files), a remove (an empty list after the last one) and a Retake. It is not called on the first draw, nor when a photo's sending status changes.
+- **A video with no type.** An iPhone often hands over a `.MOV` with an empty type. A file with no type is a video when its extension names one (`.mov`, `.qt`, `.mp4`, `.m4v`, `.hevc`, `.webm`, `.3gp`, `.3g2`, `.mkv`, `.avi`, `.mpg`, `.mpeg`, `.ogv`). It is matched against `accept` by the type its extension names (so `video/*` takes it and `image/*` alone counts it as not a photo), it never goes to the photo decoder (which would call it broken), it is drawn as a video, and `send` gets it with the type its extension names.
+- **A poster frame, when the browser can draw one quickly.** This replaces "not a frame" in the first change of 2026-12-03. After a video shows, the part asks the browser for its metadata, seeks to 0.1 s and draws that frame on a small canvas, giving up after 1.5 s. Picking never waits for it. Until it answers, and whenever it gives no frame (iOS Safari often cannot draw one, and an all-black frame counts as none), the tile keeps the video icon and the name. That fallback is the default path; the frame is the extra. When the length is known, the tile shows it at the top left ("0:06", "1:12", "1:02:05") and is read "Video {n}, {length}". An app may give its own `poster(file)`.
+- **The caption follows the brand theme.** The caption is the voice field, which draws from its own `--vf-*` variables and so stayed white in Maison Night unless the page also carried `vf-theme-night`. Inside the picker the caption now takes the brand theme's roles (`field`, `card`, `foreground`, `muted-foreground`, `placeholder`, `input`, `border`, `ring`, `primary`, `primary-foreground`), so it is dark in Night, as the token table above says. With no brand theme, it keeps the voice field's own theme.
+
+| When | Words |
+| --- | --- |
+| Send held off | the app's reason, as given |
+| A video's name in the grid, with its length known | Video {n}, {length} |

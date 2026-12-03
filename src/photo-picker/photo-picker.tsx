@@ -9,6 +9,10 @@
 // Changed 2026-12-03 (gaps found moving the First Years and Us templates): the caption can be left out
 // (`caption={false}`); a send that throws an Error with a message shows that message; `accept` lets an app take videos
 // (shown by their name, not a frame); `capture` asks for the camera first; `fields` holds the app's own fields.
+// Changed 2026-12-03 again, for 0.6.0 (the Us album upload sheet): `sendBlocked` holds Send off with the app's reason
+// beside it; `onChange` hears the picked files on every change; a video with no type (iPhones give none) is known by
+// its extension; a video tile shows a poster frame and its length when the browser draws one quickly, else the icon
+// and the name; the caption takes the brand theme's colours (styles.css).
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { useDesktop, useShell } from '../page-header/shell-context.js'
 import { VoiceField, type VoiceFieldProps } from '../voice-field/voice-field.js'
@@ -103,14 +107,26 @@ export const READY_MAX_BYTES = 25 * 1024 * 1024
 /** The picker's `accept` when the app sets none: photos only. */
 export const PHOTOS_ONLY = 'image/*'
 
-const isImage = (f: Blob) => !f.type || f.type.startsWith('image/')
+/** Video types by extension, for a file the phone hands over with no type (an iPhone's .MOV often has none). */
+export const VIDEO_TYPES: Readonly<Record<string, string>> = {
+  mov: 'video/quicktime', qt: 'video/quicktime', mp4: 'video/mp4', m4v: 'video/x-m4v', hevc: 'video/hevc', webm: 'video/webm',
+  '3gp': 'video/3gpp', '3g2': 'video/3gpp2', mkv: 'video/x-matroska', avi: 'video/x-msvideo', mpg: 'video/mpeg', mpeg: 'video/mpeg', ogv: 'video/ogg',
+}
+const extension = (f: Blob) => { const n = (f as File).name ?? ''; const i = n.lastIndexOf('.'); return i < 0 ? '' : n.slice(i + 1).toLowerCase() }
+/** The file's type, or for a file with none, the video type its extension names ('' when it names none). */
+const typeOf = (f: Blob) => (f.type || VIDEO_TYPES[extension(f)] || '').toLowerCase()
+/** Whether a file is a video: by its type, or by its extension when it has no type. */
+export const isVideo = (f: Blob) => typeOf(f).startsWith('video/')
+/** A file with no type, handed over with the video type its extension names, so the app's upload says what it is. */
+const typed = (f: File) => (f.type || !typeOf(f) ? f : new File([f], f.name, { type: typeOf(f), lastModified: f.lastModified }))
+const isImage = (f: Blob) => !isVideo(f) && (!f.type || f.type.startsWith('image/'))
 
 /** Whether a file is one the input's `accept` list takes: a MIME type (`image/jpeg`), a family (`video/*`) or an
  *  extension (`.heic`). A file with no type passes a MIME entry, so the decoder decides, as the browser's own picker
  *  would let it through. */
 export function accepts(file: File, accept: string = PHOTOS_ONLY): boolean {
   const tokens = accept.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean)
-  const type = (file.type || '').toLowerCase()
+  const type = typeOf(file)
   const name = (file.name || '').toLowerCase()
   return tokens.some((t) => {
     if (t.startsWith('.')) return name.endsWith(t)
@@ -147,6 +163,76 @@ export async function readyPhoto(file: File): Promise<Blob> {
   } catch { return file }
 }
 
+/** A video's poster frame (a data URL) and its length in seconds, each only when the browser gave it. */
+export interface VideoPoster { url?: string; seconds?: number }
+/** How long the default poster waits for the browser before it gives up and the tile keeps its icon. */
+export const POSTER_TIMEOUT_MS = 1500
+const POSTER_EDGE = 320
+
+/** A video's length as the phone shows it: "0:05", "1:12", "1:02:05". */
+export function videoLength(seconds: number): string {
+  const t = Math.max(0, Math.round(seconds))
+  const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60
+  const two = (n: number) => String(n).padStart(2, '0')
+  return h ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`
+}
+
+/** Draw a video's poster frame, when the browser can do it quickly: load its metadata (which gives the length), seek
+ *  to 0.1 s, draw that frame to a small canvas. Gives up after `timeoutMs` (1.5 s) and on any error, resolving with
+ *  what it has, so the tile keeps its icon and name. Never rejects. A frame that comes out all black (Safari can
+ *  draw before the frame is decoded) counts as no frame. */
+export function videoPoster(file: Blob, o: { timeoutMs?: number; at?: number } = {}): Promise<VideoPoster> {
+  if (typeof document === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return Promise.resolve({})
+  return new Promise<VideoPoster>((resolve) => {
+    let src = ''
+    let v: HTMLVideoElement | null = null
+    let seconds: number | undefined
+    let settled = false
+    const finish = (url?: string) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      if (v) { v.onloadedmetadata = v.onseeked = v.onerror = null; v.removeAttribute('src') }
+      unpreview(src)
+      resolve({ ...(url ? { url } : {}), ...(seconds != null ? { seconds } : {}) })
+    }
+    const timer = setTimeout(() => finish(), o.timeoutMs ?? POSTER_TIMEOUT_MS)
+    try {
+      v = document.createElement('video')
+      v.muted = true
+      v.playsInline = true
+      v.preload = 'metadata'
+      v.setAttribute('muted', '')
+      v.setAttribute('playsinline', '')
+      v.onerror = () => finish()
+      v.onloadedmetadata = () => {
+        const d = v!.duration
+        if (Number.isFinite(d) && d > 0) seconds = d
+        try { v!.currentTime = Math.min(o.at ?? 0.1, (seconds ?? 0.2) / 2) } catch { finish() }
+      }
+      v.onseeked = () => {
+        try {
+          const w = v!.videoWidth, h = v!.videoHeight
+          if (!w || !h) return finish()
+          const scale = Math.min(1, POSTER_EDGE / Math.max(w, h))
+          const c = document.createElement('canvas')
+          c.width = Math.max(1, Math.round(w * scale))
+          c.height = Math.max(1, Math.round(h * scale))
+          const g = c.getContext('2d')
+          if (!g) return finish()
+          g.drawImage(v!, 0, 0, c.width, c.height)
+          const px = g.getImageData(0, 0, c.width, c.height).data
+          let lit = false
+          for (let i = 0; i < px.length && !lit; i += 16) lit = px[i] > 8 || px[i + 1] > 8 || px[i + 2] > 8
+          finish(lit ? c.toDataURL('image/jpeg', 0.8) : undefined)
+        } catch { finish() }
+      }
+      src = URL.createObjectURL(file)
+      v.src = src
+    } catch { finish() }
+  })
+}
+
 const newKey = () => (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `p-${Date.now()}-${Math.random().toString(36).slice(2)}`)
 const preview = (f: File) => (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' ? URL.createObjectURL(f) : '')
 const unpreview = (u: string) => { if (u && typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(u) }
@@ -179,6 +265,15 @@ export interface PhotoPickerProps {
   decode?: (file: File) => Promise<boolean>
   /** Makes a photo ready to send. Default readyPhoto. */
   prepare?: (file: File) => Promise<Blob>
+  /** Holds Send (and Try again) off, with this reason beside it: "Pick a moment first." The button stays in the
+   *  tab order and is read with the reason. Unset or empty lets it go. */
+  sendBlocked?: string
+  /** Told the picked files, in grid order, whenever they change: an add (after the limit's trim), a remove, a
+   *  Retake. Not for a send. */
+  onChange?: (files: File[]) => void
+  /** Draws a video's poster frame and length. Default videoPoster; until it answers, and when it gives no frame, the
+   *  tile shows the video icon and the name. */
+  poster?: (file: File) => Promise<VideoPoster>
   /** Makes each photo's key. */
   newKey?: () => string
   words?: Partial<PhotoPickerWords>
@@ -192,6 +287,18 @@ type Note = { kind: 'leftOut' | 'unreadable' | 'notPhotos'; n: number } | null
 const PhotoIcon = () => (
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><circle cx="9" cy="10" r="1.6" /><path d="m21 16-5-5-8 8" /></svg>
 )
+/** A video in the grid: its poster frame and length once the browser gives them, the icon and the name till then. */
+function VideoTile({ file, label, poster }: { file: File; label: string; poster: VideoPoster | undefined }) {
+  const length = poster?.seconds != null ? videoLength(poster.seconds) : null
+  return (
+    <span className="ss-photos-video" role="img" aria-label={length ? `${label}, ${length}` : label} data-poster={poster?.url ? '' : undefined}>
+      {poster?.url
+        ? <img src={poster.url} alt="" />
+        : <><VideoIcon /><span className="ss-photos-name">{file.name}</span></>}
+      {length && <span className="ss-photos-length" aria-hidden="true">{length}</span>}
+    </span>
+  )
+}
 const VideoIcon = () => (
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2.5" /><path d="m16 10.5 5-3v9l-5-3" /></svg>
 )
@@ -219,6 +326,11 @@ export function PhotoPicker(p: PhotoPickerProps) {
   const [caption, setCaption] = useState('')
   const [running, setRunning] = useState(false)
   const [drag, setDrag] = useState<number | null>(null)
+  const [posters, setPosters] = useState<Record<string, VideoPoster>>({})
+  const blocked = p.sendBlocked ? p.sendBlocked : null
+  const blockedId = `ss-photos-blocked-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const asked = useRef(new Set<string>())
+  const told = useRef<string | null>(null)
   const root = useRef<HTMLDivElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const focusAfter = useRef<number | null>(null)
@@ -250,6 +362,25 @@ export function PhotoPicker(p: PhotoPickerProps) {
     ;(removes[i] ?? r.querySelector<HTMLElement>('.ss-photos-more') ?? r.querySelector<HTMLElement>('.ss-photos-add') ?? removes[removes.length - 1])?.focus()
   }, [items])
 
+  // The app hears the picked files whenever the set changes (not when a status changes).
+  const ids = items.map((it) => it.id).join(' ')
+  useEffect(() => {
+    if (told.current === null) { told.current = ids; return }
+    if (told.current === ids) return
+    told.current = ids
+    cb.current.onChange?.(latest.current.map((it) => it.file))
+  }, [ids])
+  // Each video asks once for its poster frame, after it shows: picking never waits on it.
+  useEffect(() => {
+    for (const it of items) {
+      if (asked.current.has(it.id) || !isVideo(it.file)) continue
+      asked.current.add(it.id)
+      Promise.resolve()
+        .then(() => (cb.current.poster ?? videoPoster)(it.file))
+        .then((got) => { if (got && (got.url || got.seconds != null)) setPosters((now) => ({ ...now, [it.id]: got })) }, () => {})
+    }
+  }, [items])
+
   const phase = !items.length ? 'empty'
     : running ? 'sending'
     : items.every((it) => it.status === 'sent') ? 'sent'
@@ -279,6 +410,8 @@ export function PhotoPicker(p: PhotoPickerProps) {
   function remove(i: number) {
     const it = items[i]
     unpreview(it.url)
+    asked.current.delete(it.id)
+    setPosters((now) => { if (!(it.id in now)) return now; const { [it.id]: _, ...rest } = now; return rest })
     setNote(null)
     focusAfter.current = i
     setItems(items.filter((_, j) => j !== i))
@@ -297,7 +430,7 @@ export function PhotoPicker(p: PhotoPickerProps) {
         const it = latest.current[index]
         if (!it) continue
         try {
-          const file = await (cb.current.prepare ?? readyPhoto)(it.file)
+          const file = await (cb.current.prepare ?? readyPhoto)(typed(it.file))
           await cb.current.send({ file, name: it.file.name, key: it.key, index, caption: text }, (f) => set(id, { progress: Math.max(0, Math.min(1, f)) }))
           set(id, { status: 'sent', progress: 1 })
         } catch (e) {
@@ -340,6 +473,8 @@ export function PhotoPicker(p: PhotoPickerProps) {
   const reasons = [...new Set(failed.map((it) => it.reason).filter((r): r is string => !!r))]
   const noteText = note ? (note.kind === 'leftOut' ? w.leftOut(note.n, max) : note.kind === 'unreadable' ? w.unreadable(note.n) : w.notPhotos(note.n)) : null
   const canEdit = phase === 'ready'
+  // Held, not disabled: the button stays in the tab order and is read with the reason.
+  const held = blocked ? { 'aria-disabled': true as const, 'aria-describedby': blockedId } : {}
 
   return (
     <div ref={root} className={['ss-photos', p.className].filter(Boolean).join(' ')} data-form={desktop ? 'dialog' : 'sheet'} data-phase={phase}
@@ -365,8 +500,8 @@ export function PhotoPicker(p: PhotoPickerProps) {
           <ul className="ss-photos-grid" aria-label={w.grid} data-single={single ? '' : undefined}>
             {items.map((it, i) => (
               <li key={it.id} className="ss-photos-thumb" data-status={it.status}>
-                {it.file.type.startsWith('video/')
-                  ? <span className="ss-photos-video" role="img" aria-label={w.video(i + 1)}><VideoIcon /><span className="ss-photos-name">{it.file.name}</span></span>
+                {isVideo(it.file)
+                  ? <VideoTile file={it.file} label={w.video(i + 1)} poster={posters[it.id]} />
                   : <img src={it.url || undefined} alt={w.photo(i + 1)} />}
                 {canEdit && !single && (
                   <button type="button" className="ss-photos-remove" aria-label={w.remove(i + 1)} onClick={() => remove(i)}>
@@ -405,15 +540,16 @@ export function PhotoPicker(p: PhotoPickerProps) {
 
           {p.fields != null && <div className="ss-photos-fields">{p.fields}</div>}
 
+          {blocked && (phase === 'ready' || phase === 'failed') && <p className="ss-photos-blocked" id={blockedId}>{blocked}</p>}
           <div className="ss-photos-buttons">
             {phase === 'ready' && <>
               <button type="button" className="ss-photos-button" data-look="quiet" onClick={() => p.onCancel?.()}>{w.cancel}</button>
-              <button type="button" className="ss-photos-button" data-look="primary" onClick={() => void run(items.map((it) => it.id))}>{w.send(verb, items.length)}</button>
+              <button type="button" className="ss-photos-button" data-look="primary" {...held} onClick={() => { if (!blocked) void run(items.map((it) => it.id)) }}>{w.send(verb, items.length)}</button>
             </>}
             {phase === 'sending' && <button type="button" className="ss-photos-button" data-look="primary" disabled>{w.progress(sentCount, items.length)}</button>}
             {phase === 'failed' && <>
               <button type="button" className="ss-photos-button" data-look="quiet" onClick={() => p.onDone?.()}>{w.done}</button>
-              <button type="button" className="ss-photos-button" data-look="primary" onClick={() => void run(failed.map((it) => it.id))}>{w.retry(failed.length)}</button>
+              <button type="button" className="ss-photos-button" data-look="primary" {...held} onClick={() => { if (!blocked) void run(failed.map((it) => it.id)) }}>{w.retry(failed.length)}</button>
             </>}
             {phase === 'sent' && <button type="button" className="ss-photos-button" data-look="primary" onClick={() => p.onDone?.()}>{w.done}</button>}
           </div>

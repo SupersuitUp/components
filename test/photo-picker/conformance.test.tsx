@@ -7,9 +7,9 @@
 // display: none; every tap target is at least 44 px.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { PhotoPicker, defaultPhotoPickerWords, readyPhoto, type PhotoToSend, type SendPhoto } from '../../src/photo-picker/index.js'
+import { PhotoPicker, defaultPhotoPickerWords, readyPhoto, canRead, accepts, isVideo, videoPoster, videoLength, type PhotoToSend, type SendPhoto, type VideoPoster } from '../../src/photo-picker/index.js'
 import { memoryStore } from '../../src/voice-field/index.js'
 import { AppShell } from '../../src/app-shell/index.js'
 
@@ -391,5 +391,162 @@ describe('Changed 2026-12-03: the gaps found moving the First Years and Us templ
     expect(fields).not.toBeNull()
     expect(fields.previousElementSibling?.className).toBe('ss-photos-caption')
     expect(fields.nextElementSibling?.className).toBe('ss-photos-buttons')
+  })
+})
+
+describe('Changed 2026-12-03 (0.6.0): what the Us album upload sheet needs', () => {
+  it('f. sendBlocked: Send is held off with the reason beside it; it stays focusable and says why; clearing it lets Send go', async () => {
+    const send = vi.fn(async () => {})
+    const { rerender } = render(picker({ send, sendBlocked: 'Pick a moment first.' }))
+    await pick(photos(2))
+    const button = screen.getByRole('button', { name: 'Send 2 photos' })
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+    expect(button.hasAttribute('disabled')).toBe(false)
+    const reason = screen.getByText('Pick a moment first.')
+    expect(reason.className).toBe('ss-photos-blocked')
+    expect(button.getAttribute('aria-describedby')).toBe(reason.id)
+    // The reason sits with the buttons, straight above them.
+    expect(reason.nextElementSibling?.className).toBe('ss-photos-buttons')
+    await act(async () => { fireEvent.click(button) })
+    expect(send).not.toHaveBeenCalled()
+    expect(rule('.ss-photos-button[aria-disabled="true"]')).toMatch(/cursor: not-allowed/)
+    // An empty reason does not hold it.
+    rerender(picker({ send, sendBlocked: '' }))
+    expect(screen.queryByText('Pick a moment first.')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Send 2 photos' }).hasAttribute('aria-disabled')).toBe(false)
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Send 2 photos' })) })
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(2))
+  })
+
+  it('f. sendBlocked holds Try again too, and is not shown before anything is picked', async () => {
+    const m = manualSend()
+    const { rerender } = render(picker({ send: m.send }))
+    expect(screen.queryByText('Not yet.')).toBeNull()
+    await pick(photos(1))
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Send 1 photo' })) })
+    await act(async () => { m.calls[0].fail() })
+    rerender(picker({ send: m.send, sendBlocked: 'Not yet.' }))
+    const retry = screen.getByRole('button', { name: 'Try 1 again' })
+    expect(retry.getAttribute('aria-disabled')).toBe('true')
+    await act(async () => { fireEvent.click(retry) })
+    expect(m.send).toHaveBeenCalledTimes(1)
+    expect(screen.getByText('Not yet.')).toBeInTheDocument()
+  })
+
+  it('g. onChange: told the picked files on every add, remove, over-limit trim and retake, in grid order; never for a send', async () => {
+    const onChange = vi.fn()
+    render(picker({ onChange, max: 3 }))
+    expect(onChange).not.toHaveBeenCalled()
+    await pick(photos(2))
+    expect(onChange).toHaveBeenLastCalledWith([expect.objectContaining({ name: 'p1.jpeg' }), expect.objectContaining({ name: 'p2.jpeg' })])
+    await pick([photo(3), photo(4)])
+    // Over the limit: only the three kept.
+    expect(onChange.mock.lastCall![0].map((f: File) => f.name)).toEqual(['p1.jpeg', 'p2.jpeg', 'p3.jpeg'])
+    fireEvent.click(screen.getByRole('button', { name: 'Remove photo 1' }))
+    expect(onChange.mock.lastCall![0].map((f: File) => f.name)).toEqual(['p2.jpeg', 'p3.jpeg'])
+    const calls = onChange.mock.calls.length
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Send 2 photos' })) })
+    await waitFor(() => expect(line()).toHaveTextContent('Sent 2 photos.'))
+    expect(onChange).toHaveBeenCalledTimes(calls)
+  })
+
+  it('g. onChange with max={1}: Retake replaces the file; a removed last photo reports an empty list', async () => {
+    const onChange = vi.fn()
+    const { unmount } = render(picker({ onChange, max: 1 }))
+    await pick([photo(1)])
+    await pick([photo(2)])
+    expect(onChange.mock.calls.map((c) => c[0].map((f: File) => f.name))).toEqual([['p1.jpeg'], ['p2.jpeg']])
+    unmount()
+    onChange.mockClear()
+    render(picker({ onChange }))
+    await pick([photo(1)])
+    fireEvent.click(screen.getByRole('button', { name: 'Remove photo 1' }))
+    expect(onChange).toHaveBeenLastCalledWith([])
+  })
+
+  it('h. a video with no type (as an iPhone gives it) is known by its extension: taken by video/*, never decoded as a photo, shown as a video', async () => {
+    for (const name of ['IMG_0001.MOV', 'clip.mp4', 'a.m4v', 'b.hevc', 'c.webm', 'd.3gp']) {
+      expect(isVideo(new File(['v'], name, { type: '' })), name).toBe(true)
+    }
+    expect(isVideo(new File(['v'], 'IMG_0001.HEIC', { type: '' }))).toBe(false)
+    expect(isVideo(new File(['v'], 'x.mov', { type: 'video/quicktime' }))).toBe(true)
+    const typeless = new File(['v'], 'IMG_0001.MOV', { type: '' })
+    expect(accepts(typeless, 'image/*,video/*')).toBe(true)
+    expect(accepts(typeless, 'image/*')).toBe(false)
+    expect(accepts(typeless, 'video/quicktime')).toBe(true)
+    expect(accepts(typeless, 'video/mp4')).toBe(false)
+    // A video is not handed to the photo decoder, which would call it broken.
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => { throw new Error('not a picture') }))
+    expect(await canRead(typeless)).toBe(true)
+
+    const sent: PhotoToSend[] = []
+    render(picker({ accept: 'image/*,video/*', decode: canRead, poster: async () => ({}), send: async (p) => { sent.push(p) } }))
+    await pick([typeless])
+    const grid = screen.getByRole('list', { name: 'Chosen photos' })
+    expect(within(grid).getByRole('img', { name: 'Video 1' })).toBeInTheDocument()
+    expect(grid.querySelector('img')).toBeNull()
+    expect(within(grid).getByText('IMG_0001.MOV')).toBeInTheDocument()
+    expect(line()).toHaveTextContent('1 photo')
+    // Sent as it is, with the type its extension names, so the app's upload says what it is.
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Send 1 photo' })) })
+    await waitFor(() => expect(sent).toHaveLength(1))
+    expect(sent[0].file.type).toBe('video/quicktime')
+    expect(sent[0].name).toBe('IMG_0001.MOV')
+    // With photos only, a typeless video is counted out as not a photo, not as unreadable.
+    cleanup()
+    const decode = vi.fn(async () => true)
+    render(picker({ decode }))
+    await pick([photo(1), typeless])
+    expect(line()).toHaveTextContent('1 file was not a photo, so it was left out.')
+    expect(decode).toHaveBeenCalledTimes(1)
+  })
+
+  it('i. a video tile shows a poster frame and its length when the browser draws one; until then, and when it cannot, the icon and the name', async () => {
+    let finish: (p: VideoPoster) => void = () => {}
+    const poster = vi.fn(() => new Promise<VideoPoster>((res) => { finish = res }))
+    const video = new File(['v'], 'Beach.mov', { type: 'video/quicktime' })
+    render(picker({ accept: 'image/*,video/*', poster }))
+    await pick([video, photo(2)])
+    // Picking is not held up: the grid is there before any frame.
+    const tile = screen.getByRole('img', { name: 'Video 1' })
+    expect(within(tile).getByText('Beach.mov')).toBeInTheDocument()
+    expect(poster).toHaveBeenCalledTimes(1)
+    expect(poster.mock.calls[0][0]).toBe(video)
+    await act(async () => { finish({ url: 'data:image/jpeg;base64,AAAA', seconds: 72.4 }) })
+    const framed = screen.getByRole('img', { name: 'Video 1, 1:12' })
+    const frame = framed.querySelector('img') as HTMLImageElement
+    expect(frame.getAttribute('src')).toBe('data:image/jpeg;base64,AAAA')
+    expect(frame.getAttribute('alt')).toBe('')
+    expect(within(framed).queryByText('Beach.mov')).toBeNull()
+    expect(within(framed).getByText('1:12')).toBeInTheDocument()
+    expect(rule('.ss-photos-video img')).toMatch(/object-fit: cover/)
+  })
+
+  it('i. no frame but a length: the icon, the name and the length; a poster that throws changes nothing', async () => {
+    render(picker({ accept: 'video/*', poster: async (f) => (f.name === 'a.mov' ? { seconds: 5 } : Promise.reject(new Error('no'))) }))
+    await pick([new File(['v'], 'a.mov', { type: 'video/quicktime' }), new File(['v'], 'b.mov', { type: 'video/quicktime' })])
+    await waitFor(() => expect(screen.getByRole('img', { name: 'Video 1, 0:05' })).toBeInTheDocument())
+    expect(within(screen.getByRole('img', { name: 'Video 1, 0:05' })).getByText('a.mov')).toBeInTheDocument()
+    expect(within(screen.getByRole('img', { name: 'Video 2' })).getByText('b.mov')).toBeInTheDocument()
+  })
+
+  it('i. the default poster falls back on its own: where the browser cannot load the video it resolves with nothing, by the timeout', async () => {
+    vi.useFakeTimers()
+    try {
+      const got = videoPoster(new File(['v'], 'a.mov', { type: 'video/quicktime' }), { timeoutMs: 500 })
+      await vi.advanceTimersByTimeAsync(600)
+      expect(await got).toEqual({})
+    } finally { vi.useRealTimers() }
+    expect(videoLength(5)).toBe('0:05')
+    expect(videoLength(72.4)).toBe('1:12')
+    expect(videoLength(3725)).toBe('1:02:05')
+  })
+
+  it('j. the caption follows the brand theme (Maison Night draws it dark), and keeps the voice field\'s own theme when no brand theme is set', () => {
+    const caption = rule('.ss-photos-caption')
+    for (const [vf, role] of [['field', 'field'], ['card', 'card'], ['text', 'foreground'], ['mute', 'muted-foreground'], ['placeholder', 'placeholder'], ['border', 'input'], ['line', 'border'], ['accent', 'ring'], ['filled', 'primary'], ['on-filled', 'primary-foreground']]) {
+      expect(caption, vf).toContain(`--vf-${vf}: var(--${role}, var(--ss-vf-${vf}))`)
+      expect(rule('.ss-photos'), vf).toContain(`--ss-vf-${vf}: var(--vf-${vf})`)
+    }
   })
 })

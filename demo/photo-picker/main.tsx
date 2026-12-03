@@ -37,6 +37,14 @@ const photos = (n: number, from = 0) => Promise.all(Array.from({ length: n }, (_
 /** Bytes the browser cannot open as a picture: the picker's own decoder leaves it out. */
 const broken = () => new File(['these bytes are not a photo'], 'IMG_4199.HEIC', { type: 'image/jpeg' })
 const video = () => new File([new Uint8Array(2048)], 'Beach at dusk.mov', { type: 'video/quicktime' })
+/** A real six-second clip (made with ffmpeg, 16 KB), so the browser can draw its poster frame and read its length. */
+const clipUrl = new URL('./dusk.mp4', import.meta.url).href
+async function clip(name: string, type: string): Promise<File> {
+  const bytes = await (await fetch(clipUrl)).blob()
+  return new File([bytes], name, { type })
+}
+/** The same clip as an iPhone often hands it over: a .MOV with no type at all. */
+const typelessClip = () => clip('IMG_0042.MOV', '')
 const notPhoto = () => new File(['%PDF-1.7'], 'Receipt.pdf', { type: 'application/pdf' })
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -113,6 +121,8 @@ function Band({ theme, children }: { theme: string; children?: ReactNode }) {
         <Panel head="8 A photo could not be read" play={async (r) => { await pick(r, [...await photos(2, 4), broken()]) }} />
         <Panel head="Videos: accept image/* and video/*" accept="image/*,video/*" play={async (r) => { await pick(r, [await photo(5), video(), await photo(0)]) }} />
         <Panel head="A file outside accept is left out" play={async (r) => { await pick(r, [await photo(1), notPhoto()]) }} />
+        <Panel head="Send held off with the app's reason (sendBlocked)" title="Add to the album" verb="Add" sendBlocked="Pick a moment first." play={async (r) => { await pick(r, await photos(3, 1)) }} />
+        <Panel head="A video with no type (an iPhone .MOV), and a poster frame with its length" accept="image/*,video/*" play={async (r) => { await pick(r, [await photo(2), await typelessClip(), await clip('Dusk.mp4', 'video/mp4')]) }} />
         <Panel head="No caption, and the app's own fields" title="Add to the album" caption={false} fields={<Fields />} verb="Add" play={async (r) => { await pick(r, await photos(3, 2)) }} />
         {children}
       </div>
@@ -120,7 +130,8 @@ function Band({ theme, children }: { theme: string; children?: ReactNode }) {
   )
 }
 
-// The caption is the voice field, which takes its own theme class (vf-theme-dawn, vf-theme-night) beside the brand's.
+// The caption is the voice field. Since 0.6.0 it takes the brand theme's colours, so the Night band carries only
+// theme-maison-night (no vf-theme-night): its caption box must still be dark.
 // State 4 (focus on remove) and state 10 (the desktop drop area) need a focus and a drag, so they are drawn once, in
 // Maison Dawn: the page can hold only one focus.
 const focusRemove = async (r: HTMLElement) => {
@@ -140,7 +151,13 @@ function App() {
         <Panel head="4 Focus on remove: Remove photo 2" play={focusRemove} />
         <Panel head="10 Desktop, three photos dragged over (from 1024 px)" play={dragOver} />
       </Band>
-      <Band theme="theme-maison-night vf-theme-night" />
+      <Band theme="theme-maison-night">
+        <Panel head="Night caption: a typed caption, brand theme only" play={async (r) => {
+          await pick(r, await photos(2, 3))
+          const box = r.querySelector<HTMLTextAreaElement>('.ss-photos-caption textarea, .ss-photos-caption input')
+          if (box) { const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), 'value')!.set!; set.call(box, 'Dusk at the lake'); box.dispatchEvent(new Event('input', { bubbles: true })) }
+        }} />
+      </Band>
     </>
   )
 }
