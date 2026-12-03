@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 (2026-12-02)
+
+The last three components of the component library adoption and desktop superarchitecture (components 5 to 7), built from the specs approved 2026-12-02 with every open-question recommendation taken.
+
+- **tile-grid** (`@supersuit/components/tile-grid`): `TileGrid`. The phone's home: 3 columns (or `size="large"`, 2 columns), a filled count when something waits, an outlined count for a total, "99+" over 99, a dot for something new, two-line names, a pressed square at 97%, the More folder as a dialog of the same grid (a waiting tile moves out of it), six skeleton tiles while loading, the empty state with no tiles, a picture in place of the icon, and `onHold(tile)` after 500 ms or a right-click. Not drawn inside the app shell from 1024 px.
+- **photo-picker** (`@supersuit/components/photo-picker`): `PhotoPicker`, `readyPhoto` and `canRead`. Pick up to `max` photos (10 by default; the line says how many were left out), a 4-column grid (5 in a desktop dialog) with a 44 px remove button on each, one voice-field caption, and the app's own `send` for three photos at once with a progress strip on each. Only failed photos are sent again, with the same key. Unreadable photos and dropped files that are not photos are left out and counted. `max={1}` is one preview with Retake. Keeping photos on the phone until they send is not in version 1.
+- **empty-state** (`@supersuit/components/empty-state`): `EmptyState` (compact, full, no results, desktop pane; one button at most) and `StatusLine` (idle keeps 44 px, working, done hides after 4 s, failed with `role="alert"`, the `destructive` colour, an icon and a 44 px Try again; no connection is its own failure).
+- **app-shell:** the side menu and the tile grid now share one module for tiles (`ShellTile`, `tileMark`, `tileLabel`, `sortTiles`, `countText`), so a count over 99 reads "99+" in the side menu too, and a tile marked `new` with no number shows a dot there, read "{Name}, new". `ShellTile` gains `picture` and `new`.
+
 ## 0.3.2 (2026-12-02)
 
 - **app-shell:** the empty detail pane says "an" before a vowel sound ("Pick an FYI", "Pick an expense"); an acronym is read letter by letter. A long tile name in the side menu wraps onto a second line instead of being cut off ("Supersession exampl..."). Both found by the Cofounders screen check.
