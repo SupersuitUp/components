@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.0 (2026-12-03)
+
+The Loading family, from the spec the maintainer approved on 2026-12-03 (`specs/loading/SPEC.md`). Every change is additive: no existing prop changes meaning.
+
+- **loading** (new, `@supersuit/components/loading`, styles in `loading/styles.css` and `loading/page-loader.css`):
+  - **Page loader:** the sheets, ink and letter drawings moved from Supertools, with words that appear only with the drawing and a shine across them. They draw in Maison Night too. `labels` overrides the "Try again" and late words.
+  - **Skeleton rows:** placeholders at the Row's own sizes (avatar, icon with a time, or no lead), so nothing moves when the rows arrive. Each bar shines in step; reduced motion shows still bars.
+  - **Busy button:** keeps its width while it works and takes one tap. It pairs with the empty-state status line, unchanged.
+  - **Step progress:** "4 of 12" with one polite screen reader region that speaks at most every 10 seconds.
+  - **Slow and offline:** `useLoadWait` works out slow, away, busy, late and offline, and the retries. Busy and offline show no Try again.
+  - **Working indicator:** a mark for background jobs, with `WorkingLiveRegion`, one per list. Below 360 px it shows only the mark, which needs the app's header bar to be a size container.
+- **What an app must know:** nothing changes until an app imports `loading`. Supertools still draws its own loaders until a template moves onto this version.
+
 ## 0.6.1 (2026-12-03)
 
 Found moving the Us template's album upload sheet onto 0.6.0, where the album's own fields pushed the Add button below the fold at 390 px. No prop changes meaning.
