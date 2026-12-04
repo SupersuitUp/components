@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.5 (2026-12-04)
+
+Usage analytics, a new module. Every change is additive: nothing changes for an app until it imports it.
+
+- **usage-analytics** (new; `@supersuit/components/usage-analytics`, `/tracker`, `/report` with `report/styles.css`, `/check`, and the bin `supersuit-usage-analytics-check`): deep, first-party usage analytics for every app on the library, on by default (asked for 2026-12-04: "make sure all continent apps have deep analytics wired up by default"). The tracker records each signed-in member's screen views, time in sight, tile opens, and buttons, forms and searches by name, with the device and the time, and never a field's value. The door (`createUsageIngest`) stamps the member from the app's own session and keeps events in the app's own database (`firestoreUsageStore`), never an outside service. `UsageReport` is the admins' Analytics screen (who used what, when, how often, which tiles are never opened); `UsageNotice` tells members their use is counted. The check refuses an app built without the four parts. README, "Usage analytics".
+
 ## 0.7.4 (2026-12-03)
 
 One skeleton rows fix, the same shape as #3. Nothing changes in the API.

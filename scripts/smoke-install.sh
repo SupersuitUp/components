@@ -40,10 +40,22 @@ const sub = typeof theme.compileTheme === 'function' && theme.validateTheme({}).
   && typeof depth.checkDepth === 'function' && typeof depth.measureParts === 'function'
 console.log(`theme, sound, check/depth: ${sub ? 'ok' : 'BAD'}`)
 if (!sub) process.exit(1)
+
+// 0.7.5's usage analytics: the door, the summary and the report import with no extra install.
+const ua = await import('@supersuit/components/usage-analytics')
+const rep = await import('@supersuit/components/usage-analytics/report')
+const s = ua.summarizeUsage([], { tiles: [{ id: 't', label: 'T' }] })
+const uaOk = typeof ua.createUsageIngest === 'function' && s.neverOpened.length === 1 && renderToString(h(rep.UsageReport, { summary: s })).includes('data-usage-report')
+console.log(`usage-analytics: ${uaOk ? 'ok' : 'BAD'}`)
+if (!uaOk) process.exit(1)
 JS
 node smoke.mjs
 # The bin, as its help says, and the spec file the help names.
 SPEC="$(npx --no-install supersuit-theme --help | sed -n 's/^The spec: \([^ ]*\).*/\1/p')"
 [ -f "$SPEC" ] || { echo "supersuit-theme --help names no spec file that exists: '$SPEC'"; exit 1; }
 echo "supersuit-theme: help ok; spec at $SPEC"
+# The usage analytics check, as its help says: an empty app is refused (exit 1).
+npx --no-install supersuit-usage-analytics-check --help >/dev/null
+mkdir -p empty-app && if npx --no-install supersuit-usage-analytics-check --repo empty-app >/dev/null 2>&1; then echo "supersuit-usage-analytics-check passed an empty app"; exit 1; fi
+echo "supersuit-usage-analytics-check: refuses an app without analytics"
 echo "installed in $T"

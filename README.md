@@ -364,6 +364,21 @@ node scripts/calibrate-depth.mjs --json # measure without judging (calibration)
 
 The default bar is `specs/brand-theme/v1/default-bar.json`. It changes only with the maintainer's yes. A brand's own `depthBar` belongs to that brand's owner.
 
+## Usage analytics: `@supersuit/components/usage-analytics`
+
+**Every app built on this library counts its own use, first party, on by default** (Continental Works, 2026-12-04). Each signed-in member's screen views, how long each screen was in sight, the tiles they open and the buttons, forms and searches they use, with the device (phone or computer) and the time, kept in the app's own database and read on an Analytics screen for its admins. **Nothing a person typed is kept**: the tracker never reads a field's value, a search is recorded as `search` with no words, and the server cuts every event back to its known shape (path with no query or fragment, a short control name, a time). No outside analytics service is called. Members read that use is counted (`UsageNotice`).
+
+Four parts, each its own subpath:
+
+| Part | Import | What it does |
+| --- | --- | --- |
+| The tracker | `@supersuit/components/usage-analytics/tracker` | `<UsageTracker endpoint="/api/usage" />`, once in the signed-in layout. Draws nothing. Hears the router through the history calls, so it needs nothing from Next.js. |
+| The door and the store | `@supersuit/components/usage-analytics` | `createUsageIngest({ store, identify })` is a `(Request) => Response` route handler: the member comes from the app's own session (`identify`), never from the phone; a stranger gets 401 and keeps nothing. `firestoreUsageStore(db, collection)` keeps one document per event (with `expireAt`, 400 days on, for a TTL policy); `memoryUsageStore()` is for tests and demo modes. `summarizeUsage(events, { tiles, members, days })` gives the screen's numbers. |
+| The Analytics screen | `@supersuit/components/usage-analytics/report` (+ `report/styles.css`) | `<UsageReport summary={...} hrefForDays={(d) => ...} />`: members active of all, tile opens, screens, actions, time, phone share; who used what (days, screens, actions, time, their most used tile, last seen); members not seen; every tile with its opens, and the tiles **never opened**; each day; the busiest screens; the most used buttons and forms. No hooks, so a server component renders it. `<UsageNotice />` is the line every member reads. |
+| The check | `supersuit-usage-analytics-check [--repo P]`, or `checkUsageAnalytics` from `@supersuit/components/usage-analytics/check` | Refuses an app missing the tracker, the door, the screen or a members' notice outside the admins' screen, and a tracker switched off with a bare `disabled`. Every template puts it in its `living:check`, so analytics cannot go silently missing from any copy. |
+
+A control whose words are a person's own writing (a row titled with a note) carries `data-usage="<short name>"`, or `data-usage-ignore` to go uncounted. A link is never an action: where it leads is the next view.
+
 ## The registry
 
 The `@supersuit` registry gives the parts, the depth utilities, the themes and the sounds to any shadcn app.
