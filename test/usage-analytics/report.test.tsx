@@ -13,7 +13,7 @@ const summary = summarizeUsage([e({ path: '/cowitness', tile: 'cowitness' }), e(
 test('names who used what, the tiles nobody opened, and the members not seen', () => {
   render(<UsageReport summary={summary} hrefForDays={(d) => `/analytics?days=${d}`} />)
   expect(screen.getByText('Ada')).toBeInTheDocument()
-  expect(screen.getByText('Never opened: Deals')).toBeInTheDocument()
+  expect(screen.getByText('Candidates to delete, nobody opened them in 30 days: Deals')).toBeInTheDocument()
   expect(screen.getByRole('region', { name: 'Not seen in this window' })).toHaveTextContent('Bo')
   expect(screen.getByText('1 of 2')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: '30 days' })).toHaveAttribute('aria-current', 'page')

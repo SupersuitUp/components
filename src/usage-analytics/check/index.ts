@@ -5,12 +5,13 @@
 //      with a bare `disabled`;
 //   2. the door the tracker posts to, built with `createUsageIngest`;
 //   3. the Analytics screen, rendering `UsageReport`;
+//   5. the Most used row on the home (`MostUsedRow`), from each person's own use, on by default;
 //   4. the notice members read (`UsageNotice` or `USAGE_NOTICE`) somewhere other than that screen, so a member who
 //      is not an admin can see that use is counted.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
-export interface UsageAnalyticsCheck { ok: boolean; problems: string[]; found: { tracker: string[]; door: string[]; screen: string[]; notice: string[] } }
+export interface UsageAnalyticsCheck { ok: boolean; problems: string[]; found: { tracker: string[]; door: string[]; screen: string[]; notice: string[]; mostUsed: string[] } }
 
 const ROOTS = ['src', 'app', 'pages', 'lib', 'components']
 const SKIP = new Set(['node_modules', '.next', 'dist', 'build', 'out', '.git', 'vendor', 'coverage'])
@@ -30,7 +31,7 @@ const stripComments = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(
 
 export function checkUsageAnalytics({ repo = process.cwd() }: { repo?: string } = {}): UsageAnalyticsCheck {
   const files = ROOTS.flatMap((r) => walk(join(repo, r))).filter((f) => !TEST.test(relative(repo, f)))
-  const found = { tracker: [] as string[], door: [] as string[], screen: [] as string[], notice: [] as string[] }
+  const found = { tracker: [] as string[], door: [] as string[], screen: [] as string[], notice: [] as string[], mostUsed: [] as string[] }
   const problems: string[] = []
   for (const f of files) {
     const text = stripComments(readFileSync(f, 'utf8'))
@@ -42,10 +43,12 @@ export function checkUsageAnalytics({ repo = process.cwd() }: { repo?: string } 
     if (/['"]@supersuit\/components\/usage-analytics['"]/.test(text) && /\bcreateUsageIngest\s*\(/.test(text)) found.door.push(rel)
     if (/['"]@supersuit\/components\/usage-analytics\/report['"]/.test(text) && /\bUsageReport\b/.test(text)) found.screen.push(rel)
     if (/['"]@supersuit\/components\/usage-analytics(\/report)?['"]/.test(text) && /\b(UsageNotice|USAGE_NOTICE)\b/.test(text)) found.notice.push(rel)
+    if (/['"]@supersuit\/components\/usage-analytics\/report['"]/.test(text) && /<MostUsedRow\b/.test(text)) found.mostUsed.push(rel)
   }
   if (!found.tracker.length) problems.push('No usage tracker: mount <UsageTracker endpoint="/api/usage" /> from @supersuit/components/usage-analytics/tracker in the signed-in layout.')
   if (!found.door.length) problems.push('No usage door: add a POST route built with createUsageIngest from @supersuit/components/usage-analytics, keeping events in the app\'s own database.')
   if (!found.screen.length) problems.push('No Analytics screen: render UsageReport from @supersuit/components/usage-analytics/report on an admins-only page.')
   if (!found.notice.filter((f) => !found.screen.includes(f)).length) problems.push('No notice for members: show UsageNotice (or USAGE_NOTICE) where every member can read it, such as the About page, not only on the admins\' Analytics screen.')
+  if (!found.mostUsed.length) problems.push('No Most used row: render <MostUsedRow> from @supersuit/components/usage-analytics/report at the top of the home, from resolveMostUsed (each person\'s own use, ranked weekly, pinned tiles first).')
   return { ok: problems.length === 0, problems, found }
 }

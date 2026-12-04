@@ -9,6 +9,7 @@ const FULL = {
   'src/app/api/usage/route.ts': `import { createUsageIngest } from '@supersuit/components/usage-analytics'\nexport const POST = createUsageIngest({ store, identify })`,
   'src/app/analytics/page.tsx': `import { UsageReport } from '@supersuit/components/usage-analytics/report'\nexport default () => <UsageReport summary={s} />`,
   'src/app/about/page.tsx': `import { UsageNotice } from '@supersuit/components/usage-analytics/report'\nexport default () => <UsageNotice />`,
+  'src/app/page.tsx': `import { MostUsedRow } from '@supersuit/components/usage-analytics/report'\nexport default () => <MostUsedRow items={[]} />`,
 }
 let dirs: string[] = []
 function app(files: Record<string, string>) {

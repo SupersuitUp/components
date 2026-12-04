@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.6 (2026-12-04)
+
+Most used, and candidates to delete (asked for 2026-12-04).
+
+- **usage-analytics:** `resolveMostUsed`, `setPinned`, `rankTiles`, `mostUsedRow`, `firestoreMostUsedStore` and `memoryMostUsedStore`: each person's Most used row, from their own tile opens over the last 30 days, re-ranked once a week (never live), pinned tiles first in pin order and never moved. `<MostUsedRow>` (in `report`) draws it above the tile grid, which keeps its fixed order.
+- **usage-analytics:** the summary's `deleteCandidates` (`staleTiles`): tiles nobody opened in the last 30 days, whatever the window, listed on the Analytics screen as candidates to delete. "Never opened" now shows only for a window other than 30 days. "Each day" says what its numbers are (people, and screens seen).
+- **usage-analytics/check:** also refuses a home without `<MostUsedRow>`, so the row is on by default in every app. The one app on the check, continent-template, takes the row in the same sitting.
+
 ## 0.7.5 (2026-12-04)
 
 Usage analytics, a new module. Every change is additive: nothing changes for an app until it imports it.

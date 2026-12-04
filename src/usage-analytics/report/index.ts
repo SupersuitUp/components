@@ -81,7 +81,8 @@ export function UsageReport({ summary: s, hrefForDays, notice = true }: UsageRep
   if (s.quiet.length) parts.push(section('Not seen in this window', h('p', { className: 'ua-quiet' }, s.quiet.map((m) => m.name).join(', '))))
 
   parts.push(section('Tiles', h(Fragment, null,
-    s.neverOpened.length ? h('p', { className: 'ua-warn', 'data-never-opened': '' }, `Never opened: ${s.neverOpened.map((x) => x.label).join(', ')}`) : null,
+    s.deleteCandidates.length ? h('p', { className: 'ua-warn', 'data-delete-candidates': '' }, `Candidates to delete, nobody opened them in 30 days: ${s.deleteCandidates.map((x) => x.label).join(', ')}`) : null,
+    s.neverOpened.length && s.days !== 30 ? h('p', { className: 'ua-warn', 'data-never-opened': '' }, `Never opened: ${s.neverOpened.map((x) => x.label).join(', ')}`) : null,
     s.tiles.length
       ? h('ul', { className: 'ua-list' }, s.tiles.map((x) => h('li', { className: 'ua-item', key: x.id, 'data-unused': x.opens === 0 ? '' : undefined },
           h('div', { className: 'ua-item-head' }, h('span', { className: 'ua-name' }, x.label), h('span', { className: 'ua-when' }, x.lastAt ? `last ${whenText(x.lastAt, s.until)}` : 'never opened')),
@@ -89,11 +90,11 @@ export function UsageReport({ summary: s, hrefForDays, notice = true }: UsageRep
       : empty('No tiles yet.'))))
 
   const maxDay = Math.max(1, ...s.byDay.map((d) => d.views))
-  parts.push(section('Each day', s.byDay.length
+  parts.push(section('Each day: people, and screens seen', s.byDay.length
     ? h('ol', { className: 'ua-days' }, s.byDay.map((d) => h('li', { className: 'ua-day', key: d.day, title: `${d.day}: ${plural(d.members, 'member')}, ${plural(d.views, 'screen')}, ${plural(d.actions, 'action')}` },
         h('span', { className: 'ua-day-label' }, d.day.slice(5)),
         h('span', { className: 'ua-bar', style: { width: `${Math.max(4, Math.round((d.views / maxDay) * 100))}%` } }),
-        h('span', { className: 'ua-day-n' }, `${d.members} · ${d.views}`))))
+        h('span', { className: 'ua-day-n' }, `${plural(d.members, 'person', 'people')}, ${n(d.views)}`))))
     : empty('No use yet.')))
 
   parts.push(section('Busiest screens', s.pages.length
@@ -109,4 +110,34 @@ export function UsageReport({ summary: s, hrefForDays, notice = true }: UsageRep
     : empty('No buttons pressed yet.')))
 
   return h('div', { className: 'ua-report', 'data-usage-report': '' }, ...parts)
+}
+
+/** One tile in a person's Most used row: the app's own icon and name, and whether they pinned it. */
+export interface MostUsedItem { id: string; name: string; href: string; icon?: ReactNode; pinned: boolean }
+
+export interface MostUsedRowProps {
+  items: readonly MostUsedItem[]
+  /** Where the person pins and unpins tiles. Omit to hide the link. */
+  editHref?: string
+  /** The app's link component (Next.js `Link`), so a tap is a client navigation. Default a plain anchor. */
+  linkAs?: (props: { href: string; className?: string; children?: ReactNode; 'aria-label'?: string }) => ReactNode
+  title?: string
+  className?: string
+}
+
+/** The Most used row at the top of a home: worked out weekly from the person's own use, pinned tiles first (marked),
+ *  above the tile grid, which keeps its fixed order. Draws nothing when there is nothing to show yet. */
+export function MostUsedRow({ items, editHref, linkAs, title = 'Most used', className }: MostUsedRowProps): ReactNode {
+  if (!items.length && !editHref) return null
+  const link = (href: string, cls: string, children: ReactNode, label?: string) =>
+    linkAs ? h(linkAs, { href, className: cls, 'aria-label': label }, children) : h('a', { href, className: cls, 'aria-label': label }, children)
+  return h('section', { className: ['ua-most', className].filter(Boolean).join(' '), 'aria-label': title, 'data-most-used': '' },
+    h('div', { className: 'ua-most-head' }, h('h2', { className: 'ua-most-title' }, title), editHref ? link(editHref, 'ua-most-edit', 'Pin', 'Pin tiles to Most used') : null),
+    items.length
+      ? h('ul', { className: 'ua-most-row' }, items.map((t) => h('li', { key: t.id, className: 'ua-most-item', 'data-pinned': t.pinned ? '' : undefined },
+          link(t.href, 'ua-most-link', h(Fragment, null,
+            h('span', { className: 'ua-most-icon', 'aria-hidden': true }, t.icon ?? t.name.charAt(0)),
+            h('span', { className: 'ua-most-name' }, t.name),
+            t.pinned ? h('span', { className: 'ua-most-pin' }, 'Pinned') : null)))))
+      : h('p', { className: 'ua-most-empty' }, 'Your most used tiles show here after a week of use.'))
 }
