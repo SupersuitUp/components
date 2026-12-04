@@ -1,0 +1,29 @@
+/* @supersuit/components/usage-analytics/report: the Analytics screen's body. Every colour is a theme role (--card,
+ * --foreground, --muted-foreground, --border, --muted, --accent-ink), with the Maison Dawn values as fallbacks. One
+ * column on a phone; from 1024 px the sections sit in two columns. */
+.ua-report { display: grid; gap: 16px; font-family: var(--font-text, "DM Sans", system-ui, sans-serif); color: var(--foreground, #2A231B); }
+@media (min-width: 1024px) { .ua-report { grid-template-columns: 1fr 1fr; align-items: start; } .ua-report > .ua-notice, .ua-report > .ua-windows { grid-column: 1 / -1; } }
+.ua-notice { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted-foreground, #6E6253); }
+.ua-windows { display: flex; gap: 8px; }
+.ua-window { padding: 6px 12px; border-radius: 999px; font-size: 14px; color: var(--foreground, #2A231B); text-decoration: none; box-shadow: inset 0 0 0 1px var(--border, #D9CDBB); }
+.ua-window[aria-current="page"] { background: var(--accent-ink, #2B3B50); color: var(--card, #FAF7F2); box-shadow: none; }
+.ua-section { background: var(--card, #FAF7F2); border-radius: 18px; box-shadow: 0 0 0 1px var(--border, #D9CDBB); padding: 14px 16px; min-width: 0; }
+.ua-h2 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+.ua-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ua-stat { display: flex; flex-direction: column; gap: 2px; }
+.ua-stat-value { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ua-stat-label { font-size: 13px; color: var(--muted-foreground, #6E6253); }
+.ua-list { list-style: none; margin: 0; padding: 0; }
+.ua-item { padding: 8px 0; }
+.ua-item + .ua-item { border-top: 1px solid var(--border, #D9CDBB); }
+.ua-item[data-unused] .ua-name { color: var(--muted-foreground, #6E6253); }
+.ua-item-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.ua-name { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+.ua-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+.ua-when { flex: none; font-size: 13px; color: var(--muted-foreground, #6E6253); }
+.ua-item-meta { margin-top: 2px; font-size: 13px; color: var(--muted-foreground, #6E6253); overflow-wrap: anywhere; }
+.ua-empty, .ua-quiet { margin: 0; font-size: 14px; color: var(--muted-foreground, #6E6253); }
+.ua-warn { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: var(--muted, #EFE4D6); font-size: 14px; }
+.ua-days { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ua-day { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: center; font-size: 12px; color: var(--muted-foreground, #6E6253); font-variant-numeric: tabular-nums; }
+.ua-bar { display: block; height: 8px; border-radius: 4px; background: var(--accent-ink, #2B3B50); }

@@ -1,7 +1,7 @@
 {
   "name": "@supersuit/components",
-  "version": "0.7.4",
-  "description": "The Supersuit component library: brand themes compiled to CSS (theme), one sound engine (sound), a measured depth check (check/depth), the @supersuit shadcn registry, and components with an approved spec, a React implementation and a conformance test (voice-field).",
+  "version": "0.7.5",
+  "description": "The Supersuit component library: brand themes compiled to CSS (theme), one sound engine (sound), a measured depth check (check/depth), the @supersuit shadcn registry, and components with an approved spec, a React implementation and a conformance test (voice-field), and first-party usage analytics every app ships with (usage-analytics).",
   "type": "module",
   "exports": {
     ".": {
@@ -70,10 +70,28 @@
       "types": "./dist/check/depth/playwright.d.ts",
       "import": "./dist/check/depth/playwright.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./usage-analytics": {
+      "types": "./dist/usage-analytics/index.d.ts",
+      "import": "./dist/usage-analytics/index.js"
+    },
+    "./usage-analytics/tracker": {
+      "types": "./dist/usage-analytics/tracker/index.d.ts",
+      "import": "./dist/usage-analytics/tracker/index.js"
+    },
+    "./usage-analytics/report": {
+      "types": "./dist/usage-analytics/report/index.d.ts",
+      "import": "./dist/usage-analytics/report/index.js"
+    },
+    "./usage-analytics/check": {
+      "types": "./dist/usage-analytics/check/index.d.ts",
+      "import": "./dist/usage-analytics/check/index.js"
+    },
+    "./usage-analytics/report/styles.css": "./dist/usage-analytics/report/styles.css"
   },
   "bin": {
-    "supersuit-theme": "bin/supersuit-theme.mjs"
+    "supersuit-theme": "bin/supersuit-theme.mjs",
+    "supersuit-usage-analytics-check": "bin/supersuit-usage-analytics-check.mjs"
   },
   "sideEffects": [
     "*.css"

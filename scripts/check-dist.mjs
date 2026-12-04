@@ -37,7 +37,7 @@ if (/\bfrom\s+['"]|\bimport\s*\(|^\s*import\s+['"]/m.test(readFileSync(join(DIST
 //    one, so an app that imports a subpath never meets an import it was not told to install. pngjs is an
 //    optional peer, reached only by ./check/depth/playwright; ./check/depth itself needs no decoder and
 //    no browser.
-const SUBPATHS = ['.', './voice-field', './sound', './theme', './check/depth', './check/depth/playwright']
+const SUBPATHS = ['.', './voice-field', './sound', './theme', './check/depth', './check/depth/playwright', './usage-analytics', './usage-analytics/tracker', './usage-analytics/report', './usage-analytics/check']
 for (const sub of SUBPATHS) {
   const v = pkg.exports[sub]
   if (!v || typeof v !== 'object' || !v.import || !v.types) bad.push(`exports["${sub}"] is missing, or has no import and types`)

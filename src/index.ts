@@ -9,5 +9,5 @@ export type ComponentName = (typeof components)[number]
 //   import { sound } from '@supersuit/components/sound'
 //   import { compileTheme } from '@supersuit/components/theme'
 //   import { checkDepth } from '@supersuit/components/check/depth'
-export const modules = ['sound', 'theme', 'check/depth'] as const
+export const modules = ['sound', 'theme', 'check/depth', 'usage-analytics', 'usage-analytics/tracker', 'usage-analytics/report', 'usage-analytics/check'] as const
 export type ModuleName = (typeof modules)[number]
