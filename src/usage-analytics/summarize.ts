@@ -1,6 +1,7 @@
 // The Analytics screen's numbers, from stored usage events. Pure: the same events give the same summary, so the
 // screen, the app's command line and a test all read the same thing.
 import type { UsageDevice, UsageEvent } from './events.js'
+import { staleTiles, STALE_DAYS } from './most-used.js'
 
 /** A tile the app has, so a tile nobody opened is still named. */
 export interface SummaryTile { id: string; label: string }
@@ -50,6 +51,9 @@ export interface UsageSummary {
   tiles: TileUsage[]
   /** Tiles no one opened in the window. */
   neverOpened: SummaryTile[]
+  /** Tiles no one opened in the last STALE_DAYS (30) days, whatever the window: candidates to delete. Needs the
+   *  events of those days, so an app reads at least 30 days. */
+  deleteCandidates: SummaryTile[]
   pages: PageUsage[]
   actions: ActionUsage[]
   byDay: DayUsage[]
@@ -186,6 +190,7 @@ export function summarizeUsage(events: readonly UsageEvent[], o: SummarizeOption
     quiet,
     tiles: tileList,
     neverOpened,
+    deleteCandidates: staleTiles(events, o.tiles ?? [], until, STALE_DAYS).map((t) => ({ id: t.id, label: t.label })),
     pages: [...pages.values()].map(({ _members, ...p }) => ({ ...p, members: _members.size })).sort((a, b) => b.views - a.views || a.path.localeCompare(b.path)),
     actions: [...actions.values()].map(({ _members, ...a }) => ({ ...a, members: _members.size })).sort((a, b) => b.count - a.count || a.action.localeCompare(b.action)),
     byDay: [...byDay.values()].map(({ _members, ...d }) => ({ ...d, members: _members.size })).sort((a, b) => a.day.localeCompare(b.day)),

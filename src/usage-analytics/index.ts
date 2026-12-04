@@ -28,3 +28,8 @@ export {
   createUsageIngest, firestoreUsageStore, memoryUsageStore, USAGE_KEEP_DAYS, DEFAULT_READ_LIMIT,
   type UsageStore, type IngestOptions, type FirestoreLike,
 } from './server.js'
+export {
+  rankTiles, needsRanking, mostUsedRow, resolveMostUsed, setPinned, staleTiles, firestoreMostUsedStore, memoryMostUsedStore,
+  MOST_USED_DAYS, MOST_USED_REFRESH_DAYS, MOST_USED_LIMIT, STALE_DAYS,
+  type MostUsedRecord, type MostUsedStore, type MostUsedOptions, type FirestoreDocsLike,
+} from './most-used.js'
