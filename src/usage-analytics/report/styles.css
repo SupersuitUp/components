@@ -37,3 +37,9 @@
 .ua-most-name { font-size: 13px; line-height: 1.2; overflow-wrap: anywhere; }
 .ua-most-pin { font-size: 11px; color: var(--muted-foreground, #6E6253); }
 .ua-most-empty { margin: 0; font-size: 14px; color: var(--muted-foreground, #6E6253); }
+.ua-controls { display: grid; gap: 10px; }
+.ua-controls-state { margin: 0; font-size: 14px; color: var(--muted-foreground, #6E6253); }
+.ua-controls-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; }
+.ua-controls-confirm { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.ua-controls-button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #E5DED2); background: var(--card, #fff); color: var(--foreground, #1F1A14); font: inherit; cursor: pointer; }
+.ua-controls-delete { color: var(--destructive, #B3261E); }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.7 (2026-12-04)
+
+The owners' controls (Gary's ruling for First Years, 2026-12-04: the data is owned by the parents).
+
+- **usage-analytics:** `createUsageControl({ store, settings, authorize, back })`, the form door for an app's admins: `do=pause` and `do=resume` switch recording off and on, and `do=delete` with `confirm=delete` deletes every kept event. Anyone who is not an admin gets 403 and changes nothing. Each switch records who made it and when (`firestoreUsageSettings`, `memoryUsageSettings`; recording starts on).
+- **usage-analytics:** `createUsageIngest({ recording })` keeps nothing while recording is off. `UsageStore.clear()` (Firestore and memory) deletes every kept event.
+- **usage-analytics/report:** `<UsageControls recording action />`, the controls on the Analytics screen, as plain forms.
+
 ## 0.7.6 (2026-12-04)
 
 Most used, and candidates to delete (asked for 2026-12-04).

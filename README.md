@@ -379,6 +379,8 @@ Four parts, each its own subpath:
 
 **Most used** (0.7.6, asked for 2026-12-04): a row at the top of each person's home, from their OWN use over the last 30 days, re-ranked once a week and never live, so it never shuffles under a thumb. The tile grid below keeps its fixed order. A tile the person pinned holds its place at the front of the row, in pin order, and never moves. `resolveMostUsed({ member, tiles, store, readEvents })` returns the row, reading the events only when the weekly ranking is due; `setPinned(store, member, tile, on)` pins or unpins at once; `firestoreMostUsedStore(db, collection)` keeps one document per member (`ranked`, `computedAt`, `pinned`). `<MostUsedRow items editHref linkAs />` (in `report`) draws it. A tile nobody opened in 30 days is listed on the Analytics screen as a **candidate to delete** (`deleteCandidates` on the summary, from `staleTiles`). The check also refuses a home without `<MostUsedRow>`.
 
+**The owners' controls** (0.7.7): an app's admins own its usage data. `<UsageControls recording action />` on the Analytics screen switches recording off and on and deletes every kept event, through `createUsageControl({ store, settings, authorize, back })`. Recording starts on. With it off, `createUsageIngest({ recording: async () => (await settings.get()).recording })` keeps nothing.
+
 A control whose words are a person's own writing (a row titled with a note) carries `data-usage="<short name>"`, or `data-usage-ignore` to go uncounted. A link is never an action: where it leads is the next view.
 
 ## The registry

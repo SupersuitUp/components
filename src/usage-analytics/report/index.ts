@@ -141,3 +141,26 @@ export function MostUsedRow({ items, editHref, linkAs, title = 'Most used', clas
             t.pinned ? h('span', { className: 'ua-most-pin' }, 'Pinned') : null)))))
       : h('p', { className: 'ua-most-empty' }, 'Your most used tiles show here after a week of use.'))
 }
+
+export interface UsageControlsProps {
+  /** Whether recording is on now (`UsageSettings.get()`). */
+  recording: boolean
+  /** The control door's address (`createUsageControl`). */
+  action: string
+  className?: string
+}
+
+/** The owners' controls on the Analytics screen: switch recording off or on, and delete all usage data (with a
+ *  confirmation box). Plain forms, so they work with no script. */
+export function UsageControls({ recording, action, className }: UsageControlsProps): ReactNode {
+  return h('section', { className: ['ua-controls', className].filter(Boolean).join(' '), 'aria-label': 'Your usage data', 'data-usage-controls': '' },
+    h('h2', { className: 'ua-h' }, 'Your usage data'),
+    h('p', { className: 'ua-controls-state' }, recording ? 'Recording is on.' : 'Recording is off. Nothing new is kept.'),
+    h('form', { method: 'post', action, className: 'ua-controls-form' },
+      h('input', { type: 'hidden', name: 'do', value: recording ? 'pause' : 'resume' }),
+      h('button', { type: 'submit', className: 'ua-controls-button' }, recording ? 'Switch recording off' : 'Switch recording on')),
+    h('form', { method: 'post', action, className: 'ua-controls-form' },
+      h('input', { type: 'hidden', name: 'do', value: 'delete' }),
+      h('label', { className: 'ua-controls-confirm' }, h('input', { type: 'checkbox', name: 'confirm', value: 'delete', required: true }), ' Yes, delete all usage data'),
+      h('button', { type: 'submit', className: 'ua-controls-button ua-controls-delete' }, 'Delete all usage data')))
+}

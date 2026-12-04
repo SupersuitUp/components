@@ -12,6 +12,8 @@
 //   // the Analytics screen, for admins
 //   import { UsageReport, UsageNotice } from '@supersuit/components/usage-analytics/report'
 //   <UsageReport summary={summarizeUsage(await store.read({ since }), { tiles, members })} />
+//   // the owners' controls: recording off and on, and delete everything (controls.ts)
+//   export const POST = createUsageControl({ store, settings, authorize: adminOnly, back: '/analytics' })
 //   // the check every app runs in its own living:check
 //   npx supersuit-usage-analytics-check
 export {
@@ -33,3 +35,7 @@ export {
   MOST_USED_DAYS, MOST_USED_REFRESH_DAYS, MOST_USED_LIMIT, STALE_DAYS,
   type MostUsedRecord, type MostUsedStore, type MostUsedOptions, type FirestoreDocsLike,
 } from './most-used.js'
+export {
+  createUsageControl, memoryUsageSettings, firestoreUsageSettings,
+  type UsageSettings, type UsageSettingsRecord, type ControlOptions, type FirestoreDocLike,
+} from './controls.js'

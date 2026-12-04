@@ -7,6 +7,8 @@ export interface UsageStore {
   add(events: readonly UsageEvent[]): Promise<void>
   /** Events at or after `since`, oldest first, at most `limit`. */
   read(o: { since: Date; limit?: number }): Promise<UsageEvent[]>
+  /** Delete every kept event; answers how many went. The owners' delete on the Analytics screen calls it. */
+  clear?(): Promise<number>
 }
 
 /** How long a stored event is meant to live; `expireAt` carries it so a database TTL policy can delete it. */
@@ -19,6 +21,8 @@ export interface IngestOptions {
   identify(req: Request): Promise<Who | null>
   /** The tile a path belongs to. */
   tileOf?(path: string): string | null
+  /** False while the app's owners have switched recording off (`UsageSettings`): the door then answers 204 and keeps nothing. */
+  recording?(): Promise<boolean>
   now?(): Date
 }
 
@@ -34,6 +38,7 @@ export function createUsageIngest(o: IngestOptions): (req: Request) => Promise<R
     if (req.method !== 'POST') return new Response(null, { status: 405, headers: { allow: 'POST' } })
     const who = await o.identify(req)
     if (!who?.member) return new Response(null, { status: 401 })
+    if (o.recording && !(await o.recording())) return new Response(null, { status: 204 })
     let body: unknown
     try { body = JSON.parse(await req.text()) } catch { return new Response(null, { status: 400 }) }
     const raw = Array.isArray(body) ? body : body && typeof body === 'object' ? (body as { events?: unknown }).events : null
@@ -49,9 +54,10 @@ export function createUsageIngest(o: IngestOptions): (req: Request) => Promise<R
 export interface FirestoreLike {
   collection(path: string): {
     doc(): { id: string }
+    limit(n: number): { get(): Promise<{ docs: { ref: unknown }[] }> }
     where(field: string, op: '>=', value: string): { orderBy(field: string, dir?: 'asc' | 'desc'): { limit(n: number): { get(): Promise<{ docs: { data(): unknown }[] }> } } }
   }
-  batch(): { set(ref: unknown, data: Record<string, unknown>): unknown; commit(): Promise<unknown> }
+  batch(): { set(ref: unknown, data: Record<string, unknown>): unknown; delete(ref: unknown): unknown; commit(): Promise<unknown> }
 }
 
 /**
@@ -75,6 +81,17 @@ export function firestoreUsageStore(db: FirestoreLike, collection: string): Usag
       const snap = await db.collection(collection).where('at', '>=', since.toISOString()).orderBy('at', 'asc').limit(limit).get()
       return snap.docs.map((d) => toEvent(d.data())).filter((e): e is UsageEvent => e !== null)
     },
+    async clear() {
+      let gone = 0
+      for (;;) {
+        const snap = await db.collection(collection).limit(400).get()
+        if (!snap.docs.length) return gone
+        const batch = db.batch()
+        for (const d of snap.docs) batch.delete(d.ref)
+        await batch.commit()
+        gone += snap.docs.length
+      }
+    },
   }
 }
 
@@ -84,6 +101,7 @@ export function memoryUsageStore(initial: readonly UsageEvent[] = []): UsageStor
   return {
     events,
     async add(es) { events.push(...es) },
+    async clear() { return events.splice(0, events.length).length },
     async read({ since, limit = DEFAULT_READ_LIMIT }) {
       const s = since.toISOString()
       return events.filter((e) => e.at >= s).sort((a, b) => (a.at < b.at ? -1 : 1)).slice(0, limit)
