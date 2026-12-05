@@ -1,7 +1,7 @@
 'use client'
 // THE TOP OF EVERY SCREEN BELOW THE HOME (spec approved 2026-12-02). On a phone: the back row (Back to a fixed
-// parent, the screen's own buttons, then More) with the title under it, and a pill copy of Back that floats in when
-// the screen scrolls up. On a desktop inside the app shell: a 72 px title row with no Back, because the side menu
+// parent, the screen's own buttons, then More) with the title under it, and a copy of Back on a full-width bar that
+// floats in when the screen scrolls up (a bar, so the screen passes under it and is never covered: 2026-12-04). On a desktop inside the app shell: a 72 px title row with no Back, because the side menu
 // shows where you are; a deeper screen gets a small "‹ Parent" crumb. Back is always a link to a fixed parent,
 // never history.back(): a screen opened from a notification or a link has no history.
 import { useEffect, useId, useRef, useState, type ElementType, type KeyboardEvent, type ReactNode } from 'react'
@@ -197,7 +197,9 @@ export function PageHeader(p: PageHeaderProps) {
       </div>
       {title}
       {floating && p.back && (
-        <Link href={p.back.href} className="ss-ph-float" aria-label={backName}><ChevronLeft />{p.back.label ?? w.back}</Link>
+        <div className="ss-ph-floatbar">
+          <Link href={p.back.href} className="ss-ph-float" aria-label={backName}><ChevronLeft />{p.back.label ?? w.back}</Link>
+        </div>
       )}
     </header>
   )

@@ -122,3 +122,10 @@ Additive, found moving the Continent and First Years templates onto the library.
 
 - **A screen action may be a link.** An action with `href` is a link drawn with the app's `linkAs` (Next.js `Link`), named by its label, with the same look as the button: a 44 px icon on a phone, a filled pill with its word on a desktop. One without `href` is a button. `external: true` makes it a plain `<a>` that opens in a new tab with `rel="noopener noreferrer"` (a spreadsheet on another site, say). Links with `href` were already drawn in 0.4.0, but they were not in this spec or its test.
 - **A quiet title.** `quietTitle` keeps the title as the screen's `h1` for a screen reader and does not draw it under the back row on a phone (a photo, or a welcome screen whose picture says it). The desktop title row keeps it, because the row needs its name. It replaces the First Years template's own quiet-title class.
+
+## Changed 2026-12-04
+
+Approved by Gary Sheng, 2026-12-04 ("Pluma releases the library fix"), after he saw the floating Back sit on top of the People page's rows on his phone. The approved parts above stand, except where this section says otherwise.
+
+- **The floating Back sits on a bar.** The pill alone floated over the content with nothing behind it, so it covered headings and rows once the screen was scrolled. It now sits on a full-width bar pinned to the top of the screen: the page background (`background` role) at 84%, blurred, under the safe area, with a 1 px `border` line under it. The screen passes under the bar. Back on the bar looks like Back in the row: no fill and no shadow. Sizes: Back 44 px tall, 4 px above and below it, 4 px from the left (or the left safe area).
+- Test: `test/page-header/conformance.test.tsx`, "the floating Back never covers the screen". Demo: `demo/page-header/scrolled.html`.

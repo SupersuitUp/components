@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.8 (2026-12-04)
+
+The floating Back no longer covers the screen (seen on a phone in the Cofounders app 2026-12-04: the bare "‹ People" pill sat on top of the People page's Funnel rows once the page was scrolled down and then up a little).
+
+- **page-header:** the floating Back now sits on a full-width bar pinned to the top (`.ss-ph-floatbar`): the page background at 84%, blurred, safe-area aware, with a 1 px `--border` line under it and a short slide-in (none under reduced motion). The screen scrolls under the bar, never under a bare button. Without `backdrop-filter` or `color-mix` the bar is the solid page background.
+- **page-header:** `.ss-ph-float` is now the link inside that bar, drawn like the in-row Back (no fill, no shadow, not `position: fixed`). An app that styled `.ss-ph-float` as the pinned element should style `.ss-ph-floatbar` instead; no template does today.
+
 ## 0.7.7 (2026-12-04)
 
 The owners' controls (Gary's ruling for First Years, 2026-12-04: the data is owned by the parents).
