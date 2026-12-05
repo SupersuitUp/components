@@ -1,6 +1,6 @@
 {
   "name": "@supersuit/components",
-  "version": "0.7.7",
+  "version": "0.7.8",
   "description": "The Supersuit component library: brand themes compiled to CSS (theme), one sound engine (sound), a measured depth check (check/depth), the @supersuit shadcn registry, and components with an approved spec, a React implementation and a conformance test (voice-field), and first-party usage analytics every app ships with (usage-analytics).",
   "type": "module",
   "exports": {

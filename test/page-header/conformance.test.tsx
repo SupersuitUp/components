@@ -192,6 +192,33 @@ it('sizes: a 44 px phone row and a 72 px desktop row, 44 px targets, a 2 px ring
   expect(css).toMatch(/:focus-visible \{ outline: 2px solid var\(--ring\b/)
 })
 
+describe('the floating Back never covers the screen (found 2026-12-04 on a phone: the bare pill sat on the People page rows)', () => {
+  it('draws the floating Back inside a full-width bar, and the bar, not the link, is what is pinned', () => {
+    vi.stubGlobal('innerHeight', 800)
+    const { container } = render(<PageHeader title="Ada" back={{ href: '/people', label: 'People' }} backReveal={reveal} />)
+    expect(container.querySelector('.ss-ph-floatbar')).toBeNull()
+    scrollWindow(600); scrollWindow(560)
+    const bar = container.querySelector('.ss-ph-floatbar') as HTMLElement
+    expect(bar).not.toBeNull()
+    const float = bar.querySelector('.ss-ph-float') as HTMLAnchorElement
+    expect(float).toHaveAccessibleName('Back to People')
+    expect(float.getAttribute('href')).toBe('/people')
+  })
+  it('the bar spans the width under the safe area, in the page background with a blur, with a line under it', () => {
+    const bar = rule('.ss-ph-floatbar')
+    expect(bar).toMatch(/position: fixed/)
+    expect(bar).toMatch(/top: 0; left: 0; right: 0/)
+    expect(bar).toMatch(/padding-top: calc\(env\(safe-area-inset-top, 0px\)/)
+    expect(bar).toMatch(/background: var\(--background\b/)
+    expect(bar).toMatch(/backdrop-filter: [^;]*blur\(/)
+    expect(bar).toMatch(/-webkit-backdrop-filter: [^;]*blur\(/)
+    expect(bar).toMatch(/var\(--border\b/)
+    // The link itself is no longer a lone pinned pill floating over the content.
+    expect(rule('.ss-ph-float')).not.toMatch(/position: fixed/)
+    expect(rule('.ss-ph-float')).not.toMatch(/box-shadow/)
+  })
+})
+
 describe('the list pane keeps its title readable (screenshot 2026-12-02: "Meetin…" beside "New meeting")', () => {
   it('draws the list pane action as a round icon with its word hidden but read', () => {
     const css = readFileSync(resolve(__dirname, '../../src/page-header/styles.css'), 'utf8')

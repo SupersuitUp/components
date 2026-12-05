@@ -49,12 +49,23 @@
 .ss-ph-menu-item:hover, .ss-ph-menu-item:focus { background: var(--muted, #EFE4D6); outline: none; }
 .ss-ph-menu-item:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: -2px; }
 
-/* The floating Back: a pill copy of Back, drawn only while shown. */
+/* The floating Back, drawn only while shown. It sits on a full-width bar in the page background, blurred, with a line
+ * under it, so the screen scrolls under a bar instead of under a bare button (2026-12-04: the lone pill sat on top of
+ * the People page's rows). Without backdrop-filter or color-mix the bar is simply the solid page background. */
+.ss-ph-floatbar {
+  position: fixed; z-index: 30; top: 0; left: 0; right: 0; box-sizing: border-box; display: flex; align-items: center;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 4px); padding-bottom: 4px; padding-left: max(4px, env(safe-area-inset-left, 0px)); padding-right: 4px;
+  background: var(--background, #F3E5D5);
+  background: color-mix(in srgb, var(--background, #F3E5D5) 84%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(16px); backdrop-filter: saturate(1.4) blur(16px);
+  box-shadow: 0 1px 0 var(--border, #D9CDBB);
+  animation: ss-ph-floatbar-in 160ms ease-out;
+}
+@keyframes ss-ph-floatbar-in { from { transform: translateY(-100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ss-ph-floatbar { animation: none; } }
 .ss-ph-float {
-  position: fixed; z-index: 30; left: 12px; top: calc(env(safe-area-inset-top, 0px) + 8px);
-  box-sizing: border-box; display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 16px 0 8px; border-radius: 999px;
-  background: var(--background, #F3E5D5); color: var(--foreground, #2A231B); font-size: 16px; text-decoration: none;
-  box-shadow: 0 0 0 1px var(--border, #D9CDBB), 0 8px 20px -8px rgb(0 0 0 / 0.3);
+  box-sizing: border-box; display: inline-flex; align-items: center; gap: 2px; min-height: 44px; min-width: 44px; padding: 0 12px 0 6px;
+  border-radius: 999px; color: var(--foreground, #2A231B); font-size: 16px; text-decoration: none; -webkit-tap-highlight-color: transparent;
 }
 
 /* ---------- desktop, inside the app shell: a title row, no Back ---------- */
