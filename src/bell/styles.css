@@ -1,0 +1,23 @@
+/* @supersuit/components/bell: the bell and its count (spec approved 2026-12-06).
+ *
+ * Every colour is a theme role (--foreground, --accent-ink, --background, --muted, --ring), as a compiled brand theme
+ * names them. With no theme, the Maison Dawn values are the fallbacks. The count is the accent, never a warning
+ * colour. The bell has no breakpoint: it stays a 44 px round button on a phone and on a desktop.
+ */
+
+.ss-bell {
+  position: relative; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent;
+  color: var(--foreground, #2A231B); font: inherit; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.ss-bell svg { width: 24px; height: 24px; flex: none; }
+.ss-bell:hover { background: var(--muted, #EFE4D6); }
+.ss-bell:focus { outline: none; }
+.ss-bell:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
+.ss-bell-count {
+  position: absolute; top: 4px; right: 3px; box-sizing: border-box; min-width: 19px; height: 19px; padding: 0 5px;
+  border-radius: 999px; background: var(--accent-ink, #2B3B50); color: var(--background, #F3E5D5);
+  box-shadow: 0 0 0 2px var(--background, #F3E5D5);
+  font-family: var(--font-text, "DM Sans", system-ui, sans-serif); font-size: 11px; font-weight: 700; line-height: 19px; text-align: center;
+  font-variant-numeric: tabular-nums; pointer-events: none;
+}

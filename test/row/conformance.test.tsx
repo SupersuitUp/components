@@ -166,3 +166,31 @@ it('words can be replaced', () => {
   render(<RowList><Row href="/1" title="Rent" unread end={{ count: 2 }} words={{ unread: 'Neu', waiting: (n) => `${n} offen` }} /></RowList>)
   expect(screen.getByRole('link')).toHaveAccessibleName('Neu, Rent, 2 offen')
 })
+
+describe('Changed 2026-12-06 (for the notice list)', () => {
+  it('titleContent draws markup while title stays the name and the tooltip', () => {
+    const { container } = render(<RowList><Row href="/n/1" title="Ana and 2 others replied to your moment"
+      titleContent={<><b>Ana</b> and <b>2 others</b> replied to your moment</>} /></RowList>)
+    const t = container.querySelector('.ss-row-title') as HTMLElement
+    expect(t.querySelectorAll('b')).toHaveLength(2)
+    expect(t.textContent).toBe('Ana and 2 others replied to your moment')
+    expect(t.getAttribute('title')).toBe('Ana and 2 others replied to your moment')
+    expect(screen.getByRole('link')).toHaveAccessibleName('Ana and 2 others replied to your moment')
+  })
+
+  it('note is a small third line, read after the second line', () => {
+    const { container } = render(<RowList><Row href="/n/1" title="Cal shared a simulation" second="Open to read it" note="For you" end={{ time: '1h' }} /></RowList>)
+    expect(container.querySelector('.ss-row-note')?.textContent).toBe('For you')
+    expect(screen.getByRole('link')).toHaveAccessibleName('Cal shared a simulation, Open to read it, For you, 1h')
+    expect(rule('.ss-row-note')).toMatch(/font-size: 12px/)
+  })
+
+  it('an avatar lead may carry a 20 px badge at its bottom right', () => {
+    const { container } = render(<RowList><Row href="/n/1" title="Dee joined" lead={{ initials: 'DE', badge: <svg data-testid="tile" /> }} /></RowList>)
+    const badge = container.querySelector('.ss-row-lead-badge') as HTMLElement
+    expect(badge).not.toBeNull()
+    expect(within(badge).getByTestId('tile')).toBeTruthy()
+    expect(rule('.ss-row-lead-badge')).toMatch(/width: 20px/)
+    expect(rule('.ss-row-lead-badge')).toMatch(/var\(--card/)
+  })
+})

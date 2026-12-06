@@ -129,3 +129,10 @@ Approved by Gary Sheng, 2026-12-04 ("Pluma releases the library fix"), after he 
 
 - **The floating Back sits on a bar.** The pill alone floated over the content with nothing behind it, so it covered headings and rows once the screen was scrolled. It now sits on a full-width bar pinned to the top of the screen: the page background (`background` role) at 84%, blurred, under the safe area, with a 1 px `border` line under it. The screen passes under the bar. Back on the bar looks like Back in the row: no fill and no shadow. Sizes: Back 44 px tall, 4 px above and below it, 4 px from the left (or the left safe area).
 - Test: `test/page-header/conformance.test.tsx`, "the floating Back never covers the screen". Demo: `demo/page-header/scrolled.html`.
+
+## Changed 2026-12-06
+
+Additive, approved by Gary Sheng on 2026-12-06 with the shared notification bell design ("The bell goes into the shared page header, so it shows on every screen"). The approved parts above stand.
+
+- **A bell slot.** `bell` takes the library's [bell](../bell/SPEC.md) and draws it first among the screen's buttons, before the actions and More. It stays a round 44 px button on a phone and on a desktop: the desktop pill is for a screen's own action with a word, and the bell has a count in place of a word.
+- Test: `test/page-header/conformance.test.tsx`, "the bell slot".

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.9 (2026-12-06)
+
+The shared notification bell's four parts (the shared notification bell design, approved by Gary Sheng 2026-12-06). Every change is additive: nothing changes for an app until it imports a new part or passes a new prop. The parts take plain props and import no notification package.
+
+- **bell** (new; `@supersuit/components/bell`, `bell/styles.css`): `Bell({ count, href | onOpen, label?, linkAs?, words? })`, a 44 px round button with the number of unread threads. The count uses the app shell's one count rule (`countText`, 99+), is hidden at 0, and is the theme's accent (`accent-ink`), never red. Named "Notifications, {n} unread" or "Notifications".
+- **notice-list** (new; `@supersuit/components/notice-list`, `notice-list/styles.css`, with `row` and `empty-state` styles): `NoticeList({ groups: { today, earlier }, onOpen, onMarkAll, onShowOlder?, hasOlder, empty?, selected?, look?, linkAs?, words? })`. Each thread is a `Row` with the person's avatar and the tile's icon on it, the sentence with bold names (its plain text is read; `textOf` is exported), the detail, a "For you" line and the time; unread rows carry the row's dot. Today and Earlier, Mark all read in the first heading while a row is unread, Show older while `hasOlder`, the library's empty state ("Nothing here yet"). It never marks a row read. Inside the app shell on a desktop it takes the row's `pane` look, for the shell's list-detail layout.
+- **notice-settings** (new; `@supersuit/components/notice-settings`, `notice-settings/styles.css`, with `app-shell` and `push-opt-in` styles for the install steps): `NoticeSettings({ appName, phone: { state, onTurnOn, onTest, onShowHow?, refused? }, kinds, onKind, quiet: { on, from, to, onToggle, onChange }, words? })`: This phone, What buzzes your phone (Buzz, Bell only, Off, a radiogroup per kind; from 1024 px beside the kind's name), the note, and Quiet hours (Hold buzzes at night, From and To as "HH:MM").
+- **push-opt-in** (new; `@supersuit/components/push-opt-in`, `push-opt-in/styles.css`, with `app-shell` styles): `PushOptIn({ state: 'install' | 'ask' | 'denied' | 'on' | 'later', appName, onTurnOn, onNotNow, onShowHow?, words? })`, the prototype's three cards; nothing for `on` and `later`. The install steps open in `ShellSheet` (`PushInstallSheet` is exported too).
+- **row:** `titleContent` (the title drawn with markup; `title` stays the name and tooltip), `note` (a small third line, read after the second line), and a `badge` on an avatar or photo lead (a 20 px circle at its bottom right). The lead no longer clips its overflow; a photo lead's image now takes the lead's corners itself, so it looks the same.
+- **page-header:** `bell`, a slot drawn first among the screen's buttons; it stays a round 44 px button on a desktop.
+
 ## 0.7.8 (2026-12-04)
 
 The floating Back no longer covers the screen (seen on a phone in the Cofounders app 2026-12-04: the bare "‹ People" pill sat on top of the People page's Funnel rows once the page was scrolled down and then up a little).

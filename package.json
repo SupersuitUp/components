@@ -1,6 +1,6 @@
 {
   "name": "@supersuit/components",
-  "version": "0.7.8",
+  "version": "0.7.9",
   "description": "The Supersuit component library: brand themes compiled to CSS (theme), one sound engine (sound), a measured depth check (check/depth), the @supersuit shadcn registry, and components with an approved spec, a React implementation and a conformance test (voice-field), and first-party usage analytics every app ships with (usage-analytics).",
   "type": "module",
   "exports": {
@@ -54,6 +54,26 @@
     },
     "./loading/styles.css": "./dist/loading/styles.css",
     "./loading/page-loader.css": "./dist/loading/page-loader.css",
+    "./bell": {
+      "types": "./dist/bell/index.d.ts",
+      "import": "./dist/bell/index.js"
+    },
+    "./bell/styles.css": "./dist/bell/styles.css",
+    "./notice-list": {
+      "types": "./dist/notice-list/index.d.ts",
+      "import": "./dist/notice-list/index.js"
+    },
+    "./notice-list/styles.css": "./dist/notice-list/styles.css",
+    "./notice-settings": {
+      "types": "./dist/notice-settings/index.d.ts",
+      "import": "./dist/notice-settings/index.js"
+    },
+    "./notice-settings/styles.css": "./dist/notice-settings/styles.css",
+    "./push-opt-in": {
+      "types": "./dist/push-opt-in/index.d.ts",
+      "import": "./dist/push-opt-in/index.js"
+    },
+    "./push-opt-in/styles.css": "./dist/push-opt-in/styles.css",
     "./sound": {
       "types": "./dist/sound/index.d.ts",
       "import": "./dist/sound/index.js"

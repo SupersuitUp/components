@@ -128,3 +128,12 @@ Each file is read again at its move. A list that is really a grid or a thread st
 2. **Long titles on a phone:** one line with an ellipsis (drawn), or two lines then an ellipsis? Recommended: one line in a desktop list pane, two lines on a phone, where there is no detail pane to show the rest.
 3. **The fold's sign:** an arrow (drawn), or Supertools' `+` and `−`? Recommended: the arrow, which is the common sign for open and closed.
 4. **A row with an action** (Supertools' `WaitingRow` carries one): part of the row, or a separate button the app puts beside it? Recommended: an optional `action` slot after the end item, as its own button.
+
+## Changed 2026-12-06
+
+Additive, for the [notice list](../notice-list/SPEC.md), approved by Gary Sheng on 2026-12-06 with the shared notification bell design. The approved parts above stand.
+
+- **A title with markup.** `titleContent` draws the title with markup (a notice's sentence with the names in bold: "**Ana** and **2 others** replied to your moment"). `title` stays the plain text: the row's name for a screen reader and its tooltip. The line rules do not change.
+- **A note.** `note` is a small third line under the second line: 12 px `muted-foreground`, one line with an ellipsis ("For you" on a notice). The row's name reads it after the second line.
+- **A badge on the lead.** An avatar or photo lead may carry a `badge`: a 20 px circle at its bottom right, `card` fill and a 1 px `border` edge, holding a small icon (the tile's icon on a notice). The lead's 40 px size does not change.
+- Test: `test/row/conformance.test.tsx`, "Changed 2026-12-06".
