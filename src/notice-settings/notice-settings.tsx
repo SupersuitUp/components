@@ -148,9 +148,11 @@ export function NoticeSettings(p: NoticeSettingsProps) {
         {head('kinds', w.kinds)}
         <div className="ss-nset-card">
           {p.kinds.map((k) => (
-            <div key={k.id} className="ss-nset-row">
-              <div className="ss-nset-name">{k.name}</div>
-              <div className="ss-nset-detail">{k.detail}</div>
+            <div key={k.id} className="ss-nset-row" data-kind="">
+              <div className="ss-nset-text">
+                <div className="ss-nset-name">{k.name}</div>
+                <div className="ss-nset-detail">{k.detail}</div>
+              </div>
               <Channel kind={k} onKind={p.onKind} w={w} />
             </div>
           ))}

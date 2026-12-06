@@ -45,7 +45,7 @@ Three sections, each a heading (12 px semibold, uppercase, `muted-foreground`) o
 | On and off switch | 51 x 31 px |
 | Phone button | at least 44 px tall, a filled pill (Send a test is a quiet text button) |
 
-**Breakpoints.** Below 1024 px the sections fill the phone column with 16 px side margins. From 1024 px they keep a 40rem column at the left of the main area, because a settings row stretched across a desktop is hard to read.
+**Breakpoints.** The sections fill their column with 16 px side margins (the phone column, or the app shell's page on a desktop). Below 1024 px each kind's three-way switch sits under its name. From 1024 px it sits at the right of its name, so the wide page reads as a table, never a tall phone column.
 
 ## Behaviour
 

@@ -151,3 +151,9 @@ it('targets are at least 44 px; the selected option and the switch are the accen
   expect(rule('.ss-nset-switch[aria-checked="true"]')).toMatch(/var\(--accent-ink/)
   expect(rule('.ss-nset-btn')).toMatch(/min-height: 44px/)
 })
+
+it('from 1024 px each kind\'s switch sits at the right of its name', () => {
+  const i = css.indexOf('@media (min-width: 1024px) {')
+  expect(i).toBeGreaterThan(-1)
+  expect(css.slice(i)).toMatch(/\.ss-nset-row\[data-kind\] \{[^}]*grid-template-columns: minmax\(0, 1fr\) auto/)
+})

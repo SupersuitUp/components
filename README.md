@@ -23,6 +23,10 @@ import '@supersuit/components/voice-field/styles.css'
 | Tile grid: the home screen, from the app shell's tile list | `@supersuit/components/tile-grid` | [specs/tile-grid](specs/tile-grid/SPEC.md) |
 | Photo picker: pick several photos, one caption, send | `@supersuit/components/photo-picker` | [specs/photo-picker](specs/photo-picker/SPEC.md) |
 | Empty state and status line: "Nothing yet", and what happened after a button | `@supersuit/components/empty-state` | [specs/empty-state](specs/empty-state/SPEC.md) |
+| Bell: the unread count at the top right of every screen | `@supersuit/components/bell` | [specs/bell](specs/bell/SPEC.md) |
+| Notice list: the Notifications page, Today and Earlier | `@supersuit/components/notice-list` | [specs/notice-list](specs/notice-list/SPEC.md) |
+| Notice settings: this phone, what buzzes, quiet hours | `@supersuit/components/notice-settings` | [specs/notice-settings](specs/notice-settings/SPEC.md) |
+| Push opt-in: the card that helps a person turn buzzes on | `@supersuit/components/push-opt-in` | [specs/push-opt-in](specs/push-opt-in/SPEC.md) |
 
 `test/library.test.ts` refuses a component that is missing its spec, its mockup, its conformance test, its subpath export or its place in the `components` list.
 
@@ -171,6 +175,7 @@ import '@supersuit/components/row/styles.css'
 ```
 
 - The whole row is one target: a link with `href` (`linkAs` takes Next.js `Link`), else a button. `action` draws an optional button beside it, never inside it.
+- `titleContent` draws the title with markup (bold names) while `title` stays its plain name; `note` is a small third line; an avatar or photo lead takes a `badge`, a small icon in a 20 px circle at its corner (0.7.9).
 - `selected` sets `aria-current="page"`; use it only in a desktop list beside its detail. `unread` adds the dot and "Unread" before the name. A count is read as "{n} waiting".
 - A title takes two lines on a phone and one from 1024 px or in a `look="pane"` list (`titleLines` overrides). The colours are the theme roles a compiled brand theme sets (`.theme-maison-dawn`, `.theme-maison-night`); with no theme, Maison Dawn.
 - `test/row/conformance.test.tsx` renders every state in both themes.
@@ -210,6 +215,7 @@ import '@supersuit/components/page-header/styles.css'
 - **On a desktop inside the app shell** (1024 px and up): a 72 px title row with no Back. Each action is a filled pill with its word. `pane="detail"` makes the item title an `h2`; `pane="list"` keeps the screen's `h1`. `deep` adds the "‹ Parent" crumb.
 - **An action with `href` is a link** drawn with `linkAs` (Next.js `Link`); one without is a button. `external: true` opens it in a new tab as a plain `<a>`.
 - **`quietTitle`** keeps the title as the screen's heading for a screen reader but does not draw it under the back row on a phone. The desktop title row keeps it.
+- **`bell`** takes the library's `Bell` and draws it first among the buttons, a round 44 px button on a phone and on a desktop (0.7.9).
 - **More** is a menu button: the app's `menu` items, then Suggest a change and My suggestions. Arrow keys move, Enter picks, Escape closes and returns focus to More. `signedIn={false}` drops it.
 - The shell's state (`ShellContext`, `useDesktop`, `DESKTOP_QUERY`) is exported here too. The app shell provides it.
 - `@supersuit/home-screen-app` is not a dependency of this package, so the app passes its rule in. Without `backReveal`, nothing floats.
@@ -303,6 +309,33 @@ import '@supersuit/components/empty-state/styles.css'
 
 - **`EmptyState`**: `compact` (one left-aligned line), `full` (centred: an optional icon, a title that is a `<p>`, an optional line, one button at most) or `pane` (a desktop detail pane). No results never shows an icon.
 - **`StatusLine`**: always in the page as a polite live region that keeps 44 px. `working` shows a spinner and one word; `done` a tick, gone after 4 seconds; `failed` the alert icon, the words in `destructive` with `role="alert"`, and a 44 px Try again button. No toasts.
+
+## The shared notification bell: bell, notice list, notice settings, push opt-in
+
+Four parts for one Notifications experience in every app. They take plain props and import no notification package: the app counts, groups, writes each sentence and keeps each choice; the parts draw. The specs are [bell](specs/bell/SPEC.md), [notice list](specs/notice-list/SPEC.md), [notice settings](specs/notice-settings/SPEC.md) and [push opt-in](specs/push-opt-in/SPEC.md).
+
+```tsx
+import { Bell } from '@supersuit/components/bell'
+import { NoticeList } from '@supersuit/components/notice-list'
+import { NoticeSettings } from '@supersuit/components/notice-settings'
+import { PushOptIn } from '@supersuit/components/push-opt-in'
+// styles: bell, notice-list (with row and empty-state), notice-settings and push-opt-in (with app-shell, for the sheet)
+
+<PageHeader title="Co-witness" back={{ href: '/', label: 'Day Ones' }} bell={<Bell count={unreadThreads} href="/notifications" linkAs={Link} />} />
+
+<AppShell layout="list-detail" listHeader={<PageHeader title="Notifications" pane="list" />} list={<>
+  <PushOptIn state={push} appName="Day Ones" onTurnOn={ask} onNotNow={later} />
+  <NoticeList groups={{ today, earlier }} onOpen={(row) => go(`/n/${row.id}`)} onMarkAll={markAll} hasOlder={more} onShowOlder={older} />
+</>} detail={openItem} ... />
+
+<NoticeSettings appName="Day Ones" phone={{ state: push, onTurnOn: ask, onTest: test }}
+  kinds={kinds} onKind={(id, value) => save(id, value)} quiet={{ on, from: '22:00', to: '07:00', onToggle, onChange }} />
+```
+
+- **`Bell`** is a 44 px round button with the count of unread threads, drawn with the app shell's count rule (99+), hidden at 0, named "Notifications, {n} unread". The count is the theme's accent (`accent-ink`), never red. Put it in `PageHeader`'s `bell` slot: it comes first among the buttons, and stays round on a desktop.
+- **`NoticeList`** draws each thread on the library's `Row`: the avatar with the tile's icon on it, the sentence with bold names (`sentence`, a node; the plain text is read), the detail, a "For you" line, the time, and the unread dot. Today and Earlier, Mark all read in the first heading while a row is unread, Show older while `hasOlder`. It never marks a row read. Inside the app shell on a desktop it takes the row's `pane` look, so put it in `layout="list-detail"` with the open item beside it.
+- **`NoticeSettings`** draws This phone (the same states as the opt-in, plus `refused` with a reason), What buzzes your phone (Buzz, Bell only, Off as a radiogroup per kind), and Quiet hours (a switch, and From and To as "HH:MM").
+- **`PushOptIn`** draws the install card (its steps open in `ShellSheet`), the ask card (Turn on, Not now) or the denied card, and nothing for `on` or `later`. The phone's prompt comes only from Turn on.
 
 ## Brand themes: `@supersuit/components/theme` and `supersuit-theme`
 

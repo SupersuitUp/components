@@ -2,8 +2,8 @@
  *
  * Every colour is a theme role (--card, --border, --foreground, --muted-foreground, --muted, --accent-ink,
  * --background, --primary, --primary-foreground, --ring), as a compiled brand theme names them. With no theme, the
- * Maison Dawn values are the fallbacks. Below 1024 px the sections fill the column, 16 px from its edges; from 1024 px
- * they keep a 40rem column, because a settings row stretched across a desktop is hard to read.
+ * Maison Dawn values are the fallbacks. The sections fill their column, 16 px from its edges. Below 1024 px each kind's
+ * three-way switch sits under its name; from 1024 px it sits at the right of its name.
  */
 
 .ss-nset { font-family: var(--font-text, "DM Sans", system-ui, sans-serif); color: var(--foreground, #2A231B); padding-bottom: 16px; }
@@ -58,6 +58,8 @@
 .ss-nset :focus { outline: none; }
 .ss-nset :focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
 
+/* From 1024 px each kind's switch sits at the right of its name, so a wide page reads as a table, not a tall column. */
 @media (min-width: 1024px) {
-  .ss-nset { max-width: 40rem; }
+  .ss-nset-row[data-kind] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; }
+  .ss-nset-row[data-kind] .ss-nset-seg { margin-top: 0; }
 }
