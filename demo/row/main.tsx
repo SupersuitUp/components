@@ -13,6 +13,7 @@ style.textContent = compileTheme(dawn as never).css + compileTheme(night as neve
 document.head.appendChild(style)
 
 const Doc = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5" /></svg>
+const PIC = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#c0392b"/><rect x="8" y="8" width="24" height="24" fill="#f1c40f"/></svg>')
 const H = ({ children }: { children: string }) => <p style={{ margin: '22px 0 8px', fontWeight: 600 }}>{children}</p>
 
 function Band({ theme }: { theme: string }) {
@@ -40,6 +41,12 @@ function Band({ theme }: { theme: string }) {
       <Fold label="Done" count={5} open={closed} onToggle={setClosed}>
         <Row href="#9" title="Rent" />
       </Fold>
+      <H>A scaled photo lead stays in its circle (the family template's rule, 0.7.10)</H>
+      <style>{'.fy-home-rows .ss-row-lead img { transform: scale(1.5); }'}</style>
+      <RowList className="fy-home-rows">
+        <Row href="#s" title="Co-witness" second="A tile picture scaled 1.5x, clipped round" lead={{ src: PIC }} end={{ chevron: true }} />
+        <Row href="#t" title="With a badge" second="The badge sits outside the clip" lead={{ src: PIC, badge: <Doc /> }} end={{ time: '12m' }} />
+      </RowList>
       <H>Desktop list pane look</H>
       <div style={{ maxWidth: 360, background: 'var(--background)', borderRight: '1px solid var(--border)' }}>
         <RowList look="pane">

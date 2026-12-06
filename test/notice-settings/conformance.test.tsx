@@ -126,6 +126,21 @@ it('a changed time calls onChange(from, to)', () => {
   expect(p.quiet.onChange).toHaveBeenCalledWith('22:00', '06:15')
 })
 
+it('0.7.10: a cleared time field changes nothing', () => {
+  const p = props()
+  render(<NoticeSettings {...p} />)
+  fireEvent.change(screen.getByLabelText('From'), { target: { value: '' } })
+  fireEvent.change(screen.getByLabelText('To'), { target: { value: '' } })
+  expect(p.quiet.onChange).not.toHaveBeenCalled()
+})
+
+it('0.7.10: the install steps take the settings\' words', () => {
+  render(<NoticeSettings {...props({ phone: { state: 'install', onTurnOn: vi.fn(), onTest: vi.fn() } })} installWords={{ stepsTitle: (app) => `${app} auf den Home-Bildschirm`, gotIt: 'OK' }} />)
+  fireEvent.click(screen.getByRole('button', { name: 'How' }))
+  const d = screen.getByRole('dialog', { name: 'Day Ones auf den Home-Bildschirm' })
+  expect(within(d).getByRole('button', { name: 'OK' })).toBeTruthy()
+})
+
 it('a three-way switch has one option in the tab order, and the arrow keys move the choice', () => {
   function Live() {
     const [v, setV] = useState<NoticeKindSetting['value']>('bell')

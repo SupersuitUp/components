@@ -4,7 +4,7 @@
 // the bell too), and Quiet hours (Hold buzzes at night, from and to). The app knows the phone and the person's choices;
 // the settings draw what the app says and call it back. The phone's own prompt comes only from the tap on Turn on.
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
-import { PushInstallSheet, type PushState } from '../push-opt-in/push-opt-in.js'
+import { PushInstallSheet, type PushOptInWords, type PushState } from '../push-opt-in/push-opt-in.js'
 
 export type NoticeChannel = 'buzz' | 'bell' | 'off'
 export interface NoticeKindSetting {
@@ -83,6 +83,8 @@ export interface NoticeSettingsProps {
     onChange: (from: string, to: string) => void
   }
   words?: Partial<NoticeSettingsWords>
+  /** The install steps' words (the push opt-in's), for an app that translates them. Added 0.7.10. */
+  installWords?: Partial<PushOptInWords>
   className?: string
 }
 
@@ -176,18 +178,18 @@ export function NoticeSettings(p: NoticeSettingsProps) {
               <div className="ss-nset-times">
                 <label className="ss-nset-time">
                   <span className="ss-nset-time-word" aria-hidden="true">{w.from} {w.time(p.quiet.from)}</span>
-                  <input type="time" aria-label={w.from} value={p.quiet.from} onChange={(e) => p.quiet.onChange(e.target.value, p.quiet.to)} />
+                  <input type="time" aria-label={w.from} value={p.quiet.from} onChange={(e) => { if (e.target.value) p.quiet.onChange(e.target.value, p.quiet.to) }} />
                 </label>
                 <label className="ss-nset-time">
                   <span className="ss-nset-time-word" aria-hidden="true">{w.to} {w.time(p.quiet.to)}</span>
-                  <input type="time" aria-label={w.to} value={p.quiet.to} onChange={(e) => p.quiet.onChange(p.quiet.from, e.target.value)} />
+                  <input type="time" aria-label={w.to} value={p.quiet.to} onChange={(e) => { if (e.target.value) p.quiet.onChange(p.quiet.from, e.target.value) }} />
                 </label>
               </div>
             )}
           </div>
         </div>
       </section>
-      <PushInstallSheet open={steps} onClose={() => setSteps(false)} appName={p.appName} />
+      <PushInstallSheet open={steps} onClose={() => setSteps(false)} appName={p.appName} words={p.installWords} />
     </div>
   )
 }

@@ -33,10 +33,14 @@
 .ss-row-lead { position: relative; flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
 .ss-row-lead[data-lead="avatar"], .ss-row-lead[data-lead="photo"] { border-radius: 50%; font-size: 15px; font-weight: 600; color: var(--primary-foreground, #F3EDE3); background: var(--primary, #22324A); }
 .ss-row-lead[data-tone="accent"] { background: var(--accent-ink, #2B3B50); }
-.ss-row-lead img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+/* The clip (0.7.10): the round frame clips the picture again, as before 0.7.9, so an app's scaled `.ss-row-lead img`
+ * stays inside the circle. The badge is the clip's sibling, so it can sit over the frame's edge. */
+.ss-row-lead-clip { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: inherit; overflow: hidden; }
+.ss-row-lead[data-badge] .ss-row-lead-clip { font-size: 13px; padding: 0 4px 3px 0; box-sizing: border-box; }
+.ss-row-lead img { width: 100%; height: 100%; object-fit: cover; }
 /* A badge on an avatar or photo lead (2026-12-06): a 20 px circle at its bottom right, holding a small icon. */
 .ss-row-lead-badge {
-  position: absolute; right: -4px; bottom: -4px; box-sizing: border-box; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+  position: absolute; right: -7px; bottom: -6px; box-sizing: border-box; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
   border-radius: 50%; background: var(--card, #FAF7F2); box-shadow: 0 0 0 1px var(--border, #D9CDBB); color: var(--foreground, #2A231B); font-size: 11px; line-height: 1; font-weight: 400;
 }
 .ss-row-lead-badge svg { width: 12px; height: 12px; }

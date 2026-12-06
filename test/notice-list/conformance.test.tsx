@@ -126,6 +126,11 @@ it('a row with href is a link to the app\'s door, and still calls onOpen', () =>
   expect(onOpen).toHaveBeenCalledOnce()
 })
 
+it('0.7.10: Show older is not drawn without onShowOlder, even with hasOlder', () => {
+  render(<NoticeList {...base} hasOlder groups={{ today: [ana], earlier: [] }} />)
+  expect(screen.queryByRole('button', { name: 'Show older' })).toBeNull()
+})
+
 it('textOf reads a sentence\'s plain text through its markup', () => {
   expect(textOf(<><b>Bo</b> shared <i>3</i> snaps</>)).toBe('Bo shared 3 snaps')
   expect(textOf('plain')).toBe('plain')

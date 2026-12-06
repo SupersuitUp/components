@@ -35,7 +35,7 @@ Every multiplayer app gets the same bell. Cofounders and Us draw their own today
 | --- | --- |
 | Target | 44 x 44 px, round |
 | Icon | 24 px, stroke 1.8 |
-| Count | at least 19 px wide, 19 px tall, 11 px bold, 5 px side padding, at the top right (4 px down, 3 px in) |
+| Count | at least 19 px wide, 19 px tall, 11 px bold, 5 px side padding; its left edge 27 px from the target's left, 1 px down, so a wider count grows away from the glyph (0.7.10) |
 
 The bell has no breakpoint.
 

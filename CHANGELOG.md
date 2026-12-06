@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.10 (2026-12-06)
+
+Fixes 0.7.9's Row clip regression. Update from 0.7.9 at once if an app scales `.ss-row-lead img`.
+
+- **row:** 0.7.9 removed the lead's `overflow: hidden` (to let the new badge hang over its edge), so a scaled lead picture spilled out of its circle: the family template's `.fy-home-rows .ss-row-lead img { transform: scale(1.5) }` and the Us template's `scale(1.67)`. The avatar or photo now sits in a round inner clip, `.ss-row-lead-clip` (`overflow: hidden`), inside `.ss-row-lead`; the badge is outside it. `.ss-row-lead img` selectors keep working and clip as before 0.7.9. The row demo shows a 1.5x-scaled picture clipped round.
+- **row:** the lead badge sits further out (7 px right, 6 px down), and initials drop to 13 px when a badge is present, so the badge no longer covers them.
+- **bell:** the count is anchored by its left edge right of the glyph's middle, so 12 and 99+ no longer cover the bell.
+- **notice-list:** Show older is drawn only when `onShowOlder` is given.
+- **notice-settings:** `installWords` passes the push opt-in's words to the install steps; a cleared time field no longer calls `onChange` with an empty value.
+
 ## 0.7.9 (2026-12-06)
 
 The shared notification bell's four parts (the shared notification bell design, approved by Gary Sheng 2026-12-06). Every change is additive: nothing changes for an app until it imports a new part or passes a new prop. The parts take plain props and import no notification package.
