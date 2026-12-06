@@ -48,6 +48,9 @@ export interface PageHeaderProps {
   back?: { href: string; label?: string }
   /** The screen's own buttons: icon buttons on a phone, filled pills with their word on a desktop. */
   actions?: HeaderAction[]
+  /** The library's `Bell`, drawn first among the buttons and kept a round 44 px button on a desktop too. Added
+   *  2026-12-06 (the shared notification bell). */
+  bell?: ReactNode
   /** Signed out, there is no More. Default true. */
   signedIn?: boolean
   /** The app's own items, drawn above Suggest a change and My suggestions. */
@@ -168,6 +171,7 @@ export function PageHeader(p: PageHeaderProps) {
   const title = <H className="ss-ph-title" title={p.title}>{p.title}</H>
   const end = (
     <span className="ss-ph-end">
+      {p.bell}
       {p.actions?.map((a, i) => <Action key={i} a={a} Link={Link} />)}
       {signedIn && <More w={w} items={items} />}
     </span>

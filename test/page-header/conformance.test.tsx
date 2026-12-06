@@ -265,3 +265,15 @@ describe('Changed 2026-12-03: a quiet title (gap found moving the First Years te
     expect(plain.container.querySelector('.ss-ph')!.hasAttribute('data-quiet')).toBe(false)
   })
 })
+
+describe('the bell slot (Changed 2026-12-06)', () => {
+  it('draws the bell first among the buttons, before the actions and More, on a phone and on a desktop', () => {
+    for (const Wrap of [Phone, Desk]) {
+      const { container, unmount } = render(<Wrap><PageHeader title="Day Ones" actions={[edit]} bell={<button type="button" className="ss-bell" aria-label="Notifications">b</button>} /></Wrap>)
+      const end = container.querySelector('.ss-ph-end') as HTMLElement
+      const names = [...end.querySelectorAll('button, a')].map((e) => e.getAttribute('aria-label'))
+      expect(names).toEqual(['Notifications', 'Edit', 'More'])
+      unmount()
+    }
+  })
+})

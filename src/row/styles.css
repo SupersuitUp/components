@@ -30,10 +30,16 @@
 
 .ss-row-dot { position: absolute; left: 4px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--accent-ink, #2B3B50); }
 
-.ss-row-lead { flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.ss-row-lead { position: relative; flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
 .ss-row-lead[data-lead="avatar"], .ss-row-lead[data-lead="photo"] { border-radius: 50%; font-size: 15px; font-weight: 600; color: var(--primary-foreground, #F3EDE3); background: var(--primary, #22324A); }
 .ss-row-lead[data-tone="accent"] { background: var(--accent-ink, #2B3B50); }
-.ss-row-lead img { width: 100%; height: 100%; object-fit: cover; }
+.ss-row-lead img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+/* A badge on an avatar or photo lead (2026-12-06): a 20 px circle at its bottom right, holding a small icon. */
+.ss-row-lead-badge {
+  position: absolute; right: -4px; bottom: -4px; box-sizing: border-box; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: var(--card, #FAF7F2); box-shadow: 0 0 0 1px var(--border, #D9CDBB); color: var(--foreground, #2A231B); font-size: 11px; line-height: 1; font-weight: 400;
+}
+.ss-row-lead-badge svg { width: 12px; height: 12px; }
 .ss-row-lead[data-lead="icon"] { border-radius: 12px; background: var(--muted, #EFE4D6); color: var(--accent-ink, #2B3B50); }
 .ss-row-lead[data-lead="icon"] svg { width: 20px; height: 20px; }
 
@@ -47,6 +53,7 @@
 .ss-row[data-title-lines="1"] .ss-row-title { -webkit-line-clamp: 1; }
 .ss-row[data-title-lines="2"] .ss-row-title { -webkit-line-clamp: 2; }
 .ss-row[data-unread] .ss-row-title { font-weight: 600; }
+.ss-row-note { font-size: 12px; line-height: 16px; color: var(--muted-foreground, #665B4D); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ss-row-second { font-size: 14px; line-height: 19px; color: var(--muted-foreground, #665B4D); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .ss-row-end { flex: none; display: flex; align-items: center; gap: 8px; }

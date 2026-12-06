@@ -1,0 +1,23 @@
+/* @supersuit/components/notice-list: the headings, Mark all read and Show older around the rows (spec approved
+ * 2026-12-06). The rows themselves are the row's (row/styles.css), and the empty state is empty-state/styles.css.
+ *
+ * Every colour is a theme role (--muted-foreground, --accent-ink, --ring), as a compiled brand theme names them. With
+ * no theme, the Maison Dawn values are the fallbacks. On a phone each section is a card list 16 px from the edges; in a
+ * desktop list pane (data-look="pane") the rows run edge to edge and the headings keep a 20 px inset.
+ */
+
+.ss-notices { font-family: var(--font-text, "DM Sans", system-ui, sans-serif); color: var(--foreground, #2A231B); }
+.ss-notices-section { margin: 0 0 4px; }
+.ss-notices-headrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 16px 8px; min-height: 24px; }
+.ss-notices-head {
+  margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground, #665B4D);
+}
+.ss-notices[data-look="card"] .ss-rows { margin: 0 16px; }
+.ss-notices[data-look="pane"] .ss-notices-headrow { margin: 18px 20px 6px; }
+.ss-notices-link {
+  box-sizing: border-box; display: inline-flex; align-items: center; min-height: 44px; margin: -10px 0; padding: 0;
+  border: 0; background: transparent; color: var(--accent-ink, #2B3B50); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.ss-notices-link:focus { outline: none; }
+.ss-notices-link:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; border-radius: 4px; }
+.ss-notices-older { display: flex; margin: 12px auto; padding: 0 12px; }

@@ -1,0 +1,63 @@
+/* @supersuit/components/notice-settings: This phone, What buzzes your phone, Quiet hours (spec approved 2026-12-06).
+ *
+ * Every colour is a theme role (--card, --border, --foreground, --muted-foreground, --muted, --accent-ink,
+ * --background, --primary, --primary-foreground, --ring), as a compiled brand theme names them. With no theme, the
+ * Maison Dawn values are the fallbacks. Below 1024 px the sections fill the column, 16 px from its edges; from 1024 px
+ * they keep a 40rem column, because a settings row stretched across a desktop is hard to read.
+ */
+
+.ss-nset { font-family: var(--font-text, "DM Sans", system-ui, sans-serif); color: var(--foreground, #2A231B); padding-bottom: 16px; }
+.ss-nset-section { margin: 0; }
+.ss-nset-head {
+  margin: 18px 16px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground, #665B4D);
+}
+.ss-nset-card { margin: 0 16px; border-radius: 16px; background: var(--card, #FAF7F2); box-shadow: 0 0 0 1px var(--border, #D9CDBB); overflow: hidden; }
+.ss-nset-row { padding: 13px 14px; }
+.ss-nset-row + .ss-nset-row { border-top: 1px solid var(--border, #D9CDBB); }
+.ss-nset-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ss-nset-text { min-width: 0; }
+.ss-nset-name { font-size: 15px; font-weight: 500; line-height: 1.35; }
+.ss-nset-detail { margin-top: 3px; font-size: 13px; line-height: 1.35; color: var(--muted-foreground, #665B4D); }
+.ss-nset-note { margin: 8px 16px 0; font-size: 14px; line-height: 1.4; color: var(--muted-foreground, #665B4D); }
+
+/* The three-way switch: Buzz, Bell only, Off. */
+.ss-nset-seg { display: inline-flex; margin-top: 10px; padding: 2px; border-radius: 10px; background: var(--muted, #EFE4D6); }
+.ss-nset-option {
+  box-sizing: border-box; min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--foreground, #2A231B); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.ss-nset-option[aria-checked="true"] { background: var(--accent-ink, #2B3B50); color: var(--background, #F3E5D5); box-shadow: 0 1px 2px rgb(0 0 0 / 0.15); }
+
+/* The on and off switch. */
+.ss-nset-switch {
+  position: relative; flex: none; box-sizing: border-box; width: 51px; height: 31px; margin: 0; padding: 0; border: 0; border-radius: 999px;
+  background: var(--muted, #EFE4D6); box-shadow: inset 0 0 0 1px var(--border, #D9CDBB); cursor: pointer;
+}
+.ss-nset-switch::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
+  background: var(--card, #FAF7F2); box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); transition: left 0.15s ease;
+}
+.ss-nset-switch[aria-checked="true"] { background: var(--accent-ink, #2B3B50); box-shadow: none; }
+.ss-nset-switch[aria-checked="true"]::after { left: 22px; }
+@media (prefers-reduced-motion: reduce) { .ss-nset-switch::after { transition: none; } }
+
+/* The times: a chip each, with the real time field laid over it (the phone's own picker opens on a tap). */
+.ss-nset-times { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ss-nset-time { position: relative; display: inline-flex; align-items: center; min-height: 44px; }
+.ss-nset-time-word { padding: 6px 10px; border-radius: 8px; background: var(--muted, #EFE4D6); font-size: 14px; }
+.ss-nset-time input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+.ss-nset-time:focus-within .ss-nset-time-word { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
+
+/* This phone's button. */
+.ss-nset-btn {
+  flex: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin: 0; padding: 0 18px;
+  border: 0; border-radius: 999px; background: var(--primary, #22324A); color: var(--primary-foreground, #F3EDE3);
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.ss-nset-btn[data-quiet] { background: transparent; color: var(--accent-ink, #2B3B50); padding: 0 10px; }
+.ss-nset :focus { outline: none; }
+.ss-nset :focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
+
+@media (min-width: 1024px) {
+  .ss-nset { max-width: 40rem; }
+}

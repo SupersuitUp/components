@@ -19,12 +19,19 @@ export const defaultRowWords: RowWords = {
   fold: (label, n) => `${label} · ${n}`,
 }
 
-export type RowLead = { initials: string; tone?: 'primary' | 'accent' } | { src: string; alt?: string } | { icon: ReactNode }
+/** An avatar or photo lead may carry a `badge`: a small icon in a 20 px circle at its bottom right (2026-12-06, the
+ *  notice list's tile icon). */
+export type RowLead = { initials: string; tone?: 'primary' | 'accent'; badge?: ReactNode } | { src: string; alt?: string; badge?: ReactNode } | { icon: ReactNode }
 export type RowEnd = { count: number } | { chevron: true } | { time: string; label?: string }
 
 export interface RowProps {
+  /** The plain title: the row's name for a screen reader, and its tooltip. */
   title: string
+  /** The title drawn with markup (a notice's sentence with bold names). `title` stays the name. Added 2026-12-06. */
+  titleContent?: ReactNode
   second?: string
+  /** A small third line under the second line ("For you" on a notice). Added 2026-12-06. */
+  note?: string
   lead?: RowLead
   /** One end item at most. */
   end?: RowEnd
@@ -47,9 +54,13 @@ export interface RowProps {
 /** A drag past this many pixels is a scroll, and the press is dropped. */
 export const PRESS_SLOP = 10
 
+function Badge({ badge }: { badge?: ReactNode }) {
+  return badge != null ? <span className="ss-row-lead-badge">{badge}</span> : null
+}
+
 function Lead({ lead }: { lead: RowLead }) {
-  if ('initials' in lead) return <span className="ss-row-lead" data-lead="avatar" data-tone={lead.tone ?? 'primary'} aria-hidden="true">{lead.initials}</span>
-  if ('src' in lead) return <span className="ss-row-lead" data-lead="photo" aria-hidden="true"><img src={lead.src} alt={lead.alt ?? ''} /></span>
+  if ('initials' in lead) return <span className="ss-row-lead" data-lead="avatar" data-tone={lead.tone ?? 'primary'} aria-hidden="true">{lead.initials}<Badge badge={lead.badge} /></span>
+  if ('src' in lead) return <span className="ss-row-lead" data-lead="photo" aria-hidden="true"><img src={lead.src} alt={lead.alt ?? ''} /><Badge badge={lead.badge} /></span>
   return <span className="ss-row-lead" data-lead="icon" aria-hidden="true">{lead.icon}</span>
 }
 
@@ -76,14 +87,15 @@ export function Row(p: RowProps) {
   }
   const up = () => { from.current = null; setPressed(false) }
 
-  const name = [p.unread ? w.unread : null, p.title, p.second ?? null, endWords(p.end, w)].filter(Boolean).join(', ')
+  const name = [p.unread ? w.unread : null, p.title, p.second ?? null, p.note ?? null, endWords(p.end, w)].filter(Boolean).join(', ')
   const end = p.end
   const inner = <>
     {p.unread && <span className="ss-row-dot" aria-hidden="true" />}
     {p.lead && <Lead lead={p.lead} />}
     <span className="ss-row-text" aria-hidden="true">
-      <span className="ss-row-title" title={p.title}>{p.title}</span>
+      <span className="ss-row-title" title={p.title}>{p.titleContent ?? p.title}</span>
       {p.second && <span className="ss-row-second">{p.second}</span>}
+      {p.note && <span className="ss-row-note">{p.note}</span>}
     </span>
     {end && <span className="ss-row-end" aria-hidden="true">
       {'count' in end && <span className="ss-row-count">{end.count}</span>}
