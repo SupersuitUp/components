@@ -15,7 +15,7 @@
 .ss-bell:focus { outline: none; }
 .ss-bell:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
 .ss-bell-count {
-  position: absolute; top: 4px; right: 3px; box-sizing: border-box; min-width: 19px; height: 19px; padding: 0 5px;
+  position: absolute; top: 1px; left: 27px; box-sizing: border-box; min-width: 19px; height: 19px; padding: 0 5px;
   border-radius: 999px; background: var(--accent-ink, #2B3B50); color: var(--background, #F3E5D5);
   box-shadow: 0 0 0 2px var(--background, #F3E5D5);
   font-family: var(--font-text, "DM Sans", system-ui, sans-serif); font-size: 11px; font-weight: 700; line-height: 19px; text-align: center;

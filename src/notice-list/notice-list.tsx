@@ -119,7 +119,7 @@ export function NoticeList(p: NoticeListProps) {
     <div className={cls} data-look={look}>
       {today.length > 0 && <Section id={`${uid}-today`} title={w.today} rows={today} markAll={anyUnread} p={p} w={w} look={look} />}
       {earlier.length > 0 && <Section id={`${uid}-earlier`} title={w.earlier} rows={earlier} markAll={anyUnread && !today.length} p={p} w={w} look={look} />}
-      {p.hasOlder && <button type="button" className="ss-notices-link ss-notices-older" onClick={p.onShowOlder}>{w.showOlder}</button>}
+      {p.hasOlder && p.onShowOlder && <button type="button" className="ss-notices-link ss-notices-older" onClick={p.onShowOlder}>{w.showOlder}</button>}
     </div>
   )
 }

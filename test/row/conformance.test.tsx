@@ -194,3 +194,25 @@ describe('Changed 2026-12-06 (for the notice list)', () => {
     expect(rule('.ss-row-lead-badge')).toMatch(/var\(--card/)
   })
 })
+
+describe('0.7.10: the lead clips again (0.7.9 regression)', () => {
+  const clipper = (img: Element) => { let e = img.parentElement; while (e && !e.classList.contains('ss-row-lead-clip')) e = e.parentElement; return e }
+  it('a photo lead\'s image sits inside a round overflow-hidden clip, and the badge sits outside it', () => {
+    const { container } = render(<RowList><Row href="/1" title="Tile" lead={{ src: '/p.jpg', badge: <svg data-testid="b" /> }} /></RowList>)
+    const img = container.querySelector('.ss-row-lead img') as HTMLElement
+    const clip = clipper(img) as HTMLElement
+    expect(clip).not.toBeNull()
+    expect(rule('.ss-row-lead-clip')).toMatch(/overflow: hidden/)
+    expect(rule('.ss-row-lead-clip')).toMatch(/border-radius: inherit/)
+    const badge = container.querySelector('.ss-row-lead-badge') as HTMLElement
+    expect(clip.contains(badge)).toBe(false)
+    expect(badge.parentElement?.classList.contains('ss-row-lead')).toBe(true)
+  })
+  it('initials sit in the clip too; with a badge they shrink and the badge sits further out', () => {
+    const { container } = render(<RowList><Row href="/1" title="Dee" lead={{ initials: 'DE', badge: <svg /> }} /></RowList>)
+    expect(container.querySelector('.ss-row-lead-clip')?.textContent).toBe('DE')
+    expect((container.querySelector('.ss-row-lead') as HTMLElement).dataset.badge).toBe('')
+    expect(rule('.ss-row-lead[data-badge] .ss-row-lead-clip')).toMatch(/font-size: 13px/)
+    expect(rule('.ss-row-lead-badge')).toMatch(/right: -7px/)
+  })
+})

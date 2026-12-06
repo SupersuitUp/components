@@ -59,8 +59,10 @@ function Badge({ badge }: { badge?: ReactNode }) {
 }
 
 function Lead({ lead }: { lead: RowLead }) {
-  if ('initials' in lead) return <span className="ss-row-lead" data-lead="avatar" data-tone={lead.tone ?? 'primary'} aria-hidden="true">{lead.initials}<Badge badge={lead.badge} /></span>
-  if ('src' in lead) return <span className="ss-row-lead" data-lead="photo" aria-hidden="true"><img src={lead.src} alt={lead.alt ?? ''} /><Badge badge={lead.badge} /></span>
+  // The clip keeps the picture inside the round frame (an app may scale `.ss-row-lead img`); the badge sits outside it.
+  const badged = 'badge' in lead && lead.badge != null ? '' : undefined
+  if ('initials' in lead) return <span className="ss-row-lead" data-lead="avatar" data-tone={lead.tone ?? 'primary'} data-badge={badged} aria-hidden="true"><span className="ss-row-lead-clip">{lead.initials}</span><Badge badge={lead.badge} /></span>
+  if ('src' in lead) return <span className="ss-row-lead" data-lead="photo" data-badge={badged} aria-hidden="true"><span className="ss-row-lead-clip"><img src={lead.src} alt={lead.alt ?? ''} /></span><Badge badge={lead.badge} /></span>
   return <span className="ss-row-lead" data-lead="icon" aria-hidden="true">{lead.icon}</span>
 }
 

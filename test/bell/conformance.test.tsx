@@ -78,6 +78,9 @@ it('a 44 px round target; the count is the accent, never red', () => {
   expect(rule('.ss-bell')).toMatch(/height: 44px/)
   expect(rule('.ss-bell')).toMatch(/border-radius: 50%/)
   expect(rule('.ss-bell-count')).toMatch(/background: var\(--accent-ink/)
+  // 0.7.10: anchored by its left edge right of the glyph's middle, so a wide count grows away from the glyph.
+  expect(rule('.ss-bell-count')).toMatch(/left: 27px/)
+  expect(rule('.ss-bell-count')).not.toMatch(/right: 3px/)
   expect(css).not.toMatch(/--destructive/)
   expect(rule('.ss-bell-count')).not.toMatch(/\bred\b/)
 })
