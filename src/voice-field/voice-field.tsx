@@ -123,7 +123,7 @@ export function VoiceField({ store, id, label, value, onChange, placeholder, mul
   const doneTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const later = useRef<() => void>(() => {})
   const mounted = useRef(true)
-  useEffect(() => () => { mounted.current = false }, [])
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
 
   const setHearing = (d: number) => setHearingState((h) => { const n = Math.max(0, h + d); if ((h > 0) !== (n > 0)) cb.current.onHearing?.(n > 0); return n })
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.12 (2026-12-07)
+
+- **voice-field:** under React StrictMode (every Next.js development build) a kept take never showed in the box: the field's mounted flag stayed false after StrictMode's second mount, so what it read back from the store was dropped. It is set again on mount (#6). Production builds were not affected.
+
 ## 0.7.11 (2026-12-07)
 
 The voice field can keep the recording. Additive: nothing changes for an app until it passes `keepAudio`.

@@ -1,6 +1,6 @@
 // The field's rules, ported from Supertools' golden VoiceField tests (helm-template, 2026-11-30), plus the
 // rules that came with cutting it loose: no transcriber means every take is kept, and the store is the app's.
-import { useState } from 'react'
+import { StrictMode, useState } from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { RecorderProps } from './recorder.js'
@@ -130,6 +130,16 @@ it('with no transcriber, a take is kept in the box with play and remove, and rem
   expect(await store.get('blobs', 'k7')).toBeUndefined()
   expect(await store.get('kv', fieldTakesKey('hosted'))).toBeUndefined()
   expect(screen.queryByRole('button', { name: 'Play recording' })).toBeNull()
+})
+
+// React's StrictMode mounts, unmounts and mounts again in development: the field must still draw what it keeps
+// (found 2026-12-07 in a Next.js dev build, where a kept take never appeared in the box).
+it('under StrictMode, a kept take still shows in the box', async () => {
+  const store = memoryStore()
+  await store.put('blobs', 'k8', new Blob(['x']))
+  render(<StrictMode><VoiceField store={store} id="strict" label="Say" value="" onChange={() => {}} Mic={FakeMic} persist={false} /></StrictMode>)
+  await act(async () => { take?.({ key: 'k8', blob: new Blob(['x']), ms: 4000 }) })
+  expect(await screen.findByRole('button', { name: 'Play recording' })).toBeInTheDocument()
 })
 
 it('every line is the app\'s to replace', async () => {
