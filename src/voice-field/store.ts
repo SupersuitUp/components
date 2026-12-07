@@ -25,7 +25,7 @@ export function memoryStore(): VoiceStore & { dump(): Record<string, Record<stri
 }
 
 /** A recording kept on this device: its blob is `blobs/<key>`, and `ms` is how long it ran. */
-export interface KeptTake { key: string; ms: number }
+export interface KeptTake { key: string; ms: number; heard?: true }
 
 export const fieldDraftKey = (id: string) => `vfdraft:${id}`
 export const fieldTakesKey = (id: string) => `vftakes:${id}`
@@ -37,7 +37,9 @@ export function clearFieldDraft(store: VoiceStore, id: string) { setTimeout(() =
 /** A recording for this field, kept on the device until it is safely somewhere else. */
 export async function keepFieldTake(store: VoiceStore, id: string, t: KeptTake) {
   const had = (await store.get<KeptTake[]>('kv', fieldTakesKey(id))) ?? []
-  if (!had.some((x) => x.key === t.key)) await store.put('kv', fieldTakesKey(id), [...had, t])
+  const was = had.find((x) => x.key === t.key)
+  if (!was) await store.put('kv', fieldTakesKey(id), [...had, t])
+  else if (t.heard && !was.heard) await store.put('kv', fieldTakesKey(id), had.map((x) => (x.key === t.key ? { ...x, heard: true as const } : x)))
 }
 
 export async function forgetFieldTake(store: VoiceStore, id: string, key: string) {

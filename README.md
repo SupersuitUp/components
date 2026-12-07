@@ -112,6 +112,7 @@ export function Note() {
 | `onKept({ key, ms })` | The screen keeps takes itself. Without it, the field keeps them and shows them in the box. |
 | `onHearing(bool)` | A take started or stopped being written down. |
 | `onSend`, `sendDisabled`, `sendLabel` | Draws Send inside the box. |
+| `keepAudio` | Keep each recording with the words. `onSend({ text, audio })` gets the words and every take in the box (`{ key, blob, type, ms }`); the takes leave the device once its promise resolves, and stay if it throws. Default `false`. |
 | `persist` | Save typed words as they are typed. Default `true`. |
 | `disabled` | Disables the mic. |
 | `toast` | The app's own toast function, `({ id, text, tone, ms }) => void`. Default: the package's, shown by `<VoiceToasts />`. |
@@ -141,7 +142,7 @@ interface VoiceStore {
 }
 ```
 
-`openStore()` from `@supersuit/suggest-a-change/client` is an IndexedDB store with this shape. `memoryStore()` keeps nothing past a reload, so use it only in tests.
+`deviceVoiceStore(name?)` is this store in the browser's database, ready at once (it opens in the background, and falls back to memory where there is no database). `openStore()` from `@supersuit/suggest-a-change/client` is the IndexedDB store underneath. `memoryStore()` keeps nothing past a reload, so use it only in tests.
 
 ### Themes
 
