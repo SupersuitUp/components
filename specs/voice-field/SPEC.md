@@ -46,6 +46,7 @@ Every tap target is at least 44 px.
 - **A take shorter than 600 ms is thrown away.** A take stops itself at ten minutes. If nothing above silence is heard for 3 seconds, the person is told.
 - **Nothing said is lost.** Every second of a take is written to the device as it is recorded. A take is deleted only after the transcriber answered with its words. A refused or unreachable take is kept and sent again on the next open, when the network comes back, and every 15 seconds.
 - **No transcriber:** every take is kept in the box with play and remove.
+- **Keep the recording (`keepAudio`, added 2026-12-07; off by default).** A take that became words stays on the device, in the box with play and remove, and Send hands the app the words and every take in the box (audio, type, length). Each take is deleted only after the app confirms its upload; a send that fails keeps them. A kept take alone can be sent with no words. A take already written down is never sent to the transcriber again.
 - **The box is held while words are written down.** Typing waits until the words arrive.
 - **Typed words are saved as they are typed** (250 ms after the last key) and put back on the next open, with "Restored your unsent note". The words a screen opens with are not a draft. A clear deletes the draft at once.
 

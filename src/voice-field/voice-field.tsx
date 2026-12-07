@@ -20,6 +20,11 @@
 // - The words a screen opens the field with are the screen's. An untouched box writes nothing and erases nothing.
 // - A clear removes the draft at once, not a quarter second behind: the page may run no timer after it closes.
 // - The page going to the background writes what is waiting, for the same reason.
+//
+// Keep the recording (keepAudio, asked for 2026-12-07: "in the back end we can decide whether we keep the audio or
+// not"): a take that became words stays on the device, shown in the box, and Send hands the app the words AND every
+// take in the box. Each take leaves the device only once the app's onSend resolves, which is the app saying its
+// upload landed; a send that throws keeps them. Off by default: a take is deleted once it became words.
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react'
 import { Recorder, type MicReport, type MicState, type Recorded, type RecorderProps, type StartTake } from './recorder.js'
 import { clock } from './rules.js'
@@ -39,6 +44,11 @@ export const RETRY_MS = 15_000
 
 const defaultReach: Reach = { mark() {}, check: async () => typeof navigator === 'undefined' || navigator.onLine !== false }
 const visuallyHidden: CSSProperties = { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 }
+
+/** A recording handed to Send when the field keeps the audio: its store key, the audio, its type and how long it ran. */
+export interface SentAudio { key: string; blob: Blob; type: string; ms: number }
+/** What Send hands an app that keeps the audio. */
+export interface VoiceSend { text: string; audio: SentAudio[] }
 
 export interface VoiceFieldProps {
   /** Where drafts and recordings are kept until they are safe (store.ts). */
@@ -60,8 +70,11 @@ export interface VoiceFieldProps {
   /** Save typed words on the device as they are typed (off for a search, or a screen that saves its own draft). */
   persist?: boolean
   startTake?: StartTake
-  /** A box that is the main thing on its screen is sent from inside itself: Send in the box, beside the mic. */
-  onSend?(): void; sendDisabled?: boolean; sendLabel?: string
+  /** A box that is the main thing on its screen is sent from inside itself: Send in the box, beside the mic.
+   *  With keepAudio it is handed the words and the recordings, and the recordings leave the device once it resolves. */
+  onSend?(sent?: VoiceSend): void | Promise<unknown>; sendDisabled?: boolean; sendLabel?: string
+  /** Keep each recording with the words and hand both to onSend (above). Default false: a take is deleted once it became words. */
+  keepAudio?: boolean
   /** Drawn inside the box before the words (a search magnifier). */
   leading?: ReactNode
   autoFocus?: boolean
@@ -87,12 +100,13 @@ export interface VoiceFieldProps {
   retryMs?: number
 }
 
-export function VoiceField({ store, id, label, value, onChange, placeholder, multiline = false, rows, type = 'text', transcribe, onHeard, onKept, onHearing, disabled, persist = true, startTake, onSend, sendDisabled, sendLabel, leading, autoFocus, micKey, toast = voiceToast, words: wordsIn, reach = defaultReach, isUnreachable = () => true, newKey = newTakeKey, status = true, savedTakes = true, Mic = Recorder, className, inputClassName, sendClassName, labelClassName, retryMs = RETRY_MS }: VoiceFieldProps) {
+export function VoiceField({ store, id, label, value, onChange, placeholder, multiline = false, rows, type = 'text', transcribe, onHeard, onKept, onHearing, disabled, persist = true, startTake, onSend, sendDisabled, sendLabel, keepAudio = false, leading, autoFocus, micKey, toast = voiceToast, words: wordsIn, reach = defaultReach, isUnreachable = () => true, newKey = newTakeKey, status = true, savedTakes = true, Mic = Recorder, className, inputClassName, sendClassName, labelClassName, retryMs = RETRY_MS }: VoiceFieldProps) {
   const words = wordsWith(wordsIn)
   const [hearing, setHearingState] = useState(0)
   const [done, setDone] = useState(false)
   const [mic, setMic] = useState<MicReport>({ state: 'idle', sec: 0, tapped: false })
   const [kept, setKept] = useState<(KeptTake & { blob?: Blob })[]>([])
+  const [sending, setSending] = useState(false)
   const latest = useRef(value)
   latest.current = value
   const cb = useRef({ onChange, onHeard, onKept, onHearing, transcribe, toast, words, reach, isUnreachable })
@@ -132,9 +146,13 @@ export function VoiceField({ store, id, label, value, onChange, placeholder, mul
     try {
       const h = await run(r.key, r.blob, r.ms)
       if ('refused' in h) { keep(r, fromKept, cb.current.words.refused(h.refused)); return false }
-      // The transcriber has it: the words go in first, then the device's copy goes.
-      void store.del('blobs', r.key)
-      if (fromKept) void forgetFieldTake(store, id, r.key).then(() => showKept.current())
+      // The transcriber has it: the words go in first, then the device's copy goes, unless the app keeps the
+      // audio, when the take stays in the box, marked heard, until Send's upload lands.
+      if (keepAudio) void keepFieldTake(store, id, { key: r.key, ms: r.ms, heard: true }).then(() => showKept.current())
+      else {
+        void store.del('blobs', r.key)
+        if (fromKept) void forgetFieldTake(store, id, r.key).then(() => showKept.current())
+      }
       cb.current.onHeard?.({ ...h, ms: r.ms })
       if (h.text) {
         cb.current.onChange([latest.current.trim(), h.text].filter(Boolean).join(' '))
@@ -172,11 +190,12 @@ export function VoiceField({ store, id, label, value, onChange, placeholder, mul
     async function retry() {
       if (!live || !canSend) return
       const list = (await store.get<KeptTake[]>('kv', fieldTakesKey(id))) ?? []
-      if (first && list.length) cb.current.toast({ id: 'restored', text: cb.current.words.restored() })
+      if (first && list.some((t) => !t.heard)) cb.current.toast({ id: 'restored', text: cb.current.words.restored() })
       const wasFirst = first
       first = false
       let left = 0
       for (const t of list) {
+        if (t.heard) continue
         const blob = await store.get<Blob>('blobs', t.key)
         if (!blob) { await forgetFieldTake(store, id, t.key); continue }
         // A take kept because the transcriber was away is only retried when it answers: no toast storm.
@@ -184,7 +203,7 @@ export function VoiceField({ store, id, label, value, onChange, placeholder, mul
         if (!live) return
         if (!(await send({ ...t, blob }, true)) && !cb.current.onKept) left++
       }
-      if (live && left && !timer) timer = setTimeout(() => { timer = null; void retry() }, retryMs)
+      if (live && left && !timer && list.some((t) => !t.heard)) timer = setTimeout(() => { timer = null; void retry() }, retryMs)
     }
     later.current = () => { if (live && !timer) timer = setTimeout(() => { timer = null; void retry() }, retryMs) }
     void retry()
@@ -243,7 +262,20 @@ export function VoiceField({ store, id, label, value, onChange, placeholder, mul
   const held = hearing > 0
   const typed = (v: string) => { if (!held) onChange(v) }
   const boxState: MicState = mic.state === 'recording' || mic.state === 'opening' ? mic.state : held ? 'busy' : 'idle'
-  const waitingOnline = canSend && kept.length > 0
+  const waitingOnline = canSend && kept.some((t) => !t.heard)
+  /** Send: without keepAudio, the app's own; with it, the words and every take in the box, let go once it lands. */
+  async function sendNow() {
+    if (!onSend) return
+    if (!keepAudio) { onSend(); return }
+    const audio: SentAudio[] = kept.filter((t) => t.blob).map((t) => ({ key: t.key, blob: t.blob!, type: t.blob!.type, ms: t.ms }))
+    setSending(true)
+    try {
+      await onSend({ text: latest.current, audio })
+      for (const a of audio) { await store.del('blobs', a.key); await forgetFieldTake(store, id, a.key) }
+      await showKept.current()
+    } catch { /* not landed: every take stays on the device and in the box */ } finally { if (mounted.current) setSending(false) }
+  }
+  const hasAudio = keepAudio && kept.length > 0
   const inputCls = `vf-input${inputClassName ? ` ${inputClassName}` : ''}`
   const statusLine = !status ? null
     : mic.state === 'recording'
@@ -273,7 +305,7 @@ export function VoiceField({ store, id, label, value, onChange, placeholder, mul
         onTake={(r: Recorded) => void send(r, false)} disabled={disabled} busy={held} done={done} label={words.say(label)} keyHint={micKey}
         toast={toast} words={wordsIn} badge={!status} onState={setMic} />
       {onSend ? (
-        <button type="button" data-composer-send="" aria-label={sendLabel ?? words.send()} onClick={onSend} disabled={sendDisabled || held}
+        <button type="button" data-composer-send="" aria-label={sendLabel ?? words.send()} onClick={() => void sendNow()} disabled={(sendDisabled && !hasAudio) || held || sending}
           className={`vf-send${sendClassName ? ` ${sendClassName}` : ''}`}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" /></svg>
         </button>

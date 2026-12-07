@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.11 (2026-12-07)
+
+The voice field can keep the recording. Additive: nothing changes for an app until it passes `keepAudio`.
+
+- **voice-field:** `keepAudio` keeps each take with the words. A take that became words stays on the device, in the box with play and remove, and `onSend({ text, audio })` gets the words and every take in the box (`{ key, blob, type, ms }`). The takes are deleted once its promise resolves (the app's upload landed) and stay if it throws. A kept take alone enables Send. A take already written down is marked `heard` and never sent to the transcriber again. Without `keepAudio`, `onSend` is now called with no argument (it was handed the click event).
+- **voice-field:** `deviceVoiceStore(name?)`, the field's store in the browser's database, usable at once; `lazyVoiceStore(open)` underneath.
+
 ## 0.7.10 (2026-12-06)
 
 Fixes 0.7.9's Row clip regression. Update from 0.7.9 at once if an app scales `.ss-row-lead img`.
