@@ -38,6 +38,8 @@ export interface VoiceFieldWords {
   pause(): string
   remove(): string
   send(): string
+  /** The check under the words that sends the recording with them (attachRecording: 'ask'). */
+  attach(): string
 }
 
 export const defaultWords: VoiceFieldWords = {
@@ -64,6 +66,7 @@ export const defaultWords: VoiceFieldWords = {
   pause: () => 'Pause recording',
   remove: () => 'Remove recording',
   send: () => 'Send',
+  attach: () => 'Send the recording too',
 }
 
 /** The app's lines over the defaults. */

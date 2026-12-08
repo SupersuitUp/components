@@ -178,6 +178,129 @@ describe('keepAudio: the words and the recording go to Send together', () => {
   })
 })
 
+// SEND THE RECORDING TOO (attachRecording: 'ask', states 6 to 8, approved 2026-12-08): after a recording the box keeps
+// the take above the words with a "Send the recording too" check, ticked by default. Unticked, the take stays faded
+// and Send hands over the words only; the take then leaves the device. A reply only typed has no take and no check.
+describe("attachRecording: 'ask', the 'Send the recording too' check", () => {
+  const tapMic = (c: HTMLElement) => act(async () => { fireEvent.click(mic(c)) })
+  const giveTake = (key: string, ms: number) => (p: { onTake(r: { key: string; blob: Blob; ms: number }): void; busy?: boolean }) =>
+    <button type="button" data-voice-control="" data-rec-state={p.busy ? 'busy' : 'idle'} onClick={() => p.onTake({ key, blob: new Blob(['voice'], { type: 'audio/mp4' }), ms })} />
+  const check = (c: HTMLElement) => within(boxOf(c)).queryByRole('checkbox', { name: 'Send the recording too' }) as HTMLInputElement | null
+  const sendBtn = (c: HTMLElement) => within(boxOf(c)).getByRole('button', { name: 'Send' }) as HTMLButtonElement
+  const heard = async () => ({ text: 'It shows how one quiet button can replace a whole form.' })
+
+  it('6. recorded, recording attached: the take above the words, the check ticked, Send hands over words and audio', async () => {
+    const store = memoryStore()
+    await store.put('blobs', 'k12', new Blob(['voice'], { type: 'audio/mp4' }))
+    const onSend = vi.fn(async () => {})
+    const { container } = render(<Field store={store} attachRecording="ask" onSend={onSend} transcribe={heard} Mic={giveTake('k12', 12_000)} />)
+    await tapMic(container)
+    const box = boxOf(container)
+    const take = (await within(box).findByText('0:12')).closest('[data-saved-take]') as HTMLElement
+    const area = screen.getByRole('textbox') as HTMLTextAreaElement
+    expect(area.value).toBe('It shows how one quiet button can replace a whole form.')
+    // The take sits above the words.
+    expect(take.compareDocumentPosition(area) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(check(container)!.checked).toBe(true)
+    expect(take.closest('.vf-takes')!.hasAttribute('data-off')).toBe(false)
+    // The check sits under the words, before the mic and Send.
+    expect(area.compareDocumentPosition(check(container)!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(check(container)!.compareDocumentPosition(mic(container)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    await act(async () => { fireEvent.click(sendBtn(container)) })
+    expect(onSend).toHaveBeenCalledWith(expect.objectContaining({ text: 'It shows how one quiet button can replace a whole form.', audio: [expect.objectContaining({ key: 'k12', ms: 12_000 })] }))
+    expect(await store.get('blobs', 'k12')).toBeUndefined()
+  })
+
+  it('7. recorded, words only: unticked, the take stays faded and can be ticked back; Send hands over words only, then the take leaves the device', async () => {
+    const store = memoryStore()
+    await store.put('blobs', 'k12', new Blob(['voice'], { type: 'audio/mp4' }))
+    let landed!: () => void
+    const onSend = vi.fn(() => new Promise<void>((r) => { landed = r }))
+    const { container } = render(<Field store={store} attachRecording="ask" onSend={onSend} transcribe={heard} Mic={giveTake('k12', 12_000)} />)
+    await tapMic(container)
+    await within(boxOf(container)).findByText('0:12')
+    fireEvent.click(check(container)!)
+    expect(check(container)!.checked).toBe(false)
+    expect(boxOf(container).querySelector('.vf-takes')!.hasAttribute('data-off')).toBe(true)
+    // Ticked back, and off again.
+    fireEvent.click(check(container)!)
+    expect(boxOf(container).querySelector('.vf-takes')!.hasAttribute('data-off')).toBe(false)
+    fireEvent.click(check(container)!)
+    await act(async () => { fireEvent.click(sendBtn(container)) })
+    expect(onSend).toHaveBeenCalledWith({ text: 'It shows how one quiet button can replace a whole form.', audio: [] })
+    // Kept until the words landed, then let go.
+    expect(await store.get('blobs', 'k12')).toBeDefined()
+    await act(async () => { landed() })
+    expect(await store.get('blobs', 'k12')).toBeUndefined()
+    expect(await store.get('kv', fieldTakesKey('note'))).toBeUndefined()
+    expect(within(boxOf(container)).queryByRole('button', { name: 'Play recording' })).toBeNull()
+    expect(check(container)).toBeNull()
+  })
+
+  it('7. a words-only send that fails keeps the take, still faded', async () => {
+    const store = memoryStore()
+    await store.put('blobs', 'k3', new Blob(['voice'], { type: 'audio/webm' }))
+    const { container } = render(<Field store={store} attachRecording="ask" onSend={async () => { throw new Error('offline') }} transcribe={heard} Mic={giveTake('k3', 3000)} />)
+    await tapMic(container)
+    await within(boxOf(container)).findByText('0:03')
+    fireEvent.click(check(container)!)
+    await act(async () => { fireEvent.click(sendBtn(container)) })
+    expect(await store.get('blobs', 'k3')).toBeDefined()
+    expect(boxOf(container).querySelector('.vf-takes')!.hasAttribute('data-off')).toBe(true)
+  })
+
+  it('7. unticked with no words, Send waits: there is nothing to send', async () => {
+    const store = memoryStore()
+    await store.put('blobs', 'k5', new Blob(['voice'], { type: 'audio/webm' }))
+    const { container } = render(<Field store={store} attachRecording="ask" sendDisabled onSend={async () => {}} Mic={giveTake('k5', 5000)} />)
+    await tapMic(container)
+    await within(boxOf(container)).findByRole('button', { name: 'Play recording' })
+    expect(sendBtn(container).disabled).toBe(false)
+    fireEvent.click(check(container)!)
+    expect(sendBtn(container).disabled).toBe(true)
+  })
+
+  it('remove deletes the take and leaves the words; the check goes with it', async () => {
+    const store = memoryStore()
+    await store.put('blobs', 'k12', new Blob(['voice'], { type: 'audio/mp4' }))
+    const { container } = render(<Field store={store} attachRecording="ask" onSend={async () => {}} transcribe={heard} Mic={giveTake('k12', 12_000)} />)
+    await tapMic(container)
+    await act(async () => { fireEvent.click(await within(boxOf(container)).findByRole('button', { name: 'Remove recording' })) })
+    expect(await store.get('blobs', 'k12')).toBeUndefined()
+    expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('It shows how one quiet button can replace a whole form.')
+    expect(check(container)).toBeNull()
+  })
+
+  it('attachDefault={false} starts the check unticked', async () => {
+    const store = memoryStore()
+    await store.put('blobs', 'k2', new Blob(['voice'], { type: 'audio/mp4' }))
+    const { container } = render(<Field store={store} attachRecording="ask" attachDefault={false} onSend={async () => {}} transcribe={heard} Mic={giveTake('k2', 2000)} />)
+    await tapMic(container)
+    await within(boxOf(container)).findByText('0:02')
+    expect(check(container)!.checked).toBe(false)
+  })
+
+  it('8. typed, no recording: no take and no check', () => {
+    const { container } = render(<Field attachRecording="ask" initial="It shows how one quiet button can replace a whole form." onSend={() => {}} />)
+    expect(check(container)).toBeNull()
+    expect(boxOf(container).querySelector('[data-saved-take]')).toBeNull()
+  })
+
+  it('the check is a 44 px target and an unticked take is faded to 0.45', () => {
+    const rule = (sel: string) => css.slice(css.indexOf(`${sel} {`), css.indexOf('}', css.indexOf(`${sel} {`)))
+    expect(rule('.vf-attach')).toMatch(/min-height: 44px/)
+    expect(rule('.vf-takes[data-off] .vf-take')).toMatch(/opacity: 0.45/)
+  })
+
+  it('the check\'s words are the app\'s to replace', async () => {
+    const store = memoryStore()
+    await store.put('blobs', 'k1', new Blob(['voice'], { type: 'audio/mp4' }))
+    const { container } = render(<Field store={store} attachRecording="ask" words={{ attach: () => 'Include my voice' }} onSend={async () => {}} transcribe={heard} Mic={giveTake('k1', 1000)} />)
+    await tapMic(container)
+    expect(await within(boxOf(container)).findByRole('checkbox', { name: 'Include my voice' })).toBeInTheDocument()
+  })
+})
+
 // The look itself lives in styles.css: 44 px targets, both themes named, every colour a --vf-* variable.
 it('the stylesheet ships both themes and the 44 px targets the mockup names', () => {
   expect(css).toMatch(/\.vf-theme-dawn/)
