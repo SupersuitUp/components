@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.15 (2026-12-08)
+
+- **voice-field:** an unsent note came back for the next member who signed in on the same browser, words and kept recording ready to send under their name (SupersuitUp/cowitness#12). A field given `member` now keeps its draft and takes under that member's own id (`memberFieldId`), so another member opens an empty box. What was kept with no member named is shown to nobody and deleted. `forgetMemberDrafts(store, member)` deletes one member's drafts, takes and audio at sign-out and leaves everyone else's. Additive: a field without `member` is unchanged.
+
 ## 0.7.14 (2026-12-08)
 
 - **voice-field:** at 320 px the "Send the recording too" check pushed Send onto a row of its own, at the left of the box. The check now leaves room for the mic and Send and wraps its words instead, so all three stay on one row at every width. Found in the 320 px proof of the family template.

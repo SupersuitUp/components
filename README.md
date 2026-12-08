@@ -104,6 +104,7 @@ export function Note() {
 | --- | --- |
 | `store` | Required. Where drafts and recordings are kept (see "The store"). |
 | `id` | Required. Names this field's draft and kept recordings. Keep it stable across visits. |
+| `member` | Who is signed in. Their draft and kept recordings are theirs alone: another member opening the same field on the same device sees an empty box. What was kept with no member named is dropped. Call `forgetMemberDrafts(store, member)` at sign-out. An app with members always passes it. |
 | `label` | Required. The field's name, for a screen reader. The mic is "Say it: {label}". |
 | `value`, `onChange` | The words, controlled. |
 | `placeholder`, `multiline`, `rows`, `type`, `autoFocus` | As on any text field. `rows` opens a multiline box that many lines tall. |

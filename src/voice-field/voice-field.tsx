@@ -34,7 +34,7 @@ import { useEffect, useRef, useState, type ComponentType, type CSSProperties, ty
 import { Recorder, type MicReport, type MicState, type Recorded, type RecorderProps, type StartTake } from './recorder.js'
 import { clock } from './rules.js'
 import { SavedTake } from './saved-take.js'
-import { fieldDraftKey, fieldTakesKey, forgetFieldTake, keepFieldTake, newTakeKey, type KeptTake, type VoiceStore } from './store.js'
+import { dropField, fieldDraftKey, fieldTakesKey, forgetFieldTake, keepFieldTake, memberFieldId, newTakeKey, rememberMemberField, type KeptTake, type VoiceStore } from './store.js'
 import { voiceToast, type ToastFn } from './toast.js'
 import { wordsWith, type VoiceFieldWords } from './words.js'
 
@@ -60,6 +60,10 @@ export interface VoiceFieldProps {
   store: VoiceStore
   /** Names this field's draft and kept recordings. One id per field, stable across visits. */
   id: string
+  /** Who is signed in. Their draft and kept recordings are theirs alone: another member opening the same field on the
+   *  same device sees an empty box, and what was kept with no member named is dropped (nobody can prove whose it is).
+   *  forgetMemberDrafts(store, member) clears them at sign-out. An app with members always passes it. */
+  member?: string
   label: string; value: string; onChange(v: string): void; placeholder?: string; multiline?: boolean
   /** A multiline field that opens this many lines tall, and grows to twelve. */
   rows?: number; type?: 'text' | 'search' | 'email'
@@ -110,7 +114,14 @@ export interface VoiceFieldProps {
   retryMs?: number
 }
 
-export function VoiceField({ store, id, label, value, onChange, placeholder, multiline = false, rows, type = 'text', transcribe, onHeard, onKept, onHearing, disabled, persist = true, startTake, onSend, sendDisabled, sendLabel, keepAudio = false, attachRecording, attachDefault = true, leading, autoFocus, micKey, toast = voiceToast, words: wordsIn, reach = defaultReach, isUnreachable = () => true, newKey = newTakeKey, status = true, savedTakes = true, Mic = Recorder, className, inputClassName, sendClassName, labelClassName, retryMs = RETRY_MS }: VoiceFieldProps) {
+export function VoiceField({ store, id: fieldId, member, label, value, onChange, placeholder, multiline = false, rows, type = 'text', transcribe, onHeard, onKept, onHearing, disabled, persist = true, startTake, onSend, sendDisabled, sendLabel, keepAudio = false, attachRecording, attachDefault = true, leading, autoFocus, micKey, toast = voiceToast, words: wordsIn, reach = defaultReach, isUnreachable = () => true, newKey = newTakeKey, status = true, savedTakes = true, Mic = Recorder, className, inputClassName, sendClassName, labelClassName, retryMs = RETRY_MS }: VoiceFieldProps) {
+  // The id everything is kept under: the member's own (store.ts memberFieldId). The DOM ids use it too, which is harmless.
+  const id = memberFieldId(fieldId, member)
+  useEffect(() => {
+    if (!member) return
+    void rememberMemberField(store, member, fieldId)
+    void dropField(store, fieldId) // kept before members were named: shown to nobody, so not kept either
+  }, [store, member, fieldId])
   const words = wordsWith(wordsIn)
   const [hearing, setHearingState] = useState(0)
   const [done, setDone] = useState(false)
