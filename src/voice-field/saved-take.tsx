@@ -23,12 +23,12 @@ async function bars(blob: Blob, n: number): Promise<number[]> {
 }
 
 export function SavedTake({ blob, ms, words, onRemove }: { blob: Blob | undefined; ms: number; words: VoiceFieldWords; onRemove(): void }) {
-  const [heights, setHeights] = useState<number[]>(() => barsFromSamples([], 26))
+  const [heights, setHeights] = useState<number[]>(() => barsFromSamples([], 32))
   const [playing, setPlaying] = useState(false)
   const audio = useRef<HTMLAudioElement | null>(null)
   useEffect(() => {
     let live = true
-    if (blob) void bars(blob, 26).then((h) => { if (live) setHeights(h) })
+    if (blob) void bars(blob, 32).then((h) => { if (live) setHeights(h) })
     return () => { live = false }
   }, [blob])
   useEffect(() => () => {

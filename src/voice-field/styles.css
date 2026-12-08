@@ -143,10 +143,11 @@ textarea.vf-input[data-rows] { max-height: 308px; }
   background: color-mix(in srgb, var(--vf-line) 45%, var(--vf-field)); }
 .vf-play { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0;
   border-radius: 50%; cursor: pointer; background: var(--vf-filled); color: var(--vf-on-filled); }
-.vf-wave { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; height: 28px; }
-.vf-wave span { flex: 1; min-height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--vf-text) 38%, var(--vf-field)); }
-.vf-dur { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--vf-text); }
-.vf-remove { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0;
+/* The bubble's waveform (cowitness VoiceBubble): 32 bars of 3 px, 3 px apart, never stretched; the length follows them. */
+.vf-wave { flex: 0 1 auto; min-width: 0; overflow: hidden; display: flex; align-items: center; gap: 3px; height: 28px; }
+.vf-wave span { flex: 0 1 3px; min-width: 2px; min-height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--vf-text) 38%, var(--vf-field)); }
+.vf-dur { flex: none; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--vf-text); }
+.vf-remove { flex: none; margin-left: auto; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0;
   border-radius: 50%; cursor: pointer; background: transparent; color: var(--vf-mute); }
 
 /* ---------- send the recording too (attachRecording: 'ask', approved 2026-12-08) ---------- */
@@ -157,7 +158,7 @@ textarea.vf-input[data-rows] { max-height: 308px; }
 .vf-box[data-multiline] .vf-attach { margin-left: -8px; }
 .vf-attach-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
 .vf-attach-chip { display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 32px; padding: 6px 12px; border-radius: 16px;
-  background: var(--vf-card); box-shadow: inset 0 0 0 1px var(--vf-line); color: var(--vf-text); font-size: 14px; line-height: 1.2; }
+  background: var(--vf-card); box-shadow: inset 0 0 0 1px var(--vf-line); color: var(--vf-text); font-size: 14px; line-height: 1.2; white-space: nowrap; }
 .vf-attach-box { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 5px;
   box-shadow: inset 0 0 0 1.5px var(--vf-mute); color: transparent; }
 .vf-attach-input:checked + .vf-attach-chip .vf-attach-box { background: var(--vf-filled); box-shadow: none; color: var(--vf-on-filled); }
@@ -167,7 +168,15 @@ textarea.vf-input[data-rows] { max-height: 308px; }
    was squeezed to one word a line over the mic at 390 px. The check then holds the left and pushes the mic and Send right. */
 .vf-box[data-asking] .vf-status { order: 5; flex: 0 0 100%; min-height: 0; }
 .vf-box[data-asking] .vf-status:empty { display: none; }
-.vf-box[data-asking] .vf-attach { margin-right: auto; }
+.vf-box[data-asking] .vf-attach { margin-right: auto; max-width: none; }
+/* The check's words never break (the 0.7.19 review: "Send the recording / too" at 390 px, three lines at 320). The box
+   measures itself; where the check, the mic and Send do not fit one row, the check takes its own row and the mic and
+   Send sit on the right of the row under it. */
+.vf-box[data-asking] { container-type: inline-size; }
+@container (max-width: 299px) {
+  .vf-attach { flex-basis: 100%; }
+  .vf-attach ~ .vf-mic { margin-left: auto; }
+}
 
 /* ---------- toasts ---------- */
 .vf-toasts { position: fixed; left: 0; right: 0; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 50; display: flex; flex-direction: column;

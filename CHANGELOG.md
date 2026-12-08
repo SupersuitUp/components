@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.20 (2026-12-08)
+
+- **voice-field:** the take in the box draws the posted bubble's waveform: 32 bars of 3 px, 3 px apart, never stretched,
+  with the length in 15 px type right after them. Before, 26 bars stretched to fill the row and the take and the bubble
+  read as two different things.
+- **voice-field:** the "Send the recording too" check never breaks its words. It sits beside the mic and Send where they
+  fit one row; in a box too narrow for that it takes its own row, with the mic and Send on the right of the row under it.
+  At 390 px it read "Send the recording / too" with room to spare, and at 320 px it ran to three lines.
+
 ## 0.7.19 (2026-12-08)
 
 - **voice-field:** fixes #7. With "Send the recording too" showing, the status note ("Will send when you're back online", or the clock while a second take records) was squeezed into the gap between the check and the mic: at 390 px it wrapped one word a line and sat over the mic. While the check shows, the box carries `data-asking` and the note takes its own row under the mic and Send; the check holds the left and pushes them right.
