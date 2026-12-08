@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.13 (2026-12-08)
+
+The voice field can ask whether to send the recording (spec states 6 to 8, approved by Gary 2026-12-08). Additive: nothing changes for an app until it passes `attachRecording`.
+
+- **voice-field:** `attachRecording: 'ask'` keeps each take as `keepAudio` does and draws a "Send the recording too" check under the words while a take is in the box, ticked by default (`attachDefault`). Unticked, the take stays in the box faded (0.45) and can be ticked back, and Send hands the app `{ text, audio: [] }`; once that resolves the takes leave the device. A send that fails keeps them. A reply that was only typed has no take and no check. The words are `words.attach`. `keepAudio` is unchanged.
+- **voice-field:** the demo shows states 6 to 8.
+
 ## 0.7.12 (2026-12-07)
 
 - **voice-field:** under React StrictMode (every Next.js development build) a kept take never showed in the box: the field's mounted flag stayed false after StrictMode's second mount, so what it read back from the store was dropped. It is set again on mount (#6). Production builds were not affected.

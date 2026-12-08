@@ -25,6 +25,11 @@
 // not"): a take that became words stays on the device, shown in the box, and Send hands the app the words AND every
 // take in the box. Each take leaves the device only once the app's onSend resolves, which is the app saying its
 // upload landed; a send that throws keeps them. Off by default: a take is deleted once it became words.
+//
+// Send the recording too (attachRecording: 'ask', approved 2026-12-08): the takes are kept as with keepAudio, and a
+// "Send the recording too" check under the words, ticked by default (attachDefault), lets the person send the words
+// alone. Unticked, the takes stay in the box faded so they can be ticked back; Send hands the app the words with no
+// audio, and once that lands the takes leave the device, as a take that became words does without keepAudio.
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react'
 import { Recorder, type MicReport, type MicState, type Recorded, type RecorderProps, type StartTake } from './recorder.js'
 import { clock } from './rules.js'
@@ -75,6 +80,11 @@ export interface VoiceFieldProps {
   onSend?(sent?: VoiceSend): void | Promise<unknown>; sendDisabled?: boolean; sendLabel?: string
   /** Keep each recording with the words and hand both to onSend (above). Default false: a take is deleted once it became words. */
   keepAudio?: boolean
+  /** 'ask': keep each take as keepAudio does, and draw a "Send the recording too" check while a take is in the box.
+   *  Unticked, Send hands over the words only and the takes then leave the device. Default off. */
+  attachRecording?: 'ask'
+  /** Whether that check starts ticked. Default true. */
+  attachDefault?: boolean
   /** Drawn inside the box before the words (a search magnifier). */
   leading?: ReactNode
   autoFocus?: boolean
@@ -100,13 +110,16 @@ export interface VoiceFieldProps {
   retryMs?: number
 }
 
-export function VoiceField({ store, id, label, value, onChange, placeholder, multiline = false, rows, type = 'text', transcribe, onHeard, onKept, onHearing, disabled, persist = true, startTake, onSend, sendDisabled, sendLabel, keepAudio = false, leading, autoFocus, micKey, toast = voiceToast, words: wordsIn, reach = defaultReach, isUnreachable = () => true, newKey = newTakeKey, status = true, savedTakes = true, Mic = Recorder, className, inputClassName, sendClassName, labelClassName, retryMs = RETRY_MS }: VoiceFieldProps) {
+export function VoiceField({ store, id, label, value, onChange, placeholder, multiline = false, rows, type = 'text', transcribe, onHeard, onKept, onHearing, disabled, persist = true, startTake, onSend, sendDisabled, sendLabel, keepAudio = false, attachRecording, attachDefault = true, leading, autoFocus, micKey, toast = voiceToast, words: wordsIn, reach = defaultReach, isUnreachable = () => true, newKey = newTakeKey, status = true, savedTakes = true, Mic = Recorder, className, inputClassName, sendClassName, labelClassName, retryMs = RETRY_MS }: VoiceFieldProps) {
   const words = wordsWith(wordsIn)
   const [hearing, setHearingState] = useState(0)
   const [done, setDone] = useState(false)
   const [mic, setMic] = useState<MicReport>({ state: 'idle', sec: 0, tapped: false })
   const [kept, setKept] = useState<(KeptTake & { blob?: Blob })[]>([])
   const [sending, setSending] = useState(false)
+  const [attach, setAttach] = useState(attachDefault)
+  /** The takes are kept with the words: always with keepAudio, and with attachRecording until Send says otherwise. */
+  const keeps = keepAudio || attachRecording === 'ask'
   const latest = useRef(value)
   latest.current = value
   const cb = useRef({ onChange, onHeard, onKept, onHearing, transcribe, toast, words, reach, isUnreachable })
@@ -148,7 +161,7 @@ export function VoiceField({ store, id, label, value, onChange, placeholder, mul
       if ('refused' in h) { keep(r, fromKept, cb.current.words.refused(h.refused)); return false }
       // The transcriber has it: the words go in first, then the device's copy goes, unless the app keeps the
       // audio, when the take stays in the box, marked heard, until Send's upload lands.
-      if (keepAudio) void keepFieldTake(store, id, { key: r.key, ms: r.ms, heard: true }).then(() => showKept.current())
+      if (keeps) void keepFieldTake(store, id, { key: r.key, ms: r.ms, heard: true }).then(() => showKept.current())
       else {
         void store.del('blobs', r.key)
         if (fromKept) void forgetFieldTake(store, id, r.key).then(() => showKept.current())
@@ -263,19 +276,25 @@ export function VoiceField({ store, id, label, value, onChange, placeholder, mul
   const typed = (v: string) => { if (!held) onChange(v) }
   const boxState: MicState = mic.state === 'recording' || mic.state === 'opening' ? mic.state : held ? 'busy' : 'idle'
   const waitingOnline = canSend && kept.some((t) => !t.heard)
-  /** Send: without keepAudio, the app's own; with it, the words and every take in the box, let go once it lands. */
+  const asking = attachRecording === 'ask' && savedTakes && kept.length > 0
+  const attaching = keepAudio || (attachRecording === 'ask' && attach)
+  /** Send: without kept takes, the app's own; with them, the words and (when attached) every take in the box. The takes
+   *  in the box leave the device once it lands: sent ones because the app has them, unticked ones because the person
+   *  chose the words alone. */
   async function sendNow() {
     if (!onSend) return
-    if (!keepAudio) { onSend(); return }
-    const audio: SentAudio[] = kept.filter((t) => t.blob).map((t) => ({ key: t.key, blob: t.blob!, type: t.blob!.type, ms: t.ms }))
+    if (!keeps) { onSend(); return }
+    const inBox = kept.filter((t) => t.blob)
+    const audio: SentAudio[] = attaching ? inBox.map((t) => ({ key: t.key, blob: t.blob!, type: t.blob!.type, ms: t.ms })) : []
     setSending(true)
     try {
       await onSend({ text: latest.current, audio })
-      for (const a of audio) { await store.del('blobs', a.key); await forgetFieldTake(store, id, a.key) }
+      for (const t of inBox) { await store.del('blobs', t.key); await forgetFieldTake(store, id, t.key) }
       await showKept.current()
+      if (mounted.current) setAttach(attachDefault)
     } catch { /* not landed: every take stays on the device and in the box */ } finally { if (mounted.current) setSending(false) }
   }
-  const hasAudio = keepAudio && kept.length > 0
+  const hasAudio = attaching && kept.length > 0
   const inputCls = `vf-input${inputClassName ? ` ${inputClassName}` : ''}`
   const statusLine = !status ? null
     : mic.state === 'recording'
@@ -290,7 +309,7 @@ export function VoiceField({ store, id, label, value, onChange, placeholder, mul
       {leading}
       <label htmlFor={`vf-${id}`} style={visuallyHidden} className={`vf-label${labelClassName ? ` ${labelClassName}` : ''}`}>{label}</label>
       {savedTakes && kept.length ? (
-        <div className="vf-takes">
+        <div className="vf-takes" data-off={asking && !attach ? '' : undefined}>
           {kept.map((t) => <SavedTake key={t.key} blob={t.blob} ms={t.ms} words={words} onRemove={() => void remove(t.key)} />)}
         </div>
       ) : null}
@@ -299,6 +318,15 @@ export function VoiceField({ store, id, label, value, onChange, placeholder, mul
             data-rows={rows || undefined} style={rows ? { minHeight: `${rows * 1.5 + 1.25}rem` } : undefined} className={inputCls} />
         : <input id={`vf-${id}`} type={type} value={value} placeholder={placeholder} onChange={(e) => typed(e.target.value)} readOnly={held} aria-busy={held || undefined} className={inputCls} autoFocus={autoFocus}
             enterKeyHint={type === 'search' ? 'search' : undefined} autoComplete={type === 'search' ? 'off' : undefined} />}
+      {asking ? (
+        <label className="vf-attach">
+          <input type="checkbox" className="vf-attach-input" checked={attach} onChange={(e) => setAttach(e.target.checked)} />
+          <span className="vf-attach-chip">
+            <span className="vf-attach-box" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+            {words.attach()}
+          </span>
+        </label>
+      ) : null}
       {status ? <div className="vf-status" role="status" aria-live="polite">{statusLine}</div> : null}
       {status && held ? <div className="vf-progress" aria-hidden="true"><i /></div> : null}
       <Mic store={store} questionId={`field:${id}`} takeKey={newKey} startTake={startTake} size="inline"

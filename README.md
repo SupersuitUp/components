@@ -113,6 +113,8 @@ export function Note() {
 | `onHearing(bool)` | A take started or stopped being written down. |
 | `onSend`, `sendDisabled`, `sendLabel` | Draws Send inside the box. |
 | `keepAudio` | Keep each recording with the words. `onSend({ text, audio })` gets the words and every take in the box (`{ key, blob, type, ms }`); the takes leave the device once its promise resolves, and stay if it throws. Default `false`. |
+| `attachRecording` | `'ask'`: keep each take as `keepAudio` does, and draw a "Send the recording too" check under the words while a take is in the box (spec states 6 to 8). Ticked, Send gets the words and the takes; unticked, the takes stay in the box at 0.45 opacity and Send gets `{ text, audio: [] }`, after which the takes leave the device. Default off. |
+| `attachDefault` | Whether that check starts ticked. Default `true`. |
 | `persist` | Save typed words as they are typed. Default `true`. |
 | `disabled` | Disables the mic. |
 | `toast` | The app's own toast function, `({ id, text, tone, ms }) => void`. Default: the package's, shown by `<VoiceToasts />`. |

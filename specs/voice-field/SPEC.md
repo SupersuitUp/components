@@ -2,8 +2,8 @@
 
 One text box that can also be spoken. The words, the microphone and Send sit inside one box. Every recording stays on the device until it is safely turned into words.
 
-- **Approved:** by Gary, 2026-11-30.
-- **Mockup:** [approved-2026-11-30.png](approved-2026-11-30.png), from [its HTML source](approved-2026-11-30.html). It shows the five states in the Dawn theme and the night theme.
+- **Approved:** by Gary, 2026-11-30 (states 1 to 5). States 6 to 8, "Send the recording too", approved by Gary, 2026-12-08.
+- **Mockup:** [approved-2026-11-30.png](approved-2026-11-30.png), from [its HTML source](approved-2026-11-30.html). It shows the five states in the Dawn theme and the night theme. States 6 to 8 are in [approved-2026-12-08.png](approved-2026-12-08.png), from [its HTML source](approved-2026-12-08.html).
 - **React implementation:** [`src/voice-field/`](../../src/voice-field/), imported as `@supersuit/components/voice-field`.
 - **Conformance test:** [`test/voice-field/conformance.test.tsx`](../../test/voice-field/conformance.test.tsx). It renders every state below in both themes.
 
@@ -18,6 +18,9 @@ Any stack can build this component. Follow this page and the mockup. Where the t
 | 3 | Turning speech into words | The box is read-only. It says "Writing down what you said" and shows a thin progress line at its foot. Send waits. |
 | 4 | Words filled in | The heard words are added after what was typed. Send sits inside the box, beside the mic. |
 | 5 | Saved, not sent yet | A kept recording sits in the box: play, its waveform, its length and remove, over "Will send when you're back online". The empty text area shrinks under it. |
+| 6 | Recorded, recording attached | With `attachRecording: 'ask'`: the kept take (play, waveform, length, remove) sits above the words. Under the words, at the left of the foot row, a ticked "Send the recording too" check. The mic and Send stay at the right. Send posts the words and the recording together. |
+| 7 | Recorded, words only | The person unticked the check. The take stays in the box, faded to 45% opacity, and can be ticked back. Send posts just the words. |
+| 8 | Typed, no recording | Nothing was recorded, so there is no take and no check. The box is state 4. |
 
 ## Sizes
 
@@ -34,6 +37,8 @@ Any stack can build this component. Follow this page and the mockup. Where the t
 | Recording dot | 8 px |
 | Progress line | 3 px, 16 px in from each side, 7 px from the foot |
 | Kept recording waveform | 28 px tall, bars at least 3 px |
+| "Send the recording too" check | A 44 px tall target. The chip inside it is 32 px tall, radius 16 px, 14 px text; the box in it is 18 px, radius 5 px, filled with what you press when ticked |
+| An unticked take | opacity 0.45 |
 
 Every tap target is at least 44 px.
 
@@ -47,6 +52,7 @@ Every tap target is at least 44 px.
 - **Nothing said is lost.** Every second of a take is written to the device as it is recorded. A take is deleted only after the transcriber answered with its words. A refused or unreachable take is kept and sent again on the next open, when the network comes back, and every 15 seconds.
 - **No transcriber:** every take is kept in the box with play and remove.
 - **Keep the recording (`keepAudio`, added 2026-12-07; off by default).** A take that became words stays on the device, in the box with play and remove, and Send hands the app the words and every take in the box (audio, type, length). Each take is deleted only after the app confirms its upload; a send that fails keeps them. A kept take alone can be sent with no words. A take already written down is never sent to the transcriber again.
+- **Send the recording too (`attachRecording: 'ask'`, added 2026-12-08; off by default).** The field keeps each take as `keepAudio` does, and draws a "Send the recording too" check under the words while a take is in the box. The check starts ticked (`attachDefault`, default true). Ticked, Send hands the app the words and every take, exactly as `keepAudio`. Unticked, the takes stay in the box faded and Send hands the app the words with no audio; once that send lands, the takes are deleted from the device, as a take that became words is without `keepAudio`. A send that fails keeps them. Remove (the ✕) deletes one take and leaves the words. A reply that was only typed has no take, so it has no check. After a send that lands, the check goes back to its default. `keepAudio` still works on its own: it always attaches, with no check.
 - **The box is held while words are written down.** Typing waits until the words arrive.
 - **Typed words are saved as they are typed** (250 ms after the last key) and put back on the next open, with "Restored your unsent note". The words a screen opens with are not a draft. A clear deletes the draft at once.
 
@@ -71,6 +77,7 @@ Each sentence can be replaced by the app. These are the defaults.
 | Opening | Opening the microphone |
 | Writing down | Writing down what you said |
 | Under a kept take | Will send when you're back online |
+| The attach check | Send the recording too |
 | Buttons | Play recording, Pause recording, Remove recording, Send |
 
 ## Maison tokens

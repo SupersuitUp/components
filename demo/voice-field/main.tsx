@@ -1,4 +1,4 @@
-// The five approved states, live, in both themes: `npx vite demo/voice-field` to look, or build it and screenshot it.
+// The approved states (1 to 5 from 2026-11-30, 6 to 8 from 2026-12-08), live, in both themes: `npx vite demo/voice-field` to look, or build it and screenshot it.
 // Each state is driven with fakes (a microphone that opens at once, a transcriber that never answers, one that is
 // always away), so the page shows exactly the moment the mockup shows.
 import { useEffect, useRef, useState, type ReactElement } from 'react'
@@ -36,6 +36,20 @@ function Saved() {
   return store ? <VoiceField store={store} id="saved" label="Note" multiline value={v} onChange={setV} persist={false} toast={() => {}}
     transcribe={async () => { throw new Error('offline') }} reach={{ mark() {}, check: async () => false }} /> : null
 }
+// States 6 and 7: a take that became words, kept in the box with the "Send the recording too" check.
+const WORDS = 'It shows how one quiet button can replace a whole form. Worth trying on the expenses sheet.'
+function Attached({ ticked }: { ticked: boolean }) {
+  const [store, setStore] = useState<VoiceStore | null>(null)
+  const fid = ticked ? 'att' : 'off'
+  useEffect(() => {
+    const s = memoryStore()
+    const bytes = new Uint8Array(4000).map((_, i) => 128 + Math.round(100 * Math.sin(i / 29) * Math.abs(Math.sin(i / 310))))
+    void s.put('blobs', 'k', new Blob([bytes])).then(() => s.put('kv', fieldTakesKey(fid), [{ key: 'k', ms: 12_000, heard: true }])).then(() => setStore(s))
+  }, [fid])
+  const [v, setV] = useState(WORDS)
+  return store ? <VoiceField store={store} id={fid} label="Note" multiline value={v} onChange={setV} persist={false} toast={() => {}}
+    attachRecording="ask" attachDefault={ticked} onSend={async () => {}} transcribe={async () => ({ text: '' })} /> : null
+}
 function Plain({ initial, send, placeholder }: { initial: string; send?: boolean; placeholder?: string }) {
   const [v, setV] = useState(initial)
   return <VoiceField store={memoryStore()} id={`p${initial.length}`} label="Note" multiline value={v} onChange={setV} placeholder={placeholder} persist={false} toast={() => {}} onSend={send ? () => {} : undefined} autoFocus />
@@ -48,6 +62,9 @@ function Band({ theme }: { theme: string }) {
     ['3 Turning speech into words', <Writing />],
     ['4 Words filled in', <Plain initial="It shows how one quiet button can replace a whole form. Worth trying on the expenses sheet." send />],
     ['5 Saved, not sent yet', <Saved />],
+    ['6 Recorded, recording attached', <Attached ticked />],
+    ['7 Recorded, words only', <Attached ticked={false} />],
+    ['8 Typed, no recording', <Plain initial={WORDS} send />],
   ]
   return (
     <section className={theme} style={{ background: 'var(--vf-ground)', color: 'var(--vf-text)', padding: '24px 18px', fontFamily: 'var(--vf-font)' }}>
