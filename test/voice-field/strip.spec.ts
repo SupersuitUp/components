@@ -49,6 +49,17 @@ for (const width of WIDTHS) {
       expect(Math.abs(m.left - m.right)).toBeLessThanOrEqual(0.5)
     })
 
+    test('Send ends where the strip ends, and sits as far up from the box\'s bottom as the strip sits down from its top (the r3 review: Send overhung the strip by 8 px)', async ({ page }) => {
+      await open(page, width)
+      const m = await page.evaluate(() => {
+        const box = document.querySelector('.vf-box')!.getBoundingClientRect(), take = document.querySelector('.vf-take')!.getBoundingClientRect()
+        const send = document.querySelector('.vf-send')!.getBoundingClientRect()
+        return { takeRight: take.right, sendRight: send.right, top: take.top - box.top, bottom: box.bottom - send.bottom }
+      })
+      expect(Math.abs(m.sendRight - m.takeRight)).toBeLessThanOrEqual(0.5)
+      expect(Math.abs(m.bottom - m.top)).toBeLessThanOrEqual(0.5)
+    })
+
     test('the play button sits the same padding in from the strip on the left, top and bottom, at least 8 px', async ({ page }) => {
       await open(page, width)
       const p = await page.evaluate(() => {

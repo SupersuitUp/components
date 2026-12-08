@@ -5,7 +5,8 @@
 The 0.7.20 review of the recorded state in every app (Us, Day Ones, Cofounders): the strip sat left of the words, the
 play button touched its edge, and the waveform was short at 320 px and sparse at 1440 px.
 
-- **voice-field:** the kept take's strip starts where the words start and sits as far in from the box's right edge; the
+- **voice-field:** the kept take's strip starts where the words start and ends where Send ends, both 16 px in from the box's edges (multiline padding is now 12 px 16 px, was 12 px 8 px
+  8 px 16 px, so Send no longer sits 8 px from the corner); the
   "Send the recording too" chip starts where the words start too. Both sat 8 px left of the words.
 - **voice-field:** the play button sits 8 px in from the strip on the left, top and bottom (it was 6 px, tight to the edge).
 - **voice-field:** the waveform fills its row between play and the length at any width: as many 3 px bars, 3 px apart,

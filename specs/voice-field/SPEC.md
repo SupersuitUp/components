@@ -27,7 +27,7 @@ Any stack can build this component. Follow this page and the mockup. Where the t
 | Part | Size |
 | --- | --- |
 | Box corner radius | 18 px |
-| Box padding | 4 px 4 px 4 px 16 px on one line; 12 px 8 px 8 px 16 px multiline |
+| Box padding | 4 px 4 px 4 px 16 px on one line; 12 px 16 px multiline, so the strip, the words, the check and Send share one 16 px inset on both sides, and Send sits as far up from the bottom as the strip sits down from the top |
 | Text | 17 px on a 24 px line. Status text 14 px. The time 15 px, semibold, tabular figures. |
 | Text area | At least 44 px tall (48 px multiline, 24 px under a kept recording). Grows to 164 px, or 308 px when `rows` is set, then scrolls. |
 | Mic inside the box | 44 px circle, no fill until it records |
@@ -36,7 +36,7 @@ Any stack can build this component. Follow this page and the mockup. Where the t
 | Send | 44 px |
 | Recording dot | 8 px |
 | Progress line | 3 px, 16 px in from each side, 7 px from the foot |
-| Kept recording strip | starts where the words start (the box's 16 px inset) and ends as far in from the box's right edge; radius 14 px; 8 px padding on the left, top and bottom (4 px on the right, where remove's 44 px target has its own room), so the 44 px play button sits 8 px in |
+| Kept recording strip | starts where the words start (the box's 16 px inset) and ends where Send ends (the box's 16 px inset on the right); radius 14 px; 8 px padding on the left, top and bottom (4 px on the right, where remove's 44 px target has its own room), so the 44 px play button sits 8 px in |
 | Kept recording waveform | the posted bubble's bars: 28 px tall, bars of 3 px, 3 px apart, never stretched, and never shorter than 6 px, so a quiet stretch is a short bar, not a dot. It fills the row between play and the length: as many bars as fit (32 until the row is measured), centred so the room left over is split on both sides, each the tallest of the take's peaks in its stretch of the take (read at 256 points, then resampled to the row). The length in 15 px type right after them |
 | "Send the recording too" check | A 44 px tall target. The chip inside it is 32 px tall, radius 16 px, 14 px text; the box in it is 18 px, radius 5 px, filled with what you press when ticked |
 | An unticked take | opacity 0.45 |
