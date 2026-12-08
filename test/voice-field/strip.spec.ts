@@ -177,7 +177,9 @@ test('the remove cross mirrors play: its drawn mark sits 8 px in from the strip\
       const x = document.querySelector('.vf-remove svg')!.getBoundingClientRect(), target = document.querySelector('.vf-remove')!.getBoundingClientRect()
       return { left: play.left - s.left, right: s.right - (x.left + x.width * 19 / 24), target: target.width }
     })
-    expect(Math.abs(m.right - m.left), `${width} px`).toBeLessThanOrEqual(1)
+    // A circle's ink reads about 1 px in from its box at the edge, so the cross's mark ends 0.75 px further in than
+    // play's box starts, which measured equal to the eye in the confirming check (7.8 against 9.0 failed it).
+    expect(Math.abs(m.right - (m.left + 0.75)), `${width} px: ${m.right} against ${m.left}`).toBeLessThanOrEqual(0.5)
     expect(m.target).toBeGreaterThanOrEqual(44)
   }
 })
