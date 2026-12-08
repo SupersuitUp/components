@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.16 (2026-12-08)
+
+- **voice-field:** hands-free takes on a held microphone (SPEC, new behaviour line). `openMic()` asks for the microphone at once, inside the press, with the voice constraints (`MIC_CONSTRAINTS`); `heldMicTake(stream, { onChunk? })` is a `startTake` that records on that stream and never closes it, so a screen can record one take after another with no press for each (Co-witness's live witnessing session, which kept a second recorder of its own until now). Each take runs the same chunk loop as every take, and `onChunk` hands each second to a screen with its own resend store. Additive.
+- **voice-field:** now depends on `@supersuit/suggest-a-change` ^0.6.1, whose `recordStream` is the one chunk loop both take kinds run on. `startTake` is unchanged.
+
 ## 0.7.15 (2026-12-08)
 
 - **voice-field:** an unsent note came back for the next member who signed in on the same browser, words and kept recording ready to send under their name (SupersuitUp/cowitness#12). A field given `member` now keeps its draft and takes under that member's own id (`memberFieldId`), so another member opens an empty box. What was kept with no member named is shown to nobody and deleted. `forgetMemberDrafts(store, member)` deletes one member's drafts, takes and audio at sign-out and leaves everyone else's. Additive: a field without `member` is unchanged.
