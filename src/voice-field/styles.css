@@ -142,7 +142,8 @@ textarea.vf-input[data-rows] { max-height: 308px; }
 /* ---------- a recording kept on this device ---------- */
 /* The strip starts where the words start (the 0.7.20 review: it sat 8 px left of them) and ends where Send ends, as
    far in from the box's right edge as from its left. The play button sits 8 px in from the strip on the left, top and bottom. */
-.vf-takes { flex-basis: 100%; min-width: 0; display: flex; flex-direction: column; gap: 6px; margin: 0 0 2px; }
+/* The words' ink starts 16 px under the strip, as in the mockup (ruling after r6: 11.5 px). */
+.vf-takes { flex-basis: 100%; min-width: 0; display: flex; flex-direction: column; gap: 6px; margin: 0 0 6.5px; }
 .vf-box:not([data-multiline]) .vf-takes { margin: 0 0 2px 4px; }
 .vf-take { min-width: 0; display: flex; align-items: center; gap: 10px; padding: 8px 4px 8px 8px; border-radius: 14px;
   background: color-mix(in srgb, var(--vf-text) 9%, var(--vf-field)); }
@@ -158,9 +159,9 @@ textarea.vf-input[data-rows] { max-height: 308px; }
 .vf-wave { flex: 1 1 0; min-width: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 3px; height: 28px; }
 .vf-wave span { flex: none; width: 3px; min-height: 9px; border-radius: 2px; background: color-mix(in srgb, var(--vf-text) 38%, var(--vf-field)); }
 .vf-dur { flex: none; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--vf-text); }
-/* The cross sits at the right of its 44 px target, 8 px in from the strip as play sits 8 px in on the left (the r5
-   review: it sat 20 px in). */
-.vf-remove { flex: none; box-sizing: border-box; display: flex; align-items: center; justify-content: flex-end; width: 44px; height: 44px; padding: 0 4px 0 0; border: 0;
+/* The cross mirrors play: its drawn mark ends 8 px in from the strip's right end, as play's circle starts 8 px in on the
+   left; the 44 px target reaches into the strip's 4 px right padding, out past the cross (ruling after r6). */
+.vf-remove { flex: none; box-sizing: border-box; display: flex; align-items: center; justify-content: flex-end; width: 44px; height: 44px; padding: 0; border: 0;
   border-radius: 50%; cursor: pointer; background: transparent; color: var(--vf-mute); }
 
 /* ---------- send the recording too (attachRecording: 'ask', approved 2026-12-08) ---------- */

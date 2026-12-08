@@ -11,7 +11,7 @@ play button touched its edge, and the waveform was short at 320 px and sparse at
 - **voice-field:** the play button sits 8 px in from the strip on the left, top and bottom (it was 6 px, tight to the edge).
 - **voice-field:** the waveform fills its row between play and the length at any width: as many 3 px bars, 3 px apart,
   as fit, each the tallest of the take's peaks in its stretch (read at 256 points, resampled with `resampleBars`).
-  The bars are centred in their row, and a quiet stretch draws a 9 px bar, never a dot; remove's cross sits 8 px in from the strip's right, as play sits 8 px in on the left. It was 32 fixed bars, half of
+  The bars are centred in their row, and a quiet stretch draws a 9 px bar, never a dot; remove's drawn cross ends 8 px in from the strip's right, as play sits 8 px in on the left; the words' ink starts 16 px under the strip. It was 32 fixed bars, half of
   them hidden under 300 px. New export: `resampleBars(bars, n)`, `PEAK_READINGS`.
 - **voice-field:** in a box too narrow for the check, the mic and Send on one row (under 290 px inside; Send sits against the mic's 44 px target, so a 294 px box keeps one row), the box still
   takes one more row than at 390 px: the check on its own, the mic and Send right under it. Moving the mic and Send up

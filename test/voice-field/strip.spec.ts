@@ -147,6 +147,19 @@ test('the strip stands out from a cream field the apps use: at least 15 levels d
   expect(d).toBeGreaterThanOrEqual(15)
 })
 
+test('the words start 16 px under the strip, as in the mockup (ruling after r6: they sat 11.5 px under it)', async ({ page }) => {
+  for (const width of WIDTHS) {
+    await open(page, width)
+    const gap = await page.evaluate(() => {
+      const ta = document.querySelector('.vf-input') as HTMLElement, cs = getComputedStyle(ta)
+      // The ink starts below the line's top by the half-leading and the room above a capital (about 0.14 em).
+      const lead = (parseFloat(cs.lineHeight) - parseFloat(cs.fontSize)) / 2 + 0.14 * parseFloat(cs.fontSize)
+      return ta.getBoundingClientRect().top + parseFloat(cs.paddingTop) + lead - document.querySelector('.vf-take')!.getBoundingClientRect().bottom
+    })
+    expect(Math.abs(gap - 16), `${width} px: ${gap}`).toBeLessThanOrEqual(1)
+  }
+})
+
 test('a quiet stretch draws a short bar, never a dot: no bar under 0.3 of the tallest (the mockups\' shortest, the r5 review)', async ({ page }) => {
   for (const width of WIDTHS) {
     await open(page, width)
@@ -155,13 +168,14 @@ test('a quiet stretch draws a short bar, never a dot: no bar under 0.3 of the ta
   }
 })
 
-test('the remove cross sits as far in from the strip\'s right edge as play sits from its left (the r5 review: 20 px against 8)', async ({ page }) => {
+test('the remove cross mirrors play: its drawn mark sits 8 px in from the strip\'s right end, its 44 px target may overhang (ruling after r6)', async ({ page }) => {
   for (const width of WIDTHS) {
     await open(page, width)
     const m = await page.evaluate(() => {
       const s = document.querySelector('.vf-take')!.getBoundingClientRect(), play = document.querySelector('.vf-play')!.getBoundingClientRect()
+      // The drawn cross runs from 6 to 18 of the icon's 24 units, with a round cap of 1 unit past each end.
       const x = document.querySelector('.vf-remove svg')!.getBoundingClientRect(), target = document.querySelector('.vf-remove')!.getBoundingClientRect()
-      return { left: play.left - s.left, right: s.right - x.right, target: target.width }
+      return { left: play.left - s.left, right: s.right - (x.left + x.width * 19 / 24), target: target.width }
     })
     expect(Math.abs(m.right - m.left), `${width} px`).toBeLessThanOrEqual(1)
     expect(m.target).toBeGreaterThanOrEqual(44)
