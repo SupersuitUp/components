@@ -7,7 +7,7 @@ One text box that can also be spoken. The words, the microphone and Send sit ins
 - **React implementation:** [`src/voice-field/`](../../src/voice-field/), imported as `@supersuit/components/voice-field`.
 - **Conformance test:** [`test/voice-field/conformance.test.tsx`](../../test/voice-field/conformance.test.tsx). It renders every state below in both themes.
 
-Any stack can build this component. Follow this page and the mockup. Where the two disagree, the mockup wins, and this page is fixed.
+Any stack can build this component. Follow this page and the mockup. Where the two disagree, the mockup wins, and this page is fixed. One exception, from the 0.7.20 review (2026-12-08): the kept recording's strip and the check start where the words start, as the Sizes table says, though the 2026-12-08 mockup draws them 8 px left of the words.
 
 ## States
 
@@ -27,7 +27,7 @@ Any stack can build this component. Follow this page and the mockup. Where the t
 | Part | Size |
 | --- | --- |
 | Box corner radius | 18 px |
-| Box padding | 4 px 4 px 4 px 16 px on one line; 12 px 8 px 8 px 16 px multiline |
+| Box padding | 4 px 4 px 4 px 16 px on one line; 12 px 16 px multiline, so the strip, the words, the check and Send share one 16 px inset on both sides, and Send sits as far up from the bottom as the strip sits down from the top |
 | Text | 17 px on a 24 px line. Status text 14 px. The time 15 px, semibold, tabular figures. |
 | Text area | At least 44 px tall (48 px multiline, 24 px under a kept recording). Grows to 164 px, or 308 px when `rows` is set, then scrolls. |
 | Mic inside the box | 44 px circle, no fill until it records |
@@ -36,10 +36,11 @@ Any stack can build this component. Follow this page and the mockup. Where the t
 | Send | 44 px |
 | Recording dot | 8 px |
 | Progress line | 3 px, 16 px in from each side, 7 px from the foot |
-| Kept recording waveform | the posted bubble's: 28 px tall, 32 bars of 3 px, 3 px apart, never stretched; the length in 15 px type after them |
+| Kept recording strip | starts where the words start (the box's 16 px inset) and ends where Send ends (the box's 16 px inset on the right); radius 14 px; 8 px padding on the left, top and bottom (4 px on the right, where remove's 44 px target has its own room), so the 44 px play button sits 8 px in, and remove's drawn cross ends 8 px in from the strip's right end, mirroring play; the words' ink starts 16 px under the strip; its fill is the text colour at 9% over the field, so it stands out from a cream field with a pale line |
+| Kept recording waveform | the posted bubble's bars: 28 px tall, bars of 3 px, 3 px apart, never stretched, and never shorter than 9 px (about 0.3 of the tallest, as in the mockups), so a quiet stretch is a short bar, not a dot. It fills the row between play and the length: as many bars as fit (32 until the row is measured), centred so the room left over is split on both sides, each the tallest of the take's peaks in its stretch of the take (read at 256 points, then resampled to the row). The length in 15 px type right after them |
 | "Send the recording too" check | A 44 px tall target. The chip inside it is 32 px tall, radius 16 px, 14 px text; the box in it is 18 px, radius 5 px, filled with what you press when ticked |
 | An unticked take | opacity 0.45 |
-| The attach check where the row is narrow | its words never wrap; where the check, the mic and Send do not fit one row (box under 300 px inside), the check takes its own row and the mic and Send sit on the right of the row under it |
+| The attach check where the row is narrow | its words never wrap, and its chip starts where the words start. Where the check, the mic and Send do not fit one row (box under 290 px inside; Send sits against the mic's target, so a 294 px box keeps one row), the check takes its own row and the mic and Send sit on the right of the row under it. The words always keep the full width |
 
 Every tap target is at least 44 px.
 

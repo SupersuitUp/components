@@ -65,7 +65,9 @@
   background: var(--vf-field); color: var(--vf-text); font-family: var(--vf-font);
   box-shadow: inset 0 0 0 1px var(--vf-border);
 }
-.vf-box[data-multiline] { padding: 12px 8px 8px 16px; }
+/* One inset all round the words' block: 16 px on both sides, so the strip, the words, the check and Send line up on the
+   left and on the right, and 12 px top and bottom (the r3 review: Send overhung the strip and sat 8 px from the corner). */
+.vf-box[data-multiline] { padding: 12px 16px; }
 .vf-box:focus-within { box-shadow: inset 0 0 0 2px var(--vf-accent); }
 .vf-box[data-state="recording"], .vf-box[data-state="opening"] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--vf-rec) 55%, var(--vf-field)); }
 
@@ -138,16 +140,28 @@ textarea.vf-input[data-rows] { max-height: 308px; }
 .vf-send:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 2px; }
 
 /* ---------- a recording kept on this device ---------- */
-.vf-takes { flex-basis: 100%; min-width: 0; display: flex; flex-direction: column; gap: 6px; margin: 0 0 2px -8px; }
-.vf-take { min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px 2px 6px 6px; border-radius: 14px;
-  background: color-mix(in srgb, var(--vf-line) 45%, var(--vf-field)); }
+/* The strip starts where the words start (the 0.7.20 review: it sat 8 px left of them) and ends where Send ends, as
+   far in from the box's right edge as from its left. The play button sits 8 px in from the strip on the left, top and bottom. */
+/* The words' ink starts 16 px under the strip, as in the mockup (ruling after r6: 11.5 px). */
+.vf-takes { flex-basis: 100%; min-width: 0; display: flex; flex-direction: column; gap: 6px; margin: 0 0 6.5px; }
+.vf-box:not([data-multiline]) .vf-takes { margin: 0 0 2px 4px; }
+.vf-take { min-width: 0; display: flex; align-items: center; gap: 10px; padding: 8px 4px 8px 8px; border-radius: 14px;
+  background: color-mix(in srgb, var(--vf-text) 9%, var(--vf-field)); }
+/* The strip is tinted from the text colour, not the hairline: an app whose field is its page's cream and whose line is
+   pale drew the strip 5 to 9 levels off the field (the r4 review), and it nearly vanished. */
 .vf-play { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0;
   border-radius: 50%; cursor: pointer; background: var(--vf-filled); color: var(--vf-on-filled); }
-/* The bubble's waveform (cowitness VoiceBubble): 32 bars of 3 px, 3 px apart, never stretched; the length follows them. */
-.vf-wave { flex: 0 1 auto; min-width: 0; overflow: hidden; display: flex; align-items: center; gap: 3px; height: 28px; }
-.vf-wave span { flex: 0 1 3px; min-width: 2px; min-height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--vf-text) 38%, var(--vf-field)); }
+/* The bubble's waveform (cowitness VoiceBubble): bars of 3 px, 3 px apart, never stretched. The waveform takes the
+   row between play and the length, and draws as many bars as fit it, resampled from the take's own peaks. */
+/* The room left after the last whole bar is split on both sides, so play-to-bars and bars-to-length read the same.
+   A quiet stretch draws a 9 px bar, about 0.3 of the tallest as in the mockups, never a dot (the r5 review: 6 px read as
+   a dotted line across a 1440 px row). */
+.vf-wave { flex: 1 1 0; min-width: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 3px; height: 28px; }
+.vf-wave span { flex: none; width: 3px; min-height: 9px; border-radius: 2px; background: color-mix(in srgb, var(--vf-text) 38%, var(--vf-field)); }
 .vf-dur { flex: none; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--vf-text); }
-.vf-remove { flex: none; margin-left: auto; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0;
+/* The cross mirrors play: its drawn mark ends 8.75 px in from the strip's right end, level with where play's circle ink
+   starts on the left (its box is 8 px in); the 44 px target reaches into the strip's right padding (ruling after r6). */
+.vf-remove { flex: none; box-sizing: border-box; display: flex; align-items: center; justify-content: flex-end; width: 44px; height: 44px; padding: 0 1px 0 0; border: 0;
   border-radius: 50%; cursor: pointer; background: transparent; color: var(--vf-mute); }
 
 /* ---------- send the recording too (attachRecording: 'ask', approved 2026-12-08) ---------- */
@@ -155,7 +169,6 @@ textarea.vf-input[data-rows] { max-height: 308px; }
    It leaves 104 px for the mic and Send (two 44 px targets and the gaps), so at 320 px its words wrap
    and the mic and Send stay on its row. A flex row breaks on content width before it shrinks anything. */
 .vf-attach { position: relative; flex: none; max-width: calc(100% - 104px); display: flex; align-items: center; min-height: 44px; cursor: pointer; user-select: none; }
-.vf-box[data-multiline] .vf-attach { margin-left: -8px; }
 .vf-attach-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
 .vf-attach-chip { display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 32px; padding: 6px 12px; border-radius: 16px;
   background: var(--vf-card); box-shadow: inset 0 0 0 1px var(--vf-line); color: var(--vf-text); font-size: 14px; line-height: 1.2; white-space: nowrap; }
@@ -170,13 +183,16 @@ textarea.vf-input[data-rows] { max-height: 308px; }
 .vf-box[data-asking] .vf-status:empty { display: none; }
 .vf-box[data-asking] .vf-attach { margin-right: auto; max-width: none; }
 /* The check's words never break (the 0.7.19 review: "Send the recording / too" at 390 px, three lines at 320). The box
-   measures itself; where the check, the mic and Send do not fit one row, the check takes its own row and the mic and
-   Send sit on the right of the row under it. */
+   measures itself; where the check, the mic and Send do not fit one row (under 290 px inside), the check takes its own
+   row and the mic and Send sit on the right of the row under it. The words keep the full width: moving the mic and Send
+   up beside them was tried for the 0.7.20 review and squeezed a reply to five lines at 320 px. */
 .vf-box[data-asking] { container-type: inline-size; }
-@container (max-width: 299px) {
+/* Send sits against the mic's 44 px target with no gap (the mic's icon has its own room inside it), so the row fits a
+   294 px box (the family moment reply at 390 px, the r4 review): 198 px check + 4 + 44 + 44. */
+.vf-box[data-asking] .vf-mic + .vf-send { margin-left: -4px; }
+@container (max-width: 289px) {
   .vf-attach { flex-basis: 100%; }
   .vf-attach ~ .vf-mic { margin-left: auto; }
-  .vf-wave span:nth-child(even) { display: none; }
 }
 
 /* ---------- toasts ---------- */

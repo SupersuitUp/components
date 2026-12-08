@@ -321,12 +321,11 @@ describe("attachRecording: 'ask', the 'Send the recording too' check", () => {
     expect(rule('.vf-attach-chip')).toMatch(/white-space: nowrap/)
     expect(rule('.vf-box[data-asking]')).toMatch(/container-type: inline-size/)
     expect(rule('.vf-box[data-asking] .vf-attach')).toMatch(/max-width: none/)
-    const narrow = css.indexOf('@container (max-width: 299px)')
+    const narrow = css.indexOf('@container (max-width: 289px)')
     expect(narrow).toBeGreaterThan(-1)
     expect(rule('.vf-attach', narrow)).toMatch(/flex-basis: 100%/)
     expect(rule('.vf-attach ~ .vf-mic', narrow)).toMatch(/margin-left: auto/)
-    // In that narrow box the take's waveform draws every other bar, so it shows whole bars instead of clipping mid-row.
-    expect(rule('.vf-wave span:nth-child(even)', narrow)).toMatch(/display: none/)
+    // The layout itself is measured in a real browser at 320, 390 and 1440 px: test/voice-field/strip.spec.ts.
   })
 
   it('the check\'s words are the app\'s to replace', async () => {
@@ -359,7 +358,7 @@ describe('a take in the box looks like the bubble it posts as', () => {
   const giveTake = (key: string, ms: number) => (p: { onTake(r: { key: string; blob: Blob; ms: number }): void }) =>
     <button type="button" data-voice-control="" onClick={() => p.onTake({ key, blob: new Blob(['voice'], { type: 'audio/webm' }), ms })} />
   const heard = async () => ({ text: 'Words.' })
-  it('draws 32 fixed bars, not stretched ones', async () => {
+  it('draws 3 px bars, never stretched, 32 of them until the row is measured', async () => {
     const store = memoryStore()
     await store.put('blobs', 'k9', new Blob(['voice'], { type: 'audio/webm' }))
     const { container } = render(<Field store={store} attachRecording="ask" onSend={async () => {}} transcribe={heard} Mic={giveTake('k9', 4000)} />)
@@ -367,12 +366,11 @@ describe('a take in the box looks like the bubble it posts as', () => {
     await within(boxOf(container)).findByText('0:04')
     expect(boxOf(container).querySelectorAll('.vf-wave > span')).toHaveLength(32)
     expect(rule('.vf-wave span')).not.toMatch(/flex: 1/)
-    expect(rule('.vf-wave span')).toMatch(/flex: 0 1 3px/)
+    expect(rule('.vf-wave span')).toMatch(/flex: none; width: 3px/)
     expect(rule('.vf-wave')).toMatch(/gap: 3px/)
     expect(rule('.vf-dur')).toMatch(/font-size: 15px/)
-    expect(rule('.vf-remove')).toMatch(/margin-left: auto/)
-    // Fixed bars give the waveform a real minimum width; the row must still never run past the box at 320 px, so the
-    // takes and the take may shrink below it and the waveform clips instead.
+    // The row decides how many bars draw (strip.spec.ts measures it filled at 320 and 1440 px); the row must still
+    // never run past the box, so the takes and the take may shrink.
     expect(rule('.vf-takes')).toMatch(/min-width: 0/)
     expect(rule('.vf-take')).toMatch(/min-width: 0/)
   })

@@ -3,7 +3,7 @@
 // runs, and remove. Every target is 44 px. The waveform is read from the audio when the browser can decode it,
 // else from its bytes, so one recording always draws the same shape.
 import { useEffect, useRef, useState } from 'react'
-import { barsFromSamples, clock } from './rules.js'
+import { barsFromSamples, clock, PEAK_READINGS, resampleBars } from './rules.js'
 import type { VoiceFieldWords } from './words.js'
 
 async function bars(blob: Blob, n: number): Promise<number[]> {
@@ -22,15 +22,31 @@ async function bars(blob: Blob, n: number): Promise<number[]> {
   } catch { return barsFromSamples([], n) }
 }
 
+/** Bars that fit a row `width` px wide: 3 px each, 3 px apart. */
+const fit = (width: number) => Math.max(1, Math.floor((width + 3) / 6))
+
 export function SavedTake({ blob, ms, words, onRemove }: { blob: Blob | undefined; ms: number; words: VoiceFieldWords; onRemove(): void }) {
-  const [heights, setHeights] = useState<number[]>(() => barsFromSamples([], 32))
+  // The take is read once at PEAK_READINGS; the row's width decides how many bars draw (32 until it is measured).
+  const [peaks, setPeaks] = useState<number[]>(() => barsFromSamples([], PEAK_READINGS))
+  const [count, setCount] = useState(32)
+  const heights = resampleBars(peaks, count)
+  const wave = useRef<HTMLSpanElement | null>(null)
   const [playing, setPlaying] = useState(false)
   const audio = useRef<HTMLAudioElement | null>(null)
   useEffect(() => {
     let live = true
-    if (blob) void bars(blob, 32).then((h) => { if (live) setHeights(h) })
+    if (blob) void bars(blob, PEAK_READINGS).then((h) => { if (live) setPeaks(h) })
     return () => { live = false }
   }, [blob])
+  useEffect(() => {
+    const el = wave.current
+    if (!el || typeof ResizeObserver !== 'function') return
+    const read = () => { const w = el.getBoundingClientRect().width; if (w > 0) setCount(fit(w)) }
+    read()
+    const ro = new ResizeObserver(read)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   useEffect(() => () => {
     const a = audio.current
     if (a) { a.pause(); if (a.src.startsWith('blob:')) URL.revokeObjectURL(a.src) }
@@ -51,7 +67,7 @@ export function SavedTake({ blob, ms, words, onRemove }: { blob: Blob | undefine
           ? <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg>
           : <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5v15l12-7.5z" fill="currentColor" /></svg>}
       </button>
-      <span className="vf-wave" aria-hidden="true">{heights.map((h, i) => <span key={i} style={{ height: `${Math.round(h * 100)}%` }} />)}</span>
+      <span ref={wave} className="vf-wave" aria-hidden="true">{heights.map((h, i) => <span key={i} style={{ height: `${Math.round(h * 100)}%` }} />)}</span>
       <span className="vf-dur">{clock(ms / 1000)}</span>
       <button type="button" className="vf-remove" aria-label={words.remove()} onClick={onRemove}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>

@@ -57,3 +57,21 @@ export function barsFromSamples(samples: ArrayLike<number>, n = 26): number[] {
   const top = Math.max(...raw) || 1
   return raw.map((v) => Math.max(0.12, Math.min(1, v / top)))
 }
+
+/** The kept take's waveform as `n` bars, from a finer reading (`barsFromSamples` at `PEAK_READINGS`): each bar is the
+ *  tallest reading in its stretch of the take, so a narrow row keeps every peak and a wide one follows the shape.
+ *  The row decides `n` (as many 3 px bars, 3 px apart, as fit); the bars are never stretched. */
+export function resampleBars(bars: ArrayLike<number>, n: number): number[] {
+  const len = bars.length
+  if (!len || n < 1) return Array.from({ length: Math.max(0, n) }, () => 0.12)
+  return Array.from({ length: n }, (_, i) => {
+    const from = Math.min(len - 1, Math.floor((i * len) / n))
+    const to = Math.max(from + 1, Math.floor(((i + 1) * len) / n))
+    let peak = 0
+    for (let j = from; j < Math.min(len, to); j++) peak = Math.max(peak, bars[j])
+    return peak
+  })
+}
+
+/** How finely a kept take is read before its bars are fitted to the row: enough for a 1440 px row (about 220 bars). */
+export const PEAK_READINGS = 256

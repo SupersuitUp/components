@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.7.21 (2026-12-08)
+
+The 0.7.20 review of the recorded state in every app (Us, Day Ones, Cofounders): the strip sat left of the words, the
+play button touched its edge, and the waveform was short at 320 px and sparse at 1440 px.
+
+- **voice-field:** the kept take's strip starts where the words start and ends where Send ends, both 16 px in from the box's edges (multiline padding is now 12 px 16 px, was 12 px 8 px
+  8 px 16 px, so Send no longer sits 8 px from the corner); the
+  "Send the recording too" chip starts where the words start too. Both sat 8 px left of the words.
+- **voice-field:** the play button sits 8 px in from the strip on the left, top and bottom (it was 6 px, tight to the edge).
+- **voice-field:** the waveform fills its row between play and the length at any width: as many 3 px bars, 3 px apart,
+  as fit, each the tallest of the take's peaks in its stretch (read at 256 points, resampled with `resampleBars`).
+  The bars are centred in their row, and a quiet stretch draws a 9 px bar, never a dot; remove's drawn cross ends 8 px in from the strip's right, as play sits 8 px in on the left; the words' ink starts 16 px under the strip. It was 32 fixed bars, half of
+  them hidden under 300 px. New export: `resampleBars(bars, n)`, `PEAK_READINGS`.
+- **voice-field:** in a box too narrow for the check, the mic and Send on one row (under 290 px inside; Send sits against the mic's 44 px target, so a 294 px box keeps one row), the box still
+  takes one more row than at 390 px: the check on its own, the mic and Send right under it. Moving the mic and Send up
+  beside the words was tried and squeezed a reply to five lines at 320 px; fitting one row needs shorter default words
+  or a smaller chip, which is a design call (filed).
+- Measured in a real browser at 320, 390 and 1440 px, in Chromium and WebKit: `npm run check:layout`
+  (test/voice-field/strip.spec.ts).
+
 ## 0.7.20 (2026-12-08)
 
 - **voice-field:** the take in the box draws the posted bubble's waveform: 32 bars of 3 px, 3 px apart, never stretched,
