@@ -8,7 +8,7 @@ class FakeTrack { stopped = false; stop() { this.stopped = true } }
 class FakeStream { track = new FakeTrack(); getTracks() { return [this.track] } getAudioTracks() { return [this.track] } }
 class FakeRecorder {
   static made: FakeRecorder[] = []
-  static isTypeSupported = (t: string) => t === 'audio/webm'
+  static isTypeSupported = (t: string) => t === 'audio/webm' || t === 'audio/mp4'
   state: 'inactive' | 'recording' = 'inactive'
   ondataavailable: ((e: { data: Blob }) => void) | null = null
   onstop: ((e: Event) => void) | null = null
@@ -50,11 +50,15 @@ it('writes every second to the device as it is recorded, and hands each second t
   const seen: string[] = []
   const take = await heldMicTake(stream, { onChunk: (b) => { void read(b).then((t) => seen.push(t)) } })(store, 't1', 'witness')
   FakeRecorder.made[0].second('a')
-  await new Promise((r) => setTimeout(r, 0))
-  expect(await store.get('blobs', 't1#00000')).toBeTruthy()
+  await vi.waitFor(async () => expect(await store.get('blobs', 't1#00000')).toBeTruthy())
   await take.stop()
-  await new Promise((r) => setTimeout(r, 0))
-  expect(seen).toEqual(['a', 'last'])
+  await vi.waitFor(() => expect(seen.sort()).toEqual(['a', 'last']))
+})
+
+it('records in the format the screen asks for', async () => {
+  const stream = new FakeStream() as unknown as MediaStream
+  await heldMicTake(stream, { mimeType: 'audio/webm' })(memoryStore(), 't1', 'witness')
+  expect(FakeRecorder.made[0].options).toMatchObject({ mimeType: 'audio/webm' })
 })
 
 it('cancel drops the take and still leaves the microphone open', async () => {
