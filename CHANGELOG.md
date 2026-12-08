@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.14 (2026-12-08)
+
+- **voice-field:** at 320 px the "Send the recording too" check pushed Send onto a row of its own, at the left of the box. The check now leaves room for the mic and Send and wraps its words instead, so all three stay on one row at every width. Found in the 320 px proof of the family template.
+
 ## 0.7.13 (2026-12-08)
 
 The voice field can ask whether to send the recording (spec states 6 to 8, approved by Gary 2026-12-08). Additive: nothing changes for an app until it passes `attachRecording`.
