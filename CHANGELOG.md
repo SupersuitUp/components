@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.19 (2026-12-08)
+
+- **voice-field:** fixes #7. With "Send the recording too" showing, the status note ("Will send when you're back online", or the clock while a second take records) was squeezed into the gap between the check and the mic: at 390 px it wrapped one word a line and sat over the mic. While the check shows, the box carries `data-asking` and the note takes its own row under the mic and Send; the check holds the left and pushes them right.
+
 ## 0.7.18 (2026-12-08)
 
 - **voice-field:** a held-microphone take whose recorder the phone already ended by itself (a call, the app put away), or that errors instead of stopping, still answers `stop()` at once with what was recorded, never a wait. Found moving Co-witness's witnessing session onto `heldMicTake`, whose Next must never hang.

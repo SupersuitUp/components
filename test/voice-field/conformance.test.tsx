@@ -292,6 +292,27 @@ describe("attachRecording: 'ask', the 'Send the recording too' check", () => {
     expect(rule('.vf-takes[data-off] .vf-take')).toMatch(/opacity: 0.45/)
   })
 
+  // components#7: at 390 px the waiting note ("Will send when you're back online") sat squeezed between the check and
+  // the mic, one word a line, over the mic. While the check shows, the note takes its own row under the controls.
+  it('while the check shows, the status note takes its own row under the mic and Send, never the gap beside the check', async () => {
+    const store = memoryStore()
+    await store.put('blobs', 'k4', new Blob(['voice'], { type: 'audio/webm' }))
+    const { container } = render(<Field store={store} attachRecording="ask" onSend={async () => {}} transcribe={heard} Mic={giveTake('k4', 4000)} />)
+    await tapMic(container)
+    await within(boxOf(container)).findByText('0:04')
+    expect(boxOf(container).hasAttribute('data-asking')).toBe(true)
+    const rule = (sel: string) => css.slice(css.indexOf(`${sel} {`), css.indexOf('}', css.indexOf(`${sel} {`)))
+    expect(rule('.vf-box[data-asking] .vf-status')).toMatch(/order: 5/)
+    expect(rule('.vf-box[data-asking] .vf-status')).toMatch(/flex: 0 0 100%/)
+    expect(rule('.vf-box[data-asking] .vf-status:empty')).toMatch(/display: none/)
+    expect(rule('.vf-box[data-asking] .vf-attach')).toMatch(/margin-right: auto/)
+  })
+
+  it('with no check the box carries no asking mark, so the status keeps its place beside the mic', () => {
+    const { container } = render(<Field attachRecording="ask" initial="typed" onSend={() => {}} />)
+    expect(boxOf(container).hasAttribute('data-asking')).toBe(false)
+  })
+
   it('at 320 px the check gives up width and wraps its words, so the mic and Send stay on its row', () => {
     const rule = (sel: string) => css.slice(css.indexOf(`${sel} {`), css.indexOf('}', css.indexOf(`${sel} {`)))
     expect(rule('.vf-attach')).toMatch(/max-width: calc\(100% - 104px\)/)
