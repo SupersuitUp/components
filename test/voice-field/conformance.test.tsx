@@ -321,7 +321,7 @@ describe("attachRecording: 'ask', the 'Send the recording too' check", () => {
     expect(rule('.vf-attach-chip')).toMatch(/white-space: nowrap/)
     expect(rule('.vf-box[data-asking]')).toMatch(/container-type: inline-size/)
     expect(rule('.vf-box[data-asking] .vf-attach')).toMatch(/max-width: none/)
-    const narrow = css.indexOf('@container (max-width: 299px)')
+    const narrow = css.indexOf('@container (max-width: 289px)')
     expect(narrow).toBeGreaterThan(-1)
     expect(rule('.vf-attach', narrow)).toMatch(/flex-basis: 100%/)
     expect(rule('.vf-attach ~ .vf-mic', narrow)).toMatch(/margin-left: auto/)

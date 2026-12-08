@@ -145,7 +145,9 @@ textarea.vf-input[data-rows] { max-height: 308px; }
 .vf-takes { flex-basis: 100%; min-width: 0; display: flex; flex-direction: column; gap: 6px; margin: 0 0 2px; }
 .vf-box:not([data-multiline]) .vf-takes { margin: 0 0 2px 4px; }
 .vf-take { min-width: 0; display: flex; align-items: center; gap: 10px; padding: 8px 4px 8px 8px; border-radius: 14px;
-  background: color-mix(in srgb, var(--vf-line) 45%, var(--vf-field)); }
+  background: color-mix(in srgb, var(--vf-text) 9%, var(--vf-field)); }
+/* The strip is tinted from the text colour, not the hairline: an app whose field is its page's cream and whose line is
+   pale drew the strip 5 to 9 levels off the field (the r4 review), and it nearly vanished. */
 .vf-play { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0;
   border-radius: 50%; cursor: pointer; background: var(--vf-filled); color: var(--vf-on-filled); }
 /* The bubble's waveform (cowitness VoiceBubble): bars of 3 px, 3 px apart, never stretched. The waveform takes the
@@ -177,11 +179,14 @@ textarea.vf-input[data-rows] { max-height: 308px; }
 .vf-box[data-asking] .vf-status:empty { display: none; }
 .vf-box[data-asking] .vf-attach { margin-right: auto; max-width: none; }
 /* The check's words never break (the 0.7.19 review: "Send the recording / too" at 390 px, three lines at 320). The box
-   measures itself; where the check, the mic and Send do not fit one row (under 300 px inside), the check takes its own
+   measures itself; where the check, the mic and Send do not fit one row (under 290 px inside), the check takes its own
    row and the mic and Send sit on the right of the row under it. The words keep the full width: moving the mic and Send
    up beside them was tried for the 0.7.20 review and squeezed a reply to five lines at 320 px. */
 .vf-box[data-asking] { container-type: inline-size; }
-@container (max-width: 299px) {
+/* Send sits against the mic's 44 px target with no gap (the mic's icon has its own room inside it), so the row fits a
+   294 px box (the family moment reply at 390 px, the r4 review): 198 px check + 4 + 44 + 44. */
+.vf-box[data-asking] .vf-mic + .vf-send { margin-left: -4px; }
+@container (max-width: 289px) {
   .vf-attach { flex-basis: 100%; }
   .vf-attach ~ .vf-mic { margin-left: auto; }
 }

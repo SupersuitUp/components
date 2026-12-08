@@ -118,11 +118,34 @@ for (const width of WIDTHS) {
       })
       expect(Math.abs(r.right)).toBeLessThanOrEqual(1)
       expect(r.level).toBeLessThanOrEqual(1)
-      if (r.inner >= 300) expect(r.sameRow).toBe(true)
+      if (r.inner >= 290) expect(r.sameRow).toBe(true)
       else expect(r.under).toBeGreaterThanOrEqual(0), expect(r.under).toBeLessThanOrEqual(8)
     })
   })
 }
+
+test('a 326 px box (294 px inside, the family moment reply at 390 px) keeps the check, the mic and Send on one row', async ({ page }) => {
+  await open(page, 358)
+  const r = await page.evaluate(() => {
+    const send = document.querySelector('.vf-send')!.getBoundingClientRect(), check = document.querySelector('.vf-attach')!.getBoundingClientRect()
+    return Math.abs((check.top + check.bottom) / 2 - (send.top + send.bottom) / 2)
+  })
+  expect(r).toBeLessThanOrEqual(2)
+})
+
+test('the strip stands out from a cream field the apps use: at least 15 levels darker on each colour channel', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto(base + '?cream')
+  await page.locator('.vf-take').waitFor()
+  const d = await page.evaluate(() => {
+    // Painted through a canvas, so rgb() and the color(srgb ...) a color-mix computes to read in the same 0-255 units.
+    const ctx = document.createElement('canvas').getContext('2d')!
+    const rgb = (el: Element) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = getComputedStyle(el).backgroundColor; ctx.fillRect(0, 0, 1, 1); return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)] }
+    const f = rgb(document.querySelector('.vf-box')!), t = rgb(document.querySelector('.vf-take')!)
+    return Math.min(...f.map((c, i) => c - t[i]))
+  })
+  expect(d).toBeGreaterThanOrEqual(15)
+})
 
 test('a quiet stretch draws a short bar, never a dot: no bar under 6 px (the approved waveform\'s shortest)', async ({ page }) => {
   for (const width of WIDTHS) {

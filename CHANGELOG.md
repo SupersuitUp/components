@@ -13,7 +13,7 @@ play button touched its edge, and the waveform was short at 320 px and sparse at
   as fit, each the tallest of the take's peaks in its stretch (read at 256 points, resampled with `resampleBars`).
   The bars are centred in their row, and a quiet stretch draws a 6 px bar, never a dot. It was 32 fixed bars, half of
   them hidden under 300 px. New export: `resampleBars(bars, n)`, `PEAK_READINGS`.
-- **voice-field:** in a box too narrow for the check, the mic and Send on one row (under 300 px inside), the box still
+- **voice-field:** in a box too narrow for the check, the mic and Send on one row (under 290 px inside; Send sits against the mic's 44 px target, so a 294 px box keeps one row), the box still
   takes one more row than at 390 px: the check on its own, the mic and Send right under it. Moving the mic and Send up
   beside the words was tried and squeezed a reply to five lines at 320 px; fitting one row needs shorter default words
   or a smaller chip, which is a design call (filed).
