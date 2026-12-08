@@ -369,5 +369,9 @@ describe('a take in the box looks like the bubble it posts as', () => {
     expect(rule('.vf-wave')).toMatch(/gap: 3px/)
     expect(rule('.vf-dur')).toMatch(/font-size: 15px/)
     expect(rule('.vf-remove')).toMatch(/margin-left: auto/)
+    // Fixed bars give the waveform a real minimum width; the row must still never run past the box at 320 px, so the
+    // takes and the take may shrink below it and the waveform clips instead.
+    expect(rule('.vf-takes')).toMatch(/min-width: 0/)
+    expect(rule('.vf-take')).toMatch(/min-width: 0/)
   })
 })

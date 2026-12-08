@@ -8,6 +8,8 @@
 - **voice-field:** the "Send the recording too" check never breaks its words. It sits beside the mic and Send where they
   fit one row; in a box too narrow for that it takes its own row, with the mic and Send on the right of the row under it.
   At 390 px it read "Send the recording / too" with room to spare, and at 320 px it ran to three lines.
+- **voice-field:** the take row may shrink below its waveform's width, so at 320 px the waveform clips and the remove
+  button stays inside the box.
 
 ## 0.7.19 (2026-12-08)
 
