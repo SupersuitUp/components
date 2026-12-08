@@ -325,6 +325,8 @@ describe("attachRecording: 'ask', the 'Send the recording too' check", () => {
     expect(narrow).toBeGreaterThan(-1)
     expect(rule('.vf-attach', narrow)).toMatch(/flex-basis: 100%/)
     expect(rule('.vf-attach ~ .vf-mic', narrow)).toMatch(/margin-left: auto/)
+    // In that narrow box the take's waveform draws every other bar, so it shows whole bars instead of clipping mid-row.
+    expect(rule('.vf-wave span:nth-child(even)', narrow)).toMatch(/display: none/)
   })
 
   it('the check\'s words are the app\'s to replace', async () => {

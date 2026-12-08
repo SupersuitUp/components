@@ -10,6 +10,8 @@
   At 390 px it read "Send the recording / too" with room to spare, and at 320 px it ran to three lines.
 - **voice-field:** the take row may shrink below its waveform's width, so at 320 px the waveform clips and the remove
   button stays inside the box.
+- **voice-field:** in a box too narrow for the check, the mic and Send on one row, the take's waveform draws every
+  other bar (16), so it shows whole bars instead of clipping.
 
 ## 0.7.19 (2026-12-08)
 

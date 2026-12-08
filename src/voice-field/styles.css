@@ -176,6 +176,7 @@ textarea.vf-input[data-rows] { max-height: 308px; }
 @container (max-width: 299px) {
   .vf-attach { flex-basis: 100%; }
   .vf-attach ~ .vf-mic { margin-left: auto; }
+  .vf-wave span:nth-child(even) { display: none; }
 }
 
 /* ---------- toasts ---------- */
