@@ -30,6 +30,32 @@ export interface KeptTake { key: string; ms: number; heard?: true }
 export const fieldDraftKey = (id: string) => `vfdraft:${id}`
 export const fieldTakesKey = (id: string) => `vftakes:${id}`
 
+// ONE DEVICE, SEVERAL MEMBERS (SupersuitUp/cowitness#12). A browser can be signed into by more than one person (a
+// family tablet), so a field given `member` keeps its draft and takes under that member's own id, and the next member
+// opens an empty box. Each member's field ids are listed under `vfmember:<member>`, which is how sign-out finds them.
+/** The id a field's draft and takes are kept under: the member's own when one is named. */
+export const memberFieldId = (id: string, member?: string) => (member ? `@${encodeURIComponent(member)}:${id}` : id)
+const memberIndexKey = (member: string) => `vfmember:${encodeURIComponent(member)}`
+
+/** Lists a field under its member, so forgetMemberDrafts can find it. */
+export async function rememberMemberField(store: VoiceStore, member: string, id: string) {
+  const had = (await store.get<string[]>('kv', memberIndexKey(member))) ?? []
+  if (!had.includes(id)) await store.put('kv', memberIndexKey(member), [...had, id])
+}
+
+/** Deletes a field's draft, its kept takes and their audio. `fieldId` is the stored id (memberFieldId's answer). */
+export async function dropField(store: VoiceStore, fieldId: string) {
+  for (const t of (await store.get<KeptTake[]>('kv', fieldTakesKey(fieldId))) ?? []) await store.del('blobs', t.key)
+  await store.del('kv', fieldTakesKey(fieldId))
+  await store.del('kv', fieldDraftKey(fieldId))
+}
+
+/** Sign-out: forget every draft and kept recording this member left on the device. Other members' stay. */
+export async function forgetMemberDrafts(store: VoiceStore, member: string) {
+  for (const id of (await store.get<string[]>('kv', memberIndexKey(member))) ?? []) await dropField(store, memberFieldId(id, member))
+  await store.del('kv', memberIndexKey(member))
+}
+
 /** The words were sent: forget the draft. Runs after the click's render, so a field unmounting in
  *  that render cannot write the draft back behind it. */
 export function clearFieldDraft(store: VoiceStore, id: string) { setTimeout(() => void store.del('kv', fieldDraftKey(id)), 0) }

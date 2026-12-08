@@ -12,6 +12,7 @@ export { VoiceToasts, voiceToast, clearVoiceToasts, type ToastFn, type VoiceToas
 export { defaultWords, wordsWith, type VoiceFieldWords } from './words.js'
 export {
   memoryStore, fieldDraftKey, fieldTakesKey, clearFieldDraft, keepFieldTake, forgetFieldTake, keptTakes, takeBlob, newTakeKey,
+  memberFieldId, forgetMemberDrafts,
   type VoiceStore, type Shelf, type KeptTake,
 } from './store.js'
 export { TAP_MS, MIN_MS, MAX_SEC, SILENCE, NO_SPEECH_MS, clock, releaseIsTap, silenceWatch, micError, barsFromSamples } from './rules.js'
