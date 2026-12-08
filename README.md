@@ -133,6 +133,8 @@ export function Note() {
 
 `Recorder` is the mic on its own, with the same rules. Its extra props: `size` (`inline`, `small`, `large`), `badge` (the time on the button), `onState`, `inlineWait` (`ring` or `trace`), `keyEvent` (the event `pressVoice(el, 'toggle' | 'cancel', event)` sends) and `classNames`.
 
+Hands-free takes: a screen that records one take after another with no press for each (a live witnessing session) opens the microphone once, inside the press, with `openMic()`, and records each take with `heldMicTake(stream, { onChunk })`, a `startTake` that never closes the microphone. Call `take.stop()` to cut one and start the next; close the stream when the screen is done.
+
 ### The store
 
 The field never opens a database itself. It takes a store with two shelves, `kv` for small records and `blobs` for audio:

@@ -6,6 +6,7 @@ export {
   type RecorderProps, type Recorded, type LiveTake, type StartTake, type MicState, type MicSize, type MicLook, type MicClassNames, type MicReport,
 } from './recorder.js'
 export { SavedTake } from './saved-take.js'
+export { openMic, heldMicTake, MIC_CONSTRAINTS, type HeldMicOptions } from './held-mic.js'
 export { deviceVoiceStore, lazyVoiceStore } from './device-store.js'
 export { BoxTrace, cometLayers, lapMs, roundedRectPerimeter, TAIL_STEPS, type TraceTone } from './box-trace.js'
 export { VoiceToasts, voiceToast, clearVoiceToasts, type ToastFn, type VoiceToast, type ToastTone } from './toast.js'
