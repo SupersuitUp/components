@@ -40,7 +40,7 @@ Any stack can build this component. Follow this page and the mockup. Where the t
 | Kept recording waveform | the posted bubble's bars: 28 px tall, bars of 3 px, 3 px apart, never stretched. It fills the row between play and the length: as many bars as fit (32 until the row is measured), each the tallest of the take's peaks in its stretch of the take (read at 256 points, then resampled to the row). The length in 15 px type right after them |
 | "Send the recording too" check | A 44 px tall target. The chip inside it is 32 px tall, radius 16 px, 14 px text; the box in it is 18 px, radius 5 px, filled with what you press when ticked |
 | An unticked take | opacity 0.45 |
-| The attach check where the row is narrow | its words never wrap, and its chip starts where the words start. Where the check, the mic and Send do not fit one row (box under 300 px inside), the mic and Send move up beside the words, bottom-aligned, and the check takes the foot row on its own, so the box never grows a row that holds only the mic and Send |
+| The attach check where the row is narrow | its words never wrap, and its chip starts where the words start. Where the check, the mic and Send do not fit one row (box under 300 px inside), the check takes its own row and the mic and Send sit on the right of the row under it. The words always keep the full width |
 
 Every tap target is at least 44 px.
 

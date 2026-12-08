@@ -316,7 +316,7 @@ describe("attachRecording: 'ask', the 'Send the recording too' check", () => {
   // The fresh review of the 0.7.19 proof: at 390 px the check broke "Send the recording / too" with room to spare, and at
   // 320 px it ran to three lines. Its words never break: where the row has room it sits beside the mic and Send, and
   // where the box is too narrow it takes its own row with the mic and Send on the right of the row under it.
-  it('the check never breaks its words: beside the mic and Send where they fit, on its own row with the mic and Send beside the words where they do not', () => {
+  it('the check never breaks its words: beside the mic and Send where they fit, on its own row where they do not', () => {
     const rule = (sel: string, from = 0) => { const at = css.indexOf(`${sel} {`, from); return css.slice(at, css.indexOf('}', at)) }
     expect(rule('.vf-attach-chip')).toMatch(/white-space: nowrap/)
     expect(rule('.vf-box[data-asking]')).toMatch(/container-type: inline-size/)
@@ -324,8 +324,7 @@ describe("attachRecording: 'ask', the 'Send the recording too' check", () => {
     const narrow = css.indexOf('@container (max-width: 299px)')
     expect(narrow).toBeGreaterThan(-1)
     expect(rule('.vf-attach', narrow)).toMatch(/flex-basis: 100%/)
-    expect(rule('.vf-attach', narrow)).toMatch(/order: 4/)
-    expect(rule('.vf-box[data-multiline] .vf-input', narrow)).toMatch(/flex-basis: 0/)
+    expect(rule('.vf-attach ~ .vf-mic', narrow)).toMatch(/margin-left: auto/)
     // The layout itself is measured in a real browser at 320, 390 and 1440 px: test/voice-field/strip.spec.ts.
   })
 

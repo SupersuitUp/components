@@ -173,14 +173,13 @@ textarea.vf-input[data-rows] { max-height: 308px; }
 .vf-box[data-asking] .vf-status:empty { display: none; }
 .vf-box[data-asking] .vf-attach { margin-right: auto; max-width: none; }
 /* The check's words never break (the 0.7.19 review: "Send the recording / too" at 390 px, three lines at 320). The box
-   measures itself; where the check, the mic and Send do not fit one row (under 300 px inside), the mic and Send move
-   up beside the words and the check takes the foot row on its own, so the box grows no row that holds only the mic
-   and Send (the 0.7.20 review: the box grew taller at 320 px). */
+   measures itself; where the check, the mic and Send do not fit one row (under 300 px inside), the check takes its own
+   row and the mic and Send sit on the right of the row under it. The words keep the full width: moving the mic and Send
+   up beside them was tried for the 0.7.20 review and squeezed a reply to five lines at 320 px. */
 .vf-box[data-asking] { container-type: inline-size; }
 @container (max-width: 299px) {
-  .vf-box[data-multiline] .vf-input { flex-basis: 0; align-self: center; }
-  .vf-mic, .vf-send { align-self: flex-end; }
-  .vf-attach { order: 4; flex-basis: 100%; }
+  .vf-attach { flex-basis: 100%; }
+  .vf-attach ~ .vf-mic { margin-left: auto; }
 }
 
 /* ---------- toasts ---------- */

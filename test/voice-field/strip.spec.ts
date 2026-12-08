@@ -73,18 +73,32 @@ for (const width of WIDTHS) {
       expect(w.count).toBe(Math.floor((w.waveRight - w.waveLeft + 3) / 6))
     })
 
-    test('the mic and Send never sit on a row of their own, so a narrow box grows no extra row', async ({ page }) => {
+    test('the words keep the full width of the strip, never squeezed beside the mic and Send', async ({ page }) => {
       await open(page, width)
       const r = await page.evaluate(() => {
-        const band = (s: string) => { const b = document.querySelector(s)!.getBoundingClientRect(); return [b.top, b.bottom] }
-        const overlaps = (a: number[], b: number[]) => Math.min(a[1], b[1]) - Math.max(a[0], b[0]) > 8
-        const send = band('.vf-send'), mic = band('.vf-mic')
-        const others = ['.vf-take', '.vf-input', '.vf-attach'].map(band)
-        return { send: others.some((o) => overlaps(o, send)), mic: others.some((o) => overlaps(o, mic)), level: Math.abs((send[0] + send[1]) / 2 - (mic[0] + mic[1]) / 2) }
+        const ta = document.querySelector('.vf-input')!.getBoundingClientRect()
+        const take = document.querySelector('.vf-take')!.getBoundingClientRect()
+        const send = document.querySelector('.vf-send')!.getBoundingClientRect()
+        return { words: ta.width, take: take.width, wordsBottom: ta.bottom, sendTop: send.top }
       })
-      expect(r.send).toBe(true)
-      expect(r.mic).toBe(true)
+      expect(r.take - r.words).toBeLessThanOrEqual(1)
+      expect(r.sendTop).toBeGreaterThanOrEqual(r.wordsBottom - 1)
+    })
+
+    test('the mic and Send sit level, on the right, on the check\'s row where it fits, else right under it', async ({ page }) => {
+      await open(page, width)
+      const r = await page.evaluate(() => {
+        const box = document.querySelector('.vf-box')!
+        const pad = parseFloat(getComputedStyle(box).paddingRight)
+        const b = box.getBoundingClientRect(), send = document.querySelector('.vf-send')!.getBoundingClientRect()
+        const mic = document.querySelector('.vf-mic')!.getBoundingClientRect(), check = document.querySelector('.vf-attach')!.getBoundingClientRect()
+        const inner = b.width - parseFloat(getComputedStyle(box).paddingLeft) - pad
+        return { inner, right: b.right - pad - send.right, level: Math.abs(mic.top - send.top), sameRow: Math.abs((check.top + check.bottom) / 2 - (send.top + send.bottom) / 2) <= 2, under: send.top - check.bottom }
+      })
+      expect(Math.abs(r.right)).toBeLessThanOrEqual(1)
       expect(r.level).toBeLessThanOrEqual(1)
+      if (r.inner >= 300) expect(r.sameRow).toBe(true)
+      else expect(r.under).toBeGreaterThanOrEqual(0), expect(r.under).toBeLessThanOrEqual(8)
     })
   })
 }
