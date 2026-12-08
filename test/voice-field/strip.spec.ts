@@ -147,11 +147,24 @@ test('the strip stands out from a cream field the apps use: at least 15 levels d
   expect(d).toBeGreaterThanOrEqual(15)
 })
 
-test('a quiet stretch draws a short bar, never a dot: no bar under 6 px (the approved waveform\'s shortest)', async ({ page }) => {
+test('a quiet stretch draws a short bar, never a dot: no bar under 0.3 of the tallest (the mockups\' shortest, the r5 review)', async ({ page }) => {
   for (const width of WIDTHS) {
     await open(page, width)
-    const shortest = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.vf-wave > span')].map((s) => s.getBoundingClientRect().height)))
-    expect(shortest, `${width} px`).toBeGreaterThanOrEqual(6)
+    const h = await page.evaluate(() => [...document.querySelectorAll('.vf-wave > span')].map((s) => s.getBoundingClientRect().height))
+    expect(Math.min(...h) / Math.max(...h), `${width} px`).toBeGreaterThanOrEqual(0.3)
+  }
+})
+
+test('the remove cross sits as far in from the strip\'s right edge as play sits from its left (the r5 review: 20 px against 8)', async ({ page }) => {
+  for (const width of WIDTHS) {
+    await open(page, width)
+    const m = await page.evaluate(() => {
+      const s = document.querySelector('.vf-take')!.getBoundingClientRect(), play = document.querySelector('.vf-play')!.getBoundingClientRect()
+      const x = document.querySelector('.vf-remove svg')!.getBoundingClientRect(), target = document.querySelector('.vf-remove')!.getBoundingClientRect()
+      return { left: play.left - s.left, right: s.right - x.right, target: target.width }
+    })
+    expect(Math.abs(m.right - m.left), `${width} px`).toBeLessThanOrEqual(1)
+    expect(m.target).toBeGreaterThanOrEqual(44)
   }
 })
 
