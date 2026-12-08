@@ -83,3 +83,25 @@ it('openMic rejects where there is no microphone', async () => {
   vi.stubGlobal('navigator', {})
   await expect(openMic()).rejects.toThrow('no microphone')
 })
+
+it('a recorder the phone already ended by itself (a call, the app put away) still stops at once, with what it had', async () => {
+  const stream = new FakeStream() as unknown as MediaStream
+  const take = await heldMicTake(stream)(memoryStore(), 't1', 'witness')
+  const r = FakeRecorder.made[0]
+  r.second('a')
+  // Ended on its own: no stop event will come after this.
+  r.state = 'inactive'
+  r.stop = () => {}
+  const done = await take.stop()
+  expect(await read(done.blob)).toBe('a')
+})
+
+it('a recorder that errors on stop still stops, with what it had', async () => {
+  const stream = new FakeStream() as unknown as MediaStream
+  const take = await heldMicTake(stream)(memoryStore(), 't1', 'witness')
+  const r = FakeRecorder.made[0] as FakeRecorder & { onerror?: (() => void) | null }
+  r.second('a')
+  r.stop = () => { r.state = 'inactive'; queueMicrotask(() => r.onerror?.()) }
+  const done = await take.stop()
+  expect(await read(done.blob)).toBe('a')
+})
