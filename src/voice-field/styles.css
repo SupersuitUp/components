@@ -163,6 +163,11 @@ textarea.vf-input[data-rows] { max-height: 308px; }
 .vf-attach-input:checked + .vf-attach-chip .vf-attach-box { background: var(--vf-filled); box-shadow: none; color: var(--vf-on-filled); }
 .vf-attach-input:focus-visible + .vf-attach-chip { outline: 2px solid var(--vf-accent); outline-offset: 2px; }
 .vf-takes[data-off] .vf-take { opacity: 0.45; }
+/* While the check shows (components#7), the status note takes its own row under the mic and Send: beside the check it
+   was squeezed to one word a line over the mic at 390 px. The check then holds the left and pushes the mic and Send right. */
+.vf-box[data-asking] .vf-status { order: 5; flex: 0 0 100%; min-height: 0; }
+.vf-box[data-asking] .vf-status:empty { display: none; }
+.vf-box[data-asking] .vf-attach { margin-right: auto; }
 
 /* ---------- toasts ---------- */
 .vf-toasts { position: fixed; left: 0; right: 0; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 50; display: flex; flex-direction: column;

@@ -17,7 +17,7 @@ Any stack can build this component. Follow this page and the mockup. Where the t
 | 2 | Recording | The mic turns red with a stop square. A ring around it grows with the voice. A red dot and the time (`0:08`) show in the box. The box edge turns a soft red. |
 | 3 | Turning speech into words | The box is read-only. It says "Writing down what you said" and shows a thin progress line at its foot. Send waits. |
 | 4 | Words filled in | The heard words are added after what was typed. Send sits inside the box, beside the mic. |
-| 5 | Saved, not sent yet | A kept recording sits in the box: play, its waveform, its length and remove, over "Will send when you're back online". The empty text area shrinks under it. |
+| 5 | Saved, not sent yet | A kept recording sits in the box: play, its waveform, its length and remove, over "Will send when you're back online". The empty text area shrinks under it. While "Send the recording too" shows, that note takes its own row under the mic and Send, so it never squeezes beside the check (components#7). |
 | 6 | Recorded, recording attached | With `attachRecording: 'ask'`: the kept take (play, waveform, length, remove) sits above the words. Under the words, at the left of the foot row, a ticked "Send the recording too" check. The mic and Send stay at the right. Send posts the words and the recording together. |
 | 7 | Recorded, words only | The person unticked the check. The take stays in the box, faded to 45% opacity, and can be ticked back. Send posts just the words. |
 | 8 | Typed, no recording | Nothing was recorded, so there is no take and no check. The box is state 4. |

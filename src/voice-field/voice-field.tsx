@@ -315,7 +315,7 @@ export function VoiceField({ store, id: fieldId, member, label, value, onChange,
           ? <><svg className="vf-cloud" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z" /><path d="M12 11v3M12 16.5v.01" /></svg><span>{words.waitingOnline()}</span></>
           : null
   return (
-    <div data-voice-field="" data-composer="" data-state={boxState} data-multiline={multiline ? '' : undefined} data-has-takes={savedTakes && kept.length ? '' : undefined}
+    <div data-voice-field="" data-composer="" data-state={boxState} data-multiline={multiline ? '' : undefined} data-has-takes={savedTakes && kept.length ? '' : undefined} data-asking={asking ? '' : undefined}
       className={`vf-box${className ? ` ${className}` : ''}`}>
       {leading}
       <label htmlFor={`vf-${id}`} style={visuallyHidden} className={`vf-label${labelClassName ? ` ${labelClassName}` : ''}`}>{label}</label>
