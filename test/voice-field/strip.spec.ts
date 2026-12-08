@@ -40,6 +40,15 @@ for (const width of WIDTHS) {
       expect(Math.abs(m.chip - m.text)).toBeLessThanOrEqual(0.5)
     })
 
+    test('the strip sits as far in from the box\'s right edge as from its left (the r2 review: 16 px left, 8 px right)', async ({ page }) => {
+      await open(page, width)
+      const m = await page.evaluate(() => {
+        const box = document.querySelector('.vf-box')!.getBoundingClientRect(), take = document.querySelector('.vf-take')!.getBoundingClientRect()
+        return { left: take.left - box.left, right: box.right - take.right }
+      })
+      expect(Math.abs(m.left - m.right)).toBeLessThanOrEqual(0.5)
+    })
+
     test('the play button sits the same padding in from the strip on the left, top and bottom, at least 8 px', async ({ page }) => {
       await open(page, width)
       const p = await page.evaluate(() => {
@@ -64,9 +73,10 @@ for (const width of WIDTHS) {
           playRight: play.right, durLeft: dur.left, durRight: dur.right, removeLeft: remove.left, waveLeft: wave.left, waveRight: wave.right }
       })
       expect(w.widths).toEqual([3])
-      // The row between the play button and the length is filled to within one bar and its gap (6 px).
+      // The row between the play button and the length is filled to within one bar and its gap (6 px), the room left
+      // over split evenly on both sides, so play-to-bars and bars-to-length read the same (the r2 review: 10 px vs 16).
       expect(w.waveRight - w.last).toBeLessThan(6)
-      expect(w.first - w.waveLeft).toBeLessThan(0.5)
+      expect(Math.abs((w.first - w.waveLeft) - (w.waveRight - w.last))).toBeLessThanOrEqual(1)
       // The length sits right after the bars, and the bars take the room, not a gap before remove.
       expect(w.durLeft - w.waveRight).toBeLessThanOrEqual(12)
       expect(w.removeLeft - w.durRight).toBeLessThanOrEqual(12)
@@ -102,6 +112,14 @@ for (const width of WIDTHS) {
     })
   })
 }
+
+test('a quiet stretch draws a short bar, never a dot: no bar under 6 px (the approved waveform\'s shortest)', async ({ page }) => {
+  for (const width of WIDTHS) {
+    await open(page, width)
+    const shortest = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.vf-wave > span')].map((s) => s.getBoundingClientRect().height)))
+    expect(shortest, `${width} px`).toBeGreaterThanOrEqual(6)
+  }
+})
 
 test('the waveform keeps its peaks when the row is resampled: the tallest bar reaches the top at every width', async ({ page }) => {
   for (const width of WIDTHS) {
