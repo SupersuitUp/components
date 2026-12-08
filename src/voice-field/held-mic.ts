@@ -42,6 +42,21 @@ export function heldMicTake(stream: MediaStream, o: HeldMicOptions = {}): StartT
         if (e.data?.size) o.onChunk!(e.data)
       }
     }
-    return take
+    // A take on a held microphone outlives the press, so the phone can end its recorder by itself (a call, the app put
+    // away), after which no stop event comes; and a recorder can error instead of stopping. Either way the screen
+    // waiting on stop() gets what was recorded, never a wait.
+    let stopping: Promise<Awaited<ReturnType<typeof take.stop>>> | null = null
+    const ended = () => recorder.onstop?.(new Event('stop'))
+    recorder.onerror = ended
+    return {
+      ...take,
+      stop: () => {
+        if (stopping) return stopping
+        const already = recorder.state === 'inactive'
+        stopping = take.stop()
+        if (already) ended()
+        return stopping
+      },
+    }
   }
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.18 (2026-12-08)
+
+- **voice-field:** a held-microphone take whose recorder the phone already ended by itself (a call, the app put away), or that errors instead of stopping, still answers `stop()` at once with what was recorded, never a wait. Found moving Co-witness's witnessing session onto `heldMicTake`, whose Next must never hang.
+
 ## 0.7.17 (2026-12-08)
 
 - **voice-field:** `heldMicTake(stream, { mimeType })` records in the format a screen asks for, so a screen that already keeps its takes in one format (Co-witness's resend vault) stays in it. Additive.
