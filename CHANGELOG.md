@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.17 (2026-12-08)
+
+- **voice-field:** `heldMicTake(stream, { mimeType })` records in the format a screen asks for, so a screen that already keeps its takes in one format (Co-witness's resend vault) stays in it. Additive.
+
 ## 0.7.16 (2026-12-08)
 
 - **voice-field:** hands-free takes on a held microphone (SPEC, new behaviour line). `openMic()` asks for the microphone at once, inside the press, with the voice constraints (`MIC_CONSTRAINTS`); `heldMicTake(stream, { onChunk? })` is a `startTake` that records on that stream and never closes it, so a screen can record one take after another with no press for each (Co-witness's live witnessing session, which kept a second recorder of its own until now). Each take runs the same chunk loop as every take, and `onChunk` hands each second to a screen with its own resend store. Additive.

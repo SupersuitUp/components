@@ -24,12 +24,15 @@ export interface HeldMicOptions {
   onChunk?(chunk: Blob): void
   /** Bits a second; default 64 kbps, as every voice take. */
   bitsPerSecond?: number
+  /** The audio format, for a screen that already keeps its takes in one (one the browser supports). Default: the
+   *  field's own choice, mp4 first. */
+  mimeType?: string
 }
 
 /** A take on a microphone the screen already holds: the field's StartTake, minus opening and closing the microphone. */
 export function heldMicTake(stream: MediaStream, o: HeldMicOptions = {}): StartTake {
   return async (store, key, questionId) => {
-    const mime = pickMime()
+    const mime = o.mimeType || pickMime()
     const recorder = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: o.bitsPerSecond ?? 64_000 } : undefined)
     const take = await recordStream(store as never, key, { recorder, questionId, fallbackType: mime || 'audio/webm', release: () => {} })
     if (o.onChunk) {
