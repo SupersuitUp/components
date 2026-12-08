@@ -88,7 +88,7 @@ describe.each(['vf-theme-dawn', 'vf-theme-night'])('%s', (theme) => {
     const take = row.closest('[data-saved-take]') as HTMLElement
     expect(within(take).getByRole('button', { name: 'Play recording' })).toBeInTheDocument()
     expect(within(take).getByRole('button', { name: 'Remove recording' })).toBeInTheDocument()
-    expect(take.querySelectorAll('.vf-wave span').length).toBe(26)
+    expect(take.querySelectorAll('.vf-wave span').length).toBe(32)
     expect(await within(box).findByText("Will send when you're back online")).toBeInTheDocument()
     expect(box.contains(mic(container))).toBe(true)
   })
@@ -313,10 +313,20 @@ describe("attachRecording: 'ask', the 'Send the recording too' check", () => {
     expect(boxOf(container).hasAttribute('data-asking')).toBe(false)
   })
 
-  it('at 320 px the check gives up width and wraps its words, so the mic and Send stay on its row', () => {
-    const rule = (sel: string) => css.slice(css.indexOf(`${sel} {`), css.indexOf('}', css.indexOf(`${sel} {`)))
-    expect(rule('.vf-attach')).toMatch(/max-width: calc\(100% - 104px\)/)
-    expect(rule('.vf-attach-chip')).not.toMatch(/white-space: nowrap/)
+  // The fresh review of the 0.7.19 proof: at 390 px the check broke "Send the recording / too" with room to spare, and at
+  // 320 px it ran to three lines. Its words never break: where the row has room it sits beside the mic and Send, and
+  // where the box is too narrow it takes its own row with the mic and Send on the right of the row under it.
+  it('the check never breaks its words: beside the mic and Send where they fit, on its own row where they do not', () => {
+    const rule = (sel: string, from = 0) => { const at = css.indexOf(`${sel} {`, from); return css.slice(at, css.indexOf('}', at)) }
+    expect(rule('.vf-attach-chip')).toMatch(/white-space: nowrap/)
+    expect(rule('.vf-box[data-asking]')).toMatch(/container-type: inline-size/)
+    expect(rule('.vf-box[data-asking] .vf-attach')).toMatch(/max-width: none/)
+    const narrow = css.indexOf('@container (max-width: 299px)')
+    expect(narrow).toBeGreaterThan(-1)
+    expect(rule('.vf-attach', narrow)).toMatch(/flex-basis: 100%/)
+    expect(rule('.vf-attach ~ .vf-mic', narrow)).toMatch(/margin-left: auto/)
+    // In that narrow box the take's waveform draws every other bar, so it shows whole bars instead of clipping mid-row.
+    expect(rule('.vf-wave span:nth-child(even)', narrow)).toMatch(/display: none/)
   })
 
   it('the check\'s words are the app\'s to replace', async () => {
@@ -339,4 +349,31 @@ it('the stylesheet ships both themes and the 44 px targets the mockup names', ()
   // Night is bronze to press, Dawn is navy.
   expect(css).toMatch(/--vf-filled: #22324A/)
   expect(css).toMatch(/--vf-filled: #A8834F/)
+})
+
+// The fresh review of the 0.7.19 proof: the take in the box and the bubble it posts as looked like two things. The take
+// now draws the bubble's waveform: 32 bars, each 3 px (never stretched), 3 px apart, the length in 15 px type after them.
+describe('a take in the box looks like the bubble it posts as', () => {
+  const rule = (sel: string) => { const at = css.indexOf(`${sel} {`); return css.slice(at, css.indexOf('}', at)) }
+  const tapMic = (c: HTMLElement) => act(async () => { fireEvent.click(mic(c)) })
+  const giveTake = (key: string, ms: number) => (p: { onTake(r: { key: string; blob: Blob; ms: number }): void }) =>
+    <button type="button" data-voice-control="" onClick={() => p.onTake({ key, blob: new Blob(['voice'], { type: 'audio/webm' }), ms })} />
+  const heard = async () => ({ text: 'Words.' })
+  it('draws 32 fixed bars, not stretched ones', async () => {
+    const store = memoryStore()
+    await store.put('blobs', 'k9', new Blob(['voice'], { type: 'audio/webm' }))
+    const { container } = render(<Field store={store} attachRecording="ask" onSend={async () => {}} transcribe={heard} Mic={giveTake('k9', 4000)} />)
+    await tapMic(container)
+    await within(boxOf(container)).findByText('0:04')
+    expect(boxOf(container).querySelectorAll('.vf-wave > span')).toHaveLength(32)
+    expect(rule('.vf-wave span')).not.toMatch(/flex: 1/)
+    expect(rule('.vf-wave span')).toMatch(/flex: 0 1 3px/)
+    expect(rule('.vf-wave')).toMatch(/gap: 3px/)
+    expect(rule('.vf-dur')).toMatch(/font-size: 15px/)
+    expect(rule('.vf-remove')).toMatch(/margin-left: auto/)
+    // Fixed bars give the waveform a real minimum width; the row must still never run past the box at 320 px, so the
+    // takes and the take may shrink below it and the waveform clips instead.
+    expect(rule('.vf-takes')).toMatch(/min-width: 0/)
+    expect(rule('.vf-take')).toMatch(/min-width: 0/)
+  })
 })
