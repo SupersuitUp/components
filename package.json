@@ -1,6 +1,6 @@
 {
   "name": "@supersuit/components",
-  "version": "0.7.20",
+  "version": "0.7.21",
   "description": "The Supersuit component library: brand themes compiled to CSS (theme), one sound engine (sound), a measured depth check (check/depth), the @supersuit shadcn registry, and components with an approved spec, a React implementation and a conformance test (voice-field), and first-party usage analytics every app ships with (usage-analytics).",
   "type": "module",
   "exports": {
@@ -132,6 +132,7 @@
     "check": "npm run typecheck && npm test && npm run build && npm run check:consumer",
     "check:consumer": "bash scripts/smoke-install.sh",
     "check:depth": "playwright test test/depth",
+    "check:layout": "playwright test test/voice-field",
     "registry": "node scripts/build-registry.mjs"
   },
   "engines": {

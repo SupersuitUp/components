@@ -16,4 +16,4 @@ export {
   memberFieldId, forgetMemberDrafts,
   type VoiceStore, type Shelf, type KeptTake,
 } from './store.js'
-export { TAP_MS, MIN_MS, MAX_SEC, SILENCE, NO_SPEECH_MS, clock, releaseIsTap, silenceWatch, micError, barsFromSamples } from './rules.js'
+export { TAP_MS, MIN_MS, MAX_SEC, SILENCE, NO_SPEECH_MS, clock, releaseIsTap, silenceWatch, micError, barsFromSamples, resampleBars, PEAK_READINGS } from './rules.js'

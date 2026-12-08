@@ -7,7 +7,7 @@ One text box that can also be spoken. The words, the microphone and Send sit ins
 - **React implementation:** [`src/voice-field/`](../../src/voice-field/), imported as `@supersuit/components/voice-field`.
 - **Conformance test:** [`test/voice-field/conformance.test.tsx`](../../test/voice-field/conformance.test.tsx). It renders every state below in both themes.
 
-Any stack can build this component. Follow this page and the mockup. Where the two disagree, the mockup wins, and this page is fixed.
+Any stack can build this component. Follow this page and the mockup. Where the two disagree, the mockup wins, and this page is fixed. One exception, from the 0.7.20 review (2026-12-08): the kept recording's strip and the check start where the words start, as the Sizes table says, though the 2026-12-08 mockup draws them 8 px left of the words.
 
 ## States
 
@@ -36,10 +36,11 @@ Any stack can build this component. Follow this page and the mockup. Where the t
 | Send | 44 px |
 | Recording dot | 8 px |
 | Progress line | 3 px, 16 px in from each side, 7 px from the foot |
-| Kept recording waveform | the posted bubble's: 28 px tall, 32 bars of 3 px, 3 px apart, never stretched; the length in 15 px type after them |
+| Kept recording strip | starts where the words start (the box's 16 px inset) and ends where Send ends; radius 14 px; 8 px padding on the left, top and bottom (4 px on the right, where remove's 44 px target has its own room), so the 44 px play button sits 8 px in |
+| Kept recording waveform | the posted bubble's bars: 28 px tall, bars of 3 px, 3 px apart, never stretched. It fills the row between play and the length: as many bars as fit (32 until the row is measured), each the tallest of the take's peaks in its stretch of the take (read at 256 points, then resampled to the row). The length in 15 px type right after them |
 | "Send the recording too" check | A 44 px tall target. The chip inside it is 32 px tall, radius 16 px, 14 px text; the box in it is 18 px, radius 5 px, filled with what you press when ticked |
 | An unticked take | opacity 0.45 |
-| The attach check where the row is narrow | its words never wrap; where the check, the mic and Send do not fit one row (box under 300 px inside), the check takes its own row and the mic and Send sit on the right of the row under it |
+| The attach check where the row is narrow | its words never wrap, and its chip starts where the words start. Where the check, the mic and Send do not fit one row (box under 300 px inside), the mic and Send move up beside the words, bottom-aligned, and the check takes the foot row on its own, so the box never grows a row that holds only the mic and Send |
 
 Every tap target is at least 44 px.
 
