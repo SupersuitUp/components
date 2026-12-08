@@ -39,6 +39,7 @@ Any stack can build this component. Follow this page and the mockup. Where the t
 | Kept recording waveform | 28 px tall, bars at least 3 px |
 | "Send the recording too" check | A 44 px tall target. The chip inside it is 32 px tall, radius 16 px, 14 px text; the box in it is 18 px, radius 5 px, filled with what you press when ticked |
 | An unticked take | opacity 0.45 |
+| The attach check at 320 px | its words wrap to two lines; it leaves 104 px, so the mic and Send stay on its row |
 
 Every tap target is at least 44 px.
 

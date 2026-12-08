@@ -292,6 +292,12 @@ describe("attachRecording: 'ask', the 'Send the recording too' check", () => {
     expect(rule('.vf-takes[data-off] .vf-take')).toMatch(/opacity: 0.45/)
   })
 
+  it('at 320 px the check gives up width and wraps its words, so the mic and Send stay on its row', () => {
+    const rule = (sel: string) => css.slice(css.indexOf(`${sel} {`), css.indexOf('}', css.indexOf(`${sel} {`)))
+    expect(rule('.vf-attach')).toMatch(/max-width: calc\(100% - 104px\)/)
+    expect(rule('.vf-attach-chip')).not.toMatch(/white-space: nowrap/)
+  })
+
   it('the check\'s words are the app\'s to replace', async () => {
     const store = memoryStore()
     await store.put('blobs', 'k1', new Blob(['voice'], { type: 'audio/mp4' }))
