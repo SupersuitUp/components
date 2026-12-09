@@ -22,6 +22,15 @@ async function bars(blob: Blob, n: number): Promise<number[]> {
   } catch { return barsFromSamples([], n) }
 }
 
+/** A file name for a kept take: when it was saved, and the extension its type plays as. */
+export function takeFileName(type: string, at = new Date()): string {
+  const t = (type || '').split(';')[0].trim()
+  const ext = t === 'audio/mp4' || t === 'audio/x-m4a' || t === 'audio/aac' ? 'm4a' : t === 'audio/webm' ? 'webm' : t === 'audio/ogg' ? 'ogg'
+    : t === 'audio/wav' || t === 'audio/x-wav' ? 'wav' : t === 'audio/mpeg' ? 'mp3' : 'm4a'
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `recording-${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}-${pad(at.getHours())}${pad(at.getMinutes())}.${ext}`
+}
+
 /** Bars that fit a row `width` px wide: 3 px each, 3 px apart. */
 const fit = (width: number) => Math.max(1, Math.floor((width + 3) / 6))
 
@@ -60,6 +69,18 @@ export function SavedTake({ blob, ms, words, onRemove }: { blob: Blob | undefine
     }
     if (playing) { audio.current.pause(); setPlaying(false) } else { void audio.current.play()?.catch?.(() => setPlaying(false)); setPlaying(true) }
   }
+  // Save to the device: the take's own bytes as a file, from a link made at the tap and let go after it.
+  const save = () => {
+    if (!blob || typeof URL.createObjectURL !== 'function') return
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = takeFileName(blob.type)
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  }
   return (
     <div data-saved-take="" className="vf-take">
       <button type="button" className="vf-play" aria-label={playing ? words.pause() : words.play()} onClick={toggle} disabled={!blob}>
@@ -69,6 +90,9 @@ export function SavedTake({ blob, ms, words, onRemove }: { blob: Blob | undefine
       </button>
       <span ref={wave} className="vf-wave" aria-hidden="true">{heights.map((h, i) => <span key={i} style={{ height: `${Math.round(h * 100)}%` }} />)}</span>
       <span className="vf-dur">{clock(ms / 1000)}</span>
+      <button type="button" className="vf-save" aria-label={words.download?.() ?? 'Save recording to this device'} title={words.download?.() ?? 'Save recording to this device'} onClick={save} disabled={!blob}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+      </button>
       <button type="button" className="vf-remove" aria-label={words.remove()} onClick={onRemove}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>

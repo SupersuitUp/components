@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.22 (2026-12-09)
+
+- **voice-field:** a kept take has a Save button (a download arrow, "Save recording to this device") between its length
+  and remove, so a recording a send keeps refusing (a server limit, a bug) can always be kept as a file. The file is
+  `recording-<date>-<time>.<ext>` from the take's own type. `VoiceFieldWords.download` is optional; older word sets
+  keep the default wording.
+
 ## 0.7.21 (2026-12-08)
 
 The 0.7.20 review of the recorded state in every app (Us, Day Ones, Cofounders): the strip sat left of the words, the

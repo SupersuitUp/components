@@ -161,6 +161,9 @@ textarea.vf-input[data-rows] { max-height: 308px; }
 .vf-dur { flex: none; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--vf-text); }
 /* The cross mirrors play: its drawn mark ends 8.75 px in from the strip's right end, level with where play's circle ink
    starts on the left (its box is 8 px in); the 44 px target reaches into the strip's right padding (ruling after r6). */
+.vf-save { flex: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0;
+  border-radius: 50%; cursor: pointer; background: transparent; color: var(--vf-mute); }
+.vf-save:disabled { opacity: 0.45; cursor: default; }
 .vf-remove { flex: none; box-sizing: border-box; display: flex; align-items: center; justify-content: flex-end; width: 44px; height: 44px; padding: 0 1px 0 0; border: 0;
   border-radius: 50%; cursor: pointer; background: transparent; color: var(--vf-mute); }
 

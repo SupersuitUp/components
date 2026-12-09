@@ -37,6 +37,8 @@ export interface VoiceFieldWords {
   play(): string
   pause(): string
   remove(): string
+  /** Saves the kept recording to the device, so a take a send keeps refusing is never lost. Optional for older word sets. */
+  download?(): string
   send(): string
   /** The check under the words that sends the recording with them (attachRecording: 'ask'). */
   attach(): string
@@ -65,6 +67,7 @@ export const defaultWords: VoiceFieldWords = {
   play: () => 'Play recording',
   pause: () => 'Pause recording',
   remove: () => 'Remove recording',
+  download: () => 'Save recording to this device',
   send: () => 'Send',
   attach: () => 'Send the recording too',
 }
