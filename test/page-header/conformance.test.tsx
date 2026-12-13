@@ -277,3 +277,32 @@ describe('the bell slot (Changed 2026-12-06)', () => {
     }
   })
 })
+
+// At 1440 px a thread page's title-row line spanned the whole 52rem page (about 830 px) while the thread is a 640 px
+// column centered under it, so the line ran past the column on both sides (ContinentalWorks/cofounders-template#28;
+// decided 2026-12-10: the shared header narrows the rule to the thread's own column).
+describe('Changed 2026-12-13: the desktop line narrows to a column (gap found on the Cofounders snap thread)', () => {
+  it('ruleWidth draws the line under the desktop title row at most that wide, centered; without it the line is the row', () => {
+    const narrow = render(<Desk><PageHeader title="A moment" back={{ href: '/cowitness' }} deep ruleWidth="608px" /></Desk>)
+    const header = narrow.container.querySelector('header.ss-ph') as HTMLElement
+    expect(header.dataset.form).toBe('desktop')
+    expect(header.hasAttribute('data-rule-width')).toBe(true)
+    expect(header.style.getPropertyValue('--ss-ph-rule-width')).toBe('608px')
+    narrow.unmount()
+    const narrowed = rule('.ss-ph[data-form="desktop"][data-rule-width] .ss-ph-row')
+    expect(narrowed).toMatch(/border-bottom: 0/)
+    expect(narrowed).toMatch(/linear-gradient\(var\(--border, #D9CDBB\), var\(--border, #D9CDBB\)\) bottom center \/ min\(100%, var\(--ss-ph-rule-width\)\) 1px no-repeat/)
+    const full = render(<Desk><PageHeader title="Expenses" /></Desk>)
+    const plain = full.container.querySelector('header.ss-ph') as HTMLElement
+    expect(plain.hasAttribute('data-rule-width')).toBe(false)
+    expect(plain.style.getPropertyValue('--ss-ph-rule-width')).toBe('')
+    full.unmount()
+  })
+
+  it('a phone has no line under its back row, so ruleWidth adds nothing there', () => {
+    const { container } = render(<Phone><PageHeader title="A moment" back={{ href: '/cowitness' }} ruleWidth="608px" /></Phone>)
+    const header = container.querySelector('header.ss-ph') as HTMLElement
+    expect(header.dataset.form).toBe('phone')
+    expect(header.hasAttribute('data-rule-width')).toBe(false)
+  })
+})

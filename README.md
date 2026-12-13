@@ -221,6 +221,7 @@ import '@supersuit/components/page-header/styles.css'
 - **On a desktop inside the app shell** (1024 px and up): a 72 px title row with no Back. Each action is a filled pill with its word. `pane="detail"` makes the item title an `h2`; `pane="list"` keeps the screen's `h1`. `deep` adds the "‹ Parent" crumb.
 - **An action with `href` is a link** drawn with `linkAs` (Next.js `Link`); one without is a button. `external: true` opens it in a new tab as a plain `<a>`.
 - **`quietTitle`** keeps the title as the screen's heading for a screen reader but does not draw it under the back row on a phone. The desktop title row keeps it.
+- **`ruleWidth`** (a CSS length, e.g. `'608px'`) draws the line under the desktop title row at most that wide, centered, for a page whose body is a narrower centered column (a thread). Without it the line spans the row; a phone has no line (cofounders-template#28).
 - **`bell`** takes the library's `Bell` and draws it first among the buttons, a round 44 px button on a phone and on a desktop (0.7.9).
 - **More** is a menu button: the app's `menu` items, then Suggest a change and My suggestions. Arrow keys move, Enter picks, Escape closes and returns focus to More. `signedIn={false}` drops it.
 - The shell's state (`ShellContext`, `useDesktop`, `DESKTOP_QUERY`) is exported here too. The app shell provides it.

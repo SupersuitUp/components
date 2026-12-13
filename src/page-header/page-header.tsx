@@ -4,7 +4,7 @@
 // floats in when the screen scrolls up (a bar, so the screen passes under it and is never covered: 2026-12-04). On a desktop inside the app shell: a 72 px title row with no Back, because the side menu
 // shows where you are; a deeper screen gets a small "‹ Parent" crumb. Back is always a link to a fixed parent,
 // never history.back(): a screen opened from a notification or a link has no history.
-import { useEffect, useId, useRef, useState, type ElementType, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type ElementType, type KeyboardEvent, type ReactNode } from 'react'
 import { useShell } from './shell-context.js'
 
 export interface PageHeaderWords {
@@ -64,6 +64,10 @@ export interface PageHeaderProps {
   /** The title is read by a screen reader but not drawn under the back row on a phone (a photo, a welcome screen). The
    *  desktop title row keeps it. Added 2026-12-03 (found moving the First Years template). */
   quietTitle?: boolean
+  /** On a desktop, the line under the title row is drawn at most this wide, centered, for a page whose body is a
+   *  narrower centered column (a thread at 640 px): a CSS length such as `'608px'`. Without it the line spans the row.
+   *  A phone has no line. Added 2026-12-13 (cofounders-template#28: at 1440 px the line ran past the thread column). */
+  ruleWidth?: string
   /** The floating Back's rule. Pass `@supersuit/home-screen-app` (or its two functions). Without it, nothing floats. */
   backReveal?: BackRevealRule<any>
   /** The link component, e.g. Next.js `Link`. Default `a`. */
@@ -180,7 +184,8 @@ export function PageHeader(p: PageHeaderProps) {
 
   if (desktop) {
     return (
-      <header className={cls} data-form="desktop" data-pane={p.pane}>
+      <header className={cls} data-form="desktop" data-pane={p.pane}
+        {...(p.ruleWidth ? { 'data-rule-width': '', style: { '--ss-ph-rule-width': p.ruleWidth } as CSSProperties } : {})}>
         <div className="ss-ph-row">
           {p.deep && p.back && (
             <Link href={p.back.href} className="ss-ph-crumb" aria-label={backName}><ChevronLeft size={18} />{p.back.label ?? w.back}</Link>
