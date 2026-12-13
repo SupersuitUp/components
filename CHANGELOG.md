@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.24 (2026-12-13)
 
 - **page-header:** `ruleWidth` (a CSS length) draws the line under the desktop title row at most that wide, centered,
   so a thread page's line no longer runs past its 640 px column at 1440 px (ContinentalWorks/cofounders-template#28).
