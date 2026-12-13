@@ -44,6 +44,19 @@ test('a notice only on the admins\' screen is not one members can read', () => {
   expect(checkUsageAnalytics({ repo: app(files) }).problems[0]).toMatch(/No notice for members/)
 })
 
+test('a home ordered by each person\'s own use (resolveMostUsed) passes without the Most used row', () => {
+  const files = { ...FULL, 'src/lib/home-order.ts': `import { resolveMostUsed } from '@supersuit/components/usage-analytics'\nexport const read = (o) => resolveMostUsed(o)` } as Record<string, string>
+  delete files['src/app/page.tsx']
+  expect(checkUsageAnalytics({ repo: app(files) })).toMatchObject({ ok: true, problems: [] })
+})
+
+test('a home neither ordered by use nor drawing the row fails, and resolveMostUsed named only in a test does not count', () => {
+  const files = { ...FULL, 'src/lib/home-order.test.ts': `import { resolveMostUsed } from '@supersuit/components/usage-analytics'\nresolveMostUsed(o)` } as Record<string, string>
+  delete files['src/app/page.tsx']
+  const r = checkUsageAnalytics({ repo: app(files) })
+  expect(r.problems).toEqual([expect.stringMatching(/^Home not ordered by use/)])
+})
+
 test('a tracker driven by a flag is allowed: only a bare disabled is refused', () => {
   const files = { ...FULL, 'src/app/layout.tsx': FULL['src/app/layout.tsx'].replace('/>', 'disabled={DEMO} />') }
   expect(checkUsageAnalytics({ repo: app(files) }).ok).toBe(true)

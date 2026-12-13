@@ -5,7 +5,9 @@
 //      with a bare `disabled`;
 //   2. the door the tracker posts to, built with `createUsageIngest`;
 //   3. the Analytics screen, rendering `UsageReport`;
-//   5. the Most used row on the home (`MostUsedRow`), from each person's own use, on by default;
+//   5. a home ordered by each person's own use: `resolveMostUsed` called from the app's own source (pinned tiles
+//      first, then the person's ranking; Gary, 2026-12-12: "just default sort tiles/rows by usage with exception to
+//      pinned tiles"), or, until an app moves to that, the older Most used row (`<MostUsedRow>`);
 //   4. the notice members read (`UsageNotice` or `USAGE_NOTICE`) somewhere other than that screen, so a member who
 //      is not an admin can see that use is counted.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
@@ -44,11 +46,12 @@ export function checkUsageAnalytics({ repo = process.cwd() }: { repo?: string } 
     if (/['"]@supersuit\/components\/usage-analytics\/report['"]/.test(text) && /\bUsageReport\b/.test(text)) found.screen.push(rel)
     if (/['"]@supersuit\/components\/usage-analytics(\/report)?['"]/.test(text) && /\b(UsageNotice|USAGE_NOTICE)\b/.test(text)) found.notice.push(rel)
     if (/['"]@supersuit\/components\/usage-analytics\/report['"]/.test(text) && /<MostUsedRow\b/.test(text)) found.mostUsed.push(rel)
+    if (/['"]@supersuit\/components\/usage-analytics['"]/.test(text) && /\bresolveMostUsed\s*\(/.test(text)) found.mostUsed.push(rel)
   }
   if (!found.tracker.length) problems.push('No usage tracker: mount <UsageTracker endpoint="/api/usage" /> from @supersuit/components/usage-analytics/tracker in the signed-in layout.')
   if (!found.door.length) problems.push('No usage door: add a POST route built with createUsageIngest from @supersuit/components/usage-analytics, keeping events in the app\'s own database.')
   if (!found.screen.length) problems.push('No Analytics screen: render UsageReport from @supersuit/components/usage-analytics/report on an admins-only page.')
   if (!found.notice.filter((f) => !found.screen.includes(f)).length) problems.push('No notice for members: show UsageNotice (or USAGE_NOTICE) where every member can read it, such as the About page, not only on the admins\' Analytics screen.')
-  if (!found.mostUsed.length) problems.push('No Most used row: render <MostUsedRow> from @supersuit/components/usage-analytics/report at the top of the home, from resolveMostUsed (each person\'s own use, ranked weekly, pinned tiles first).')
+  if (!found.mostUsed.length) problems.push('Home not ordered by use: order the home\'s tiles with resolveMostUsed from @supersuit/components/usage-analytics (each person\'s pinned tiles first, then their own use, ranked weekly).')
   return { ok: problems.length === 0, problems, found }
 }

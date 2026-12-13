@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.23 (2026-12-12)
+
+- **usage-analytics/check:** the fifth part is now a home ordered by each person's own use (`resolveMostUsed` called
+  from the app's own source: their pinned tiles first, then their ranking), so an app can drop the Most used row. Gary,
+  2026-12-12: "just default sort tiles/rows by usage with exception to pinned tiles". `<MostUsedRow>` still counts, so
+  an app not yet moved keeps passing. The problem now reads "Home not ordered by use".
+
 ## 0.7.22 (2026-12-09)
 
 - **voice-field:** a kept take has a Save button (a download arrow, "Save recording to this device") between its length
