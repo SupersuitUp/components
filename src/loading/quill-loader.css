@@ -95,6 +95,103 @@
   51% { opacity: 1; }
   78%, 100% { opacity: 0; transform: scale(1); }
 }
+/* Reading. The screen centre is (298,564). Each pen transform starts at the nib. */
+.ss-quill[data-quill="skim"] { --q-loop: 4500ms; }
+.ss-quill[data-quill="lift"] { --q-loop: 4000ms; }
+.ss-quill[data-quill="leaf"] { --q-loop: 5400ms; }
+.ss-q-laptop ~ .ss-q-pen { transform: translate(305px,565px) rotate(-2deg) scale(.93); }
+.ss-quill[data-motion="moving"] .ss-q-drift { animation: ss-q-screen var(--q-loop) var(--q-ease) infinite; }
+@keyframes ss-q-screen {
+  0%, 100% { opacity: 0; }
+  54% { opacity: 1; }
+}
+.ss-q-row { transform-origin: 38.24px 0; }
+.ss-quill[data-motion="moving"] .ss-q-row {
+  animation: ss-q-arrive var(--q-loop) var(--q-ease) calc((var(--i) * .04 - 1) * var(--q-loop)) infinite;
+}
+@keyframes ss-q-arrive {
+  0%, 65%, 100% { transform: scaleX(1); opacity: .22; }
+  78% { transform: scaleX(.02); opacity: 0; }
+  93% { transform: scaleX(1); opacity: .22; }
+}
+
+/* The three passes start a quarter-cycle apart. Return just above the type. */
+.ss-quill[data-motion="moving"][data-quill="skim"] .ss-q-pen {
+  animation: ss-q-skim var(--q-loop) cubic-bezier(.36,.08,.58,.98) infinite;
+}
+@keyframes ss-q-skim {
+  0%, 100% { transform: translate(189px,544px) rotate(5deg) scale(.9); }
+  17% { transform: translate(407px,544px) rotate(-10deg) scale(.9); }
+  20% { transform: translate(353px,522px) rotate(-7deg) scale(.9); }
+  25% { transform: translate(189px,564px) rotate(5deg) scale(.9); }
+  42% { transform: translate(358px,564px) rotate(-6deg) scale(.9); }
+  45% { transform: translate(313px,544px) rotate(-3deg) scale(.9); }
+  50% { transform: translate(189px,584px) rotate(5deg) scale(.9); }
+  67% { transform: translate(310px,584px) rotate(-2deg) scale(.9); }
+  76% { transform: translate(341px,563px) rotate(-4deg) scale(.9); }
+  89% { transform: translate(260px,508px) rotate(2deg) scale(.9); }
+}
+.ss-quill[data-motion="moving"][data-quill="skim"] .ss-q-row {
+  animation: ss-q-focus var(--q-loop) var(--q-ease) calc((var(--i) * .25 - 1) * var(--q-loop)) infinite;
+}
+@keyframes ss-q-focus {
+  0%, 27%, 100% { opacity: .22; }
+  5%, 17% { opacity: .86; }
+}
+
+/* At 48% the fold meets the nib. The clipped reflection continues up the vane. */
+.ss-quill[data-motion="moving"][data-quill="lift"] .ss-q-pen {
+  animation: ss-q-lift var(--q-loop) var(--q-ease) infinite;
+}
+.ss-quill[data-motion="moving"] .ss-q-page { animation: ss-q-page var(--q-loop) var(--q-ease) infinite; }
+@keyframes ss-q-lift {
+  0%, 100% { transform: translate(308px,546px) rotate(-2deg) scale(.92); }
+  10% { transform: translate(282px,580px) rotate(1deg) scale(.92); }
+  32% { transform: translate(319px,431px) rotate(5deg) scale(.82); }
+  48% { transform: translate(300px,442px) rotate(2deg) scale(.84); }
+  65% { transform: translate(319px,417px) rotate(6deg) scale(.82); }
+}
+@keyframes ss-q-page {
+  0%, 9%, 100% { transform: translate(282px,564px) rotate(0deg) scale(.16); opacity: 0; }
+  16% { opacity: 1; }
+  30% { transform: translate(229px,439px) rotate(-12deg) scale(1.24); }
+  38% { transform: translate(228px,425px) rotate(-8deg) scale(1.18); opacity: 1; animation-timing-function: cubic-bezier(.6,.03,.8,.44); }
+  48% { transform: translate(300px,442px) rotate(24deg) scale(.06); opacity: 1; }
+  49% { opacity: 0; }
+}
+
+/* Three files spring from the same point, then close together. */
+.ss-quill[data-motion="moving"] .ss-q-file { animation: ss-q-fan var(--q-loop) var(--q-ease) infinite; }
+@keyframes ss-q-fan {
+  0%, 5%, 90%, 100% { transform: translate(298px,558px) rotate(0deg) scale(.32); opacity: 0; }
+  12%, 82% { opacity: 1; }
+  21%, 72% {
+    transform: translate(calc(166px + var(--i) * 132px), var(--file-y, 437px))
+      rotate(calc((var(--i) - 1) * 18deg)) scale(1.06);
+    opacity: 1;
+  }
+}
+.ss-quill[data-motion="moving"] .ss-q-tint {
+  animation: ss-q-tap var(--q-loop) var(--q-ease) calc((var(--i) * .18 - 1) * var(--q-loop)) infinite;
+}
+@keyframes ss-q-tap {
+  0%, 25%, 47%, 100% { opacity: 0; }
+  28%, 35% { opacity: 1; }
+}
+.ss-quill[data-motion="moving"][data-quill="leaf"] .ss-q-pen {
+  animation: ss-q-leaf var(--q-loop) cubic-bezier(.38,.02,.28,1) infinite;
+}
+@keyframes ss-q-leaf {
+  0%, 100% { transform: translate(298px,564px) rotate(-2deg) scale(.92); }
+  19% { transform: translate(196px,388px) rotate(9deg) scale(.8); }
+  27% { transform: translate(166px,437px) rotate(6deg) scale(.8); }
+  37% { transform: translate(250px,355px) rotate(5deg) scale(.76); }
+  45% { transform: translate(298px,390px) rotate(1deg) scale(.76); }
+  55% { transform: translate(385px,377px) rotate(-6deg) scale(.74); }
+  63% { transform: translate(430px,437px) rotate(-7deg) scale(.76); }
+  73% { transform: translate(405px,397px) rotate(-8deg) scale(.76); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ss-quill * { animation: none !important; transition: none !important; }
   .ss-quill .ss-load-words[data-shown="false"]:not([data-watch]) { opacity: 1; }

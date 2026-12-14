@@ -3,9 +3,9 @@
 ## Unreleased (draft, not approved)
 
 - **loading:** piece 7, the quill loader (`QuillLoader`, `QuillLine`, `quill-loader.css`): the golden Pluma quill
-  (medium, extracted byte for byte from the universe by `scripts/extract-quill.mjs`) looping in one of three motions,
-  `write`, `fill` and `float`, over a rotating line from `src/loading/quill-lines.ts` (24 lines, one in four
-  charming). A draft for the owner to pick a motion; spec section 7 in `specs/loading/SPEC.md`.
+  (medium, extracted byte for byte from the universe by `scripts/extract-quill.mjs`) looping in six motions.
+  Write, Fill and Float keep their 24 lines. Skim, Lift and Leaf read the Universe laptop with eight
+  reading lines. Both rotations show one charming line in four. See section 7 of `specs/loading/SPEC.md`.
 
 ## 0.7.24 (2026-12-13)
 

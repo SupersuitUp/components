@@ -118,5 +118,6 @@ export function useArtShown(art: RefObject<Element | null>, skip = false): boole
 }
 
 /** One complete Pluma gesture and the interval between visible lines. */
-export const QUILL_LOOP_MS = { write: 3600, fill: 4200, float: 4800 } as const
+export const QUILL_LOOP_MS = { write: 3600, fill: 4200, float: 4800, skim: 4500, lift: 4000, leaf: 5400 } as const
+export const QUILL_MOTIONS = Object.keys(QUILL_LOOP_MS) as (keyof typeof QUILL_LOOP_MS)[]
 export const QUILL_LINE_MS = 2400

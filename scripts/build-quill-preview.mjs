@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { homedir } from 'node:os'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { QuillLoader, QUILL_LOOP_MS, QUILL_LINE_MS, QUILL_LINES, quillLine } from '../dist/loading/index.js'
+import { QuillLoader, QUILL_LOOP_MS, QUILL_LINE_MS, QUILL_LINES, QUILL_READING_LINES, quillLine } from '../dist/loading/index.js'
 import { compileTheme } from '../dist/theme/index.js'
 
 const out = process.argv[2] ?? join(homedir(), 'Documents/github-repos/garys-supersuit/documents/media/2026-12-14-feather-loading/preview.html')
@@ -16,13 +16,19 @@ const descriptions = {
   fill: 'Six streaks fill the feather from base to tip.',
   float: 'The quill drifts in a figure eight and lets one drop fall.',
 }
-const seeds = [0,1,5]
-const cycle = QUILL_LINES.length
-const lines = seeds.map(seed => Array.from({length:cycle}, (_,i) => quillLine(i,seed,'your Mac').text))
-const cards = Object.entries(descriptions).map(([motion, description], i) => {
+const reading = {
+  skim: 'The nib follows each line across the screen.',
+  lift: 'A page rises from the laptop and turns to light in the feather.',
+  leaf: 'The quill taps through three files as they fan out of the screen.',
+}
+const seeds = [0,1,5,0,2,1]
+const lines = []
+const cards = Object.entries({...descriptions, ...reading}).map(([motion, description], i) => {
+  const pool = motion in reading ? QUILL_READING_LINES : QUILL_LINES
+  lines.push(Array.from({length:pool.length}, (_,turn) => quillLine(turn,seeds[i],'your Mac',pool).text))
   function draw(size) {
     return renderToStaticMarkup(createElement(QuillLoader, {
-      motion, size, seed: seeds[i], host: 'your Mac', words: size === 'inline' ? 'Reading the choice' : undefined,
+      motion, size, seed: seeds[i], host: 'your Mac', words: size === 'inline' ? (motion in reading ? 'Reading your Mac' : 'Reading the choice') : undefined,
     }), { identifierPrefix: motion + size }).replace('data-shown="false"', 'data-shown="true"')
   }
   return `<article id="${motion}" data-index="${i}">
@@ -30,7 +36,7 @@ const cards = Object.entries(descriptions).map(([motion, description], i) => {
     <p>${description}</p><section>${draw('page')}</section>
     <footer>${draw('inline')}<small>Inline</small></footer>
   </article>`
-}).join('')
+})
 mkdirSync(dirname(out), {recursive:true})
 writeFileSync(out, `<!doctype html>
 <html lang="en" data-theme="maison-dawn">
@@ -62,6 +68,8 @@ section { flex:1; display:grid; align-items:center; padding:32px 0 54px }
 footer { gap:4px; border-top:1px solid var(--border); padding-top:14px }
 footer small { font-size:10px }
 [hidden] { display:none }
+#reading { grid-column:1/-1; margin-top:16px }
+main.single #reading { display:none }
 main.single { grid-template-columns:minmax(0,480px); justify-content:center }
 @media(max-width:1000px) {
   main { grid-template-columns:1fr }
@@ -76,7 +84,7 @@ main.single { grid-template-columns:minmax(0,480px); justify-content:center }
 <div class="intro"><div><small>Supersuit &nbsp; / &nbsp; Loading study</small><h1>Pluma at work</h1></div>
 <nav><label><input type="checkbox" id="reduce" role="switch">Reduced motion</label>
 <label><input type="checkbox" id="night" role="switch">Dark</label></nav></div>
-<main>${cards}</main>
+<main>${cards.slice(0,3).join('')}<h2 id="reading">Reading</h2>${cards.slice(3).join('')}</main>
 <script>
 const query = new URLSearchParams(location.search)
 const only = query.get('only')
@@ -98,7 +106,7 @@ function rotate(turn) {
     const base = copy.lastElementChild
     function line(i,phase) {
       const node = base.cloneNode(true)
-      node.firstChild.data = words[card.dataset.index][i % words[0].length]
+      node.firstChild.data = words[card.dataset.index][i % words[card.dataset.index].length]
       node.dataset.phase = phase
       return node
     }

@@ -4,7 +4,7 @@ import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { QuillLoader, QuillLine, QUILL_LINES, QUILL_LINE_MS, QUILL_LOOP_MS, quillLine } from '../../src/loading/index.js'
+import { QuillLoader, QuillLine, QUILL_LINES, QUILL_READING_LINES, QUILL_MOTIONS, QUILL_LINE_MS, QUILL_LOOP_MS, quillLine } from '../../src/loading/index.js'
 import { quillMark as mark } from '../../src/loading/quill-mark.js'
 
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
@@ -17,6 +17,35 @@ for (const motion of ['write', 'fill', 'float'] as const) {
     expect(loader.querySelectorAll('.ss-q-part')).toHaveLength(12)
     expect(loader.querySelectorAll('.ss-q-streak')).toHaveLength(motion === 'fill' ? 6 : 0)
     expect(loader.querySelector({ write: '.ss-q-ink', fill: '.ss-q-shine', float: '.ss-q-drop' }[motion])).toBeTruthy()
+  })
+}
+
+const reading = ['skim', 'lift', 'leaf'] as const
+for (const motion of reading) {
+  it(motion + ' reads the kit laptop in both sizes', () => {
+    expect(QUILL_MOTIONS).toContain(motion)
+    const { container } = render(<><QuillLoader motion={motion} host="your Mac"/><QuillLine motion={motion}/></>)
+    expect(screen.getAllByRole('status').map(el => el.textContent)).toEqual(['Reading your Mac', 'Reading your computer'])
+    expect(container.querySelectorAll('.ss-q-laptop')).toHaveLength(2)
+    for (const svg of container.querySelectorAll('svg')) {
+      expect(svg.querySelectorAll('.ss-q-part')).toHaveLength(12)
+      expect(svg.querySelector('rect[width="232"][height="99.2"][rx="9"]')).toBeTruthy()
+      expect(svg.querySelector('rect[x="8"][y="8"][width="216"][height="83.2"][rx="4"]')).toBeTruthy()
+      expect(svg.querySelector('ellipse[rx="205.2"][ry="79.04"]')).toBeTruthy()
+      expect(svg.querySelector('path[d="M-22 103.2 H254 L240 124 H-8Z"]')).toBeTruthy()
+      expect(svg.querySelectorAll('.ss-q-row')).toHaveLength(3)
+      expect(svg.querySelectorAll('[id$="-devlight"] stop')).toHaveLength(5)
+    }
+  })
+
+  it(motion + ' rests over the screen without changing lines', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    vi.useFakeTimers()
+    const { container } = render(<QuillLoader motion={motion}/>)
+    act(() => vi.advanceTimersByTime(QUILL_LINE_MS * 3))
+    expect(container.firstChild).toHaveAttribute('data-motion', 'still')
+    expect(container.querySelector('.ss-q-pen')).toBeTruthy()
+    expect(container.querySelector('.ss-q-copy')?.textContent).toBe('Reading your computer')
   })
 }
 
@@ -39,7 +68,7 @@ it('the visible words rotate but the first spoken words stay in the same polite 
 it('plain words, three helpful to one charming, deterministic even across cycles', () => {
   expect(QUILL_LINES.length).toBeGreaterThanOrEqual(20)
   expect(QUILL_LINES.length).toBeLessThanOrEqual(30)
-  for (const line of QUILL_LINES) expect(line.text).not.toMatch(/[.…!–—]/)
+  for (const line of [...QUILL_LINES, ...QUILL_READING_LINES]) expect(line.text).not.toMatch(/[.…!–—]/)
   const picks = (seed: number) => Array.from({ length: 200 }, (_, i) => quillLine(i, seed))
   const a = picks(37)
   expect(a).toEqual(picks(37))
@@ -81,7 +110,7 @@ it('pins words, delegates changed waits and replaces the loader on arrival', () 
 })
 
 it('each mark references only its own definitions', () => {
-  const { container } = render(<><QuillLoader motion="fill"/><QuillLine motion="float"/></>)
+  const { container } = render(<><QuillLoader motion="fill"/><QuillLine motion="float"/>{reading.map(m => <QuillLoader key={m} motion={m}/>)}</>)
   const ids = [...container.querySelectorAll('[id]')].map(el => el.id)
   expect(new Set(ids).size).toBe(ids.length)
   for (const svg of container.querySelectorAll('svg')) {
@@ -93,7 +122,10 @@ it('each mark references only its own definitions', () => {
 
 it('the stylesheet follows the loop and line clocks', () => {
   const css = readFileSync(resolve(__dirname, '../../src/loading/quill-loader.css'), 'utf8')
-  for (const ms of Object.values(QUILL_LOOP_MS)) expect(css).toContain(`--q-loop: ${ms}ms`)
+  for (const [motion, ms] of Object.entries(QUILL_LOOP_MS)) {
+    const selector = motion === 'write' ? '.ss-quill' : `.ss-quill[data-quill="${motion}"]`
+    expect(css.split(selector + ' {')[1].split('}')[0]).toContain(`--q-loop: ${ms}ms`)
+  }
   expect(css).toContain(`--q-line: ${QUILL_LINE_MS}ms`)
   expect(css).toContain('@media (prefers-reduced-motion: reduce)')
   for (const [, selector] of css.matchAll(/([^{}]+)\{[^{}]*\banimation: ss-q-/g)) expect(selector).toContain('data-motion="moving"')
@@ -105,4 +137,44 @@ it.skipIf(!existsSync(file))('the extracted paths, cut mask and gradients match 
   const hash = (svg: string) => createHash('sha256').update(svg.match(/<path [^>]*\/>/g)!.join('')).digest('hex')
   expect(hash([mark.mask, ...mark.left, ...mark.right, mark.shaft, mark.nib].join(''))).toBe(hash(source))
   expect(source).toContain(mark.gradients.join('') + mark.mask)
+})
+
+it.each(reading)('%s keeps the full mark inside the stage through every turn', motion => {
+  const css = readFileSync(resolve(__dirname, '../../src/loading/quill-loader.css'), 'utf8')
+  const frames = css.split('@keyframes ss-q-' + motion + ' {')[1].split('\n}')[0]
+  const poses = Array.from(frames.matchAll(/translate\((\d+)px,(\d+)px\) rotate\((-?\d+)deg\) scale\(([.\d]+)\)/g),
+    match => match.slice(1).map(Number))
+  expect(poses.length).toBe(frames.match(/transform:/g)?.length)
+  expect(frames).toContain('0%, 100%')
+  // Vertices and cubic control points bound every path. The kit rotates 34°
+  // around its local origin, then the loader places the nib at (1.5,68).
+  const paths = [...mark.left, ...mark.right, mark.shaft, mark.nib].join('')
+  const points = Array.from(paths.matchAll(/(-?[\d.]+),(-?[\d.]+)/g),
+    m => [Number(m[1]) - 1.5, Number(m[2]) - 68])
+  expect(points.length).toBeGreaterThan(400)
+  let margin = Infinity
+  for (let i = 0; i < poses.length; i++) {
+    const next = poses[(i + 1) % poses.length]
+    // Sample transform progress independently of the non-overshooting easing.
+    for (let t = 0; t <= 100; t++) {
+      const [x,y,rotation,scale] = poses[i].map((v,k) => v + (next[k] - v) * t / 100)
+      const angle = (34 + rotation) * Math.PI / 180
+      const c = scale * Math.cos(angle), s = scale * Math.sin(angle)
+      for (const [u,v] of points) {
+        const px = x + c*u - s*v, py = y + s*u + c*v
+        margin = Math.min(margin, px, 650 - px, py, 700 - py)
+      }
+    }
+  }
+  expect(margin).toBeGreaterThan(5)
+})
+
+it('keeps a three-to-one mix through repeated computer reads', () => {
+  const cycle = Array.from({length: 16}, (_,i) => quillLine(i, 0, 'your Mac', QUILL_READING_LINES))
+  expect(cycle.slice(0,8)).toEqual(cycle.slice(8))
+  expect(cycle.filter(l => l.kind === 'charming').map(l => l.text)).toEqual([
+    'Turning the pages of your week', 'Reading the fine print',
+    'Turning the pages of your week', 'Reading the fine print',
+  ])
+  expect(cycle.every((l,i) => (l.kind === 'charming') === (i % 4 === 3))).toBe(true)
 })

@@ -1,8 +1,9 @@
 'use client'
-import { memo, useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import { memo, useEffect, useId, useRef, useState } from 'react'
 import type { PageLoaderProps } from './page-loader.js'
 import { quillMark as mark } from './quill-mark.js'
-import { quillLine, type QuillText } from './quill-lines.js'
+import { laptop, laptopDefs, sheets } from './quill-laptop.js'
+import { QUILL_READING_LINES, quillLine, type QuillText } from './quill-lines.js'
 import { QUILL_LINE_MS, type QUILL_LOOP_MS, useArtShown, useMotion } from './timing.js'
 import { WaitWords } from './wait.js'
 
@@ -16,12 +17,16 @@ export interface QuillLoaderProps extends Omit<PageLoaderProps, 'drawing' | 'wor
   words?: string
 }
 
+function isReading(motion: QuillMotion): motion is keyof typeof sheets {
+  return Object.hasOwn(sheets, motion)
+}
+
 // Only generated SVG literals go into the markup. All app copy stays in React text nodes.
 function artwork(id: string, motion: QuillMotion) {
   const vane = [...mark.left, ...mark.right]
   const parts = vane.map((path, i) =>
     `<g class="ss-q-part" style="--i:${i % 6}">${path}</g>`).join('')
-  const shine = motion !== 'write'
+  const shine = motion === 'fill' || motion === 'float' || motion === 'lift'
   const defs = mark.gradients.join('') + mark.mask + (shine ? `
     <clipPath id="vane">${vane.join('')}</clipPath>
     <linearGradient id="glint" x2="0" y2="1">
@@ -36,6 +41,10 @@ function artwork(id: string, motion: QuillMotion) {
     </g></g></g>
     ${motion === 'float' ? '<circle class="ss-q-drop" r="10" fill="#B98A47"/>' : ''}
   </g>`
+  if (isReading(motion)) {
+    return `<defs>${defs}${laptopDefs}</defs>${laptop}${sheets[motion]}${pen}`
+      .replace(/(id="|url\(#)/g, prefix => prefix + id)
+  }
   // Each streak arrives at the centre of its pair of vanes.
   const streaks = motion !== 'fill' ? [] : mark.right.map((_, i) => {
     const x = [81, 128, 167, 205, 236, 274][i]
@@ -76,7 +85,10 @@ function Caption(p: QuillLoaderProps & { moving: boolean }) {
     const timer = setInterval(() => setTurn(t => t + 1), QUILL_LINE_MS)
     return () => clearInterval(timer)
   }, [rotate])
-  const text = (i: number) => (p.words ?? quillLine(i, p.seed, p.host, p.lines).text).replace(/[.…]+$/, '')
+  const reading = p.motion && isReading(p.motion)
+  const lines = p.lines ?? (reading ? QUILL_READING_LINES : undefined)
+  const host = p.host ?? (reading ? 'your computer' : undefined)
+  const text = (i: number) => (p.words ?? quillLine(i, p.seed, host, lines).text).replace(/[.…]+$/, '')
   const current = rotate ? turn : 0
   return <>
     <span className="ss-q-status" role="status" aria-live="polite">{text(0)}</span>

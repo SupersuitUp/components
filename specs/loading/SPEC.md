@@ -521,6 +521,16 @@ Use DM Sans 400 with the system sans fallback and the theme's muted foreground. 
 - **Fill** (4.2 s). Six context streaks arrive in order from blue to orchid. Each brings up one pair of faint vane sections. Light crosses the completed feather once before the colour recedes.
 - **Float** (4.8 s). The nib traces a figure eight. A bead gathers, drops and spreads into a ring as light passes up the vane.
 
+### Reading directions
+
+Use these when Supersuit reads the operator’s computer. The lit laptop under the nib comes from the Universe’s `prison-to-suit-sequence`, freedom-site f565d05. Keep the frame, light and three lines small enough to leave the feather in front. Each instance owns its light gradients. At rest the nib sits over the lit screen with all three lines visible.
+
+- **Skim** (`skim`, 4.5 s). Follow each line from left to right, lifting on the return. Each line darkens under the nib.
+- **Lift** (`lift`, 4 s). A folded page rises from the screen, gathers at the nib and sends light up the vane.
+- **Leaf** (`leaf`, 5.4 s). Three files fan out. The nib taps documents, people and conversations in turn before the files fold away.
+
+The reading motions use `QUILL_READING_LINES` and default to “Reading your computer”. Pass `host="your Mac"` for “Reading your Mac”. Keep `QUILL_LINES` for Write, Fill and Float. Use `lines` or `words` to match the actual scope of a read.
+
 ### States
 
 Pass `wait` and `onRetry` from piece 5 (`useLoadWait`). As with `PageLoader`, the app owns the request and its retry policy. The host, device, late message and labels pass through.
@@ -540,7 +550,7 @@ Pass `wait` and `onRetry` from piece 5 (`useLoadWait`). As with `PageLoader`, th
 
 Keep the lines in `src/loading/quill-lines.ts`. Start with three helpful lines, then one charming line about the pen or its work. Repeat with no adjacent charming lines. The seed picks a starting point in each list. Substitute the app's host for `{host}`, falling back to “the server”. Supply task-specific `lines` when the screen knows the work, or pin one line with `words`. Keep the lines plain, without a final full stop, ellipsis, exclamation mark or long dash.
 
-Every 2.4 s the visible copy cross-fades and rises over 300 ms. The three breathing bronze dots are decoration, never an ellipsis in text. Hide the rotating line and dots from assistive technology. Keep the first line in a visually hidden polite status region. Only a real change of wait state warrants a new announcement.
+Every 2.4 s the old line fades out for 200 ms. Only then does the new line rise and fade in for 300 ms. The three breathing bronze dots are decoration, never an ellipsis in text. Hide the rotating line and dots from assistive technology. Keep the first line in a visually hidden polite status region. Only a real change of wait state warrants a new announcement.
 
 Regenerate the original paths with `node scripts/extract-quill.mjs`. After building the library, `node scripts/build-quill-preview.mjs` writes the offline comparison. Use `?only=write&shot=1.8` for a still at a specific second.
 
@@ -548,4 +558,5 @@ Regenerate the original paths with `node scripts/extract-quill.mjs`. After build
 
 1. Which gesture should lead on pages and in lines?
 2. Should charming lines be on by default?
-3. How do the 3.6, 4.2 and 4.8 second loops feel on the phone?
+3. Which reading gesture feels clearest at phone size? Try Skim first because the nib tracks the words directly.
+4. Should inline reads always use Skim, even when the page uses Leaf? Keep them alike unless the cards feel too small.

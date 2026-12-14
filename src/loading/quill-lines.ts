@@ -40,3 +40,15 @@ export function quillLine(turn: number, seed = 0, host = 'the server', lines = Q
   const line = pool.length ? pool[((seed >>> 0) + index) % pool.length] : QUILL_LINES[0]
   return { ...line, text: line.text.replaceAll('{host}', () => host) }
 }
+
+// A separate cycle keeps computer-specific claims out of ordinary page waits.
+export const QUILL_READING_LINES: readonly QuillText[] = [
+  { kind: 'helpful', text: 'Reading {host}' },
+  { kind: 'helpful', text: 'Reading your recent files' },
+  { kind: 'helpful', text: "Skimming today's notes" },
+  { kind: 'helpful', text: 'Finding what changed on {host}' },
+  { kind: 'helpful', text: 'Looking through your folders' },
+  { kind: 'helpful', text: 'Checking your latest edits' },
+  { kind: 'charming', text: 'Turning the pages of your week' },
+  { kind: 'charming', text: 'Reading the fine print' },
+]
