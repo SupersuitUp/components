@@ -1,11 +1,13 @@
 # Changelog
 
-## Unreleased (draft, not approved)
+## 0.8.0 (2026-12-14)
 
 - **loading:** piece 7, the quill loader (`QuillLoader`, `QuillLine`, `quill-loader.css`): the golden Pluma quill
   (medium, extracted byte for byte from the universe by `scripts/extract-quill.mjs`) looping in six motions.
   Write, Fill and Float keep their 24 lines. Skim, Lift and Leaf read the Universe laptop with eight
-  reading lines. Both rotations show one charming line in four. See section 7 of `specs/loading/SPEC.md`.
+  reading lines. Both rotations show one charming line in four, on by default. **Lift is the default**
+  (`DEFAULT_QUILL_MOTION`), picked by the owner on 2026-12-14; the other five stay as named options. Spec section 7,
+  approved 2026-12-14.
 
 ## 0.7.24 (2026-12-13)
 

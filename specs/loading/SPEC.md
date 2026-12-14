@@ -502,7 +502,13 @@ Additive, found moving the Us template onto 0.7.0: its covenant Save and Send bu
 - **The library keeps the behaviour:** one tap, the width kept (both words in one cell), the working word with no ellipsis, `aria-busy` and `aria-disabled`, the 400 ms hold, and the status line under it.
 - With no `look`, nothing changes.
 
-## 7. Quill loader (draft, 2026-12-14, not yet approved)
+## 7. Quill loader (approved 2026-12-14, Lift by default)
+
+Status: approved by the owner (Gary Sheng) on 2026-12-14, who picked **Lift** on a board as the default loader after watching all six motions. His words for the piece: "that can be the default loading indicator ... that feather pen with like some helpful text at the bottom. And also think it should be charming and funny as well sometimes as well, not just informative." On the reading round: "Shouldn't we come up with like a reading one then? Like if it's like reading your computer or whatever, shouldn't they like almost like be like a superseded laptop being like read somehow?" He saw that the brand kit's `single-device-hero` no-go refuses a hero showing the laptop alone, and chose Lift anyway: a small loader showing his computer being read is an approved exception to that no-go, recorded in the kit.
+
+- **Default:** `lift`, exported as `DEFAULT_QUILL_MOTION`. A loader with no `motion` draws Lift and its reading lines.
+- **The other five stay as named options** (`write`, `fill`, `float`, `skim`, `leaf`): like the page loader's three drawings, the family ships options and one default. Nothing here drops an option the owner did not pick.
+- **Charming lines are on by default** (one in four, never two in a row), as he asked.
 
 ### Anatomy and sizes
 
@@ -517,7 +523,7 @@ Use DM Sans 400 with the system sans fallback and the theme's muted foreground. 
 
 ### Motions
 
-- **Write** (draft default, 3.6 s). The nib traces two loops in bronze, lifts off the page and returns while the signature fades. The pen and the stroke share one path. Run `node scripts/quill-stroke.mjs` after changing that path.
+- **Write** (3.6 s). The nib traces two loops in bronze, lifts off the page and returns while the signature fades. The pen and the stroke share one path. Run `node scripts/quill-stroke.mjs` after changing that path.
 - **Fill** (4.2 s). Six context streaks arrive in order from blue to orchid. Each brings up one pair of faint vane sections. Light crosses the completed feather once before the colour recedes.
 - **Float** (4.8 s). The nib traces a figure eight. A bead gathers, drops and spreads into a ring as light passes up the vane.
 
@@ -526,7 +532,7 @@ Use DM Sans 400 with the system sans fallback and the theme's muted foreground. 
 Use these when Supersuit reads the operator’s computer. The lit laptop under the nib comes from the Universe’s `prison-to-suit-sequence`, freedom-site f565d05. Keep the frame, light and three lines small enough to leave the feather in front. Each instance owns its light gradients. At rest the nib sits over the lit screen with all three lines visible.
 
 - **Skim** (`skim`, 4.5 s). Follow each line from left to right, lifting on the return. Each line darkens under the nib.
-- **Lift** (`lift`, 4 s). A folded page rises from the screen, gathers at the nib and sends light up the vane.
+- **Lift** (`lift`, 4 s, the default). A folded page rises from the screen, gathers at the nib and sends light up the vane.
 - **Leaf** (`leaf`, 5.4 s). Three files fan out. The nib taps documents, people and conversations in turn before the files fold away.
 
 The reading motions use `QUILL_READING_LINES` and default to “Reading your computer”. Pass `host="your Mac"` for “Reading your Mac”. Keep `QUILL_LINES` for Write, Fill and Float. Use `lines` or `words` to match the actual scope of a read.
@@ -554,9 +560,9 @@ Every 2.4 s the old line fades out for 200 ms. Only then does the new line rise 
 
 Regenerate the original paths with `node scripts/extract-quill.mjs`. After building the library, `node scripts/build-quill-preview.mjs` writes the offline comparison. Use `?only=write&shot=1.8` for a still at a specific second.
 
-### Open questions for the owner
+### Answered 2026-12-14
 
-1. Which gesture should lead on pages and in lines?
-2. Should charming lines be on by default?
-3. Which reading gesture feels clearest at phone size? Try Skim first because the nib tracks the words directly.
-4. Should inline reads always use Skim, even when the page uses Leaf? Keep them alike unless the cards feel too small.
+1. Which gesture leads on pages and in lines: **Lift**, at both sizes.
+2. Charming lines on by default: **yes**.
+3. Clearest reading gesture at phone size: **Lift**.
+4. Inline reads: **Lift too**, the same gesture as the page.

@@ -4,7 +4,7 @@ import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { QuillLoader, QuillLine, QUILL_LINES, QUILL_READING_LINES, QUILL_MOTIONS, QUILL_LINE_MS, QUILL_LOOP_MS, quillLine } from '../../src/loading/index.js'
+import { DEFAULT_QUILL_MOTION, QuillLoader, QuillLine, QUILL_LINES, QUILL_READING_LINES, QUILL_MOTIONS, QUILL_LINE_MS, QUILL_LOOP_MS, quillLine } from '../../src/loading/index.js'
 import { quillMark as mark } from '../../src/loading/quill-mark.js'
 
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
@@ -19,6 +19,17 @@ for (const motion of ['write', 'fill', 'float'] as const) {
     expect(loader.querySelector({ write: '.ss-q-ink', fill: '.ss-q-shine', float: '.ss-q-drop' }[motion])).toBeTruthy()
   })
 }
+
+it('Lift is the default, at both sizes, reading the computer, with charming lines on', () => {
+  // The owner picked Lift as the default loader on 2026-12-14 (spec section 7).
+  expect(DEFAULT_QUILL_MOTION).toBe('lift')
+  const { container } = render(<><QuillLoader /><QuillLine /></>)
+  expect(container.querySelectorAll('[data-quill="lift"]')).toHaveLength(2)
+  expect(container.querySelectorAll('.ss-q-laptop')).toHaveLength(2)
+  expect(screen.getAllByRole('status').map(el => el.textContent)).toEqual(['Reading your computer', 'Reading your computer'])
+  const turns = Array.from({ length: 8 }, (_, i) => quillLine(i, 0, 'your computer', QUILL_READING_LINES).kind)
+  expect(turns).toContain('charming')
+})
 
 const reading = ['skim', 'lift', 'leaf'] as const
 for (const motion of reading) {
@@ -51,7 +62,7 @@ for (const motion of reading) {
 
 it('the visible words rotate but the first spoken words stay in the same polite region', () => {
   vi.useFakeTimers()
-  const { container } = render(<QuillLine host="your PC" />)
+  const { container } = render(<QuillLine motion="write" host="your PC" />)
   expect(container.firstChild).toHaveAttribute('data-size', 'inline')
   const status = screen.getByRole('status')
   expect(status).toHaveAttribute('aria-live', 'polite')

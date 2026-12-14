@@ -8,7 +8,10 @@ import { QUILL_LINE_MS, type QUILL_LOOP_MS, useArtShown, useMotion } from './tim
 import { WaitWords } from './wait.js'
 
 export type QuillMotion = keyof typeof QUILL_LOOP_MS
+/** The default gesture: Lift, picked by the owner on 2026-12-14 (spec section 7). */
+export const DEFAULT_QUILL_MOTION: QuillMotion = 'lift'
 export interface QuillLoaderProps extends Omit<PageLoaderProps, 'drawing' | 'words'> {
+  /** Default `lift`. The other five stay as named options. */
   motion?: QuillMotion
   size?: 'page' | 'inline'
   lines?: readonly QuillText[]
@@ -85,7 +88,7 @@ function Caption(p: QuillLoaderProps & { moving: boolean }) {
     const timer = setInterval(() => setTurn(t => t + 1), QUILL_LINE_MS)
     return () => clearInterval(timer)
   }, [rotate])
-  const reading = p.motion && isReading(p.motion)
+  const reading = isReading(p.motion ?? DEFAULT_QUILL_MOTION)
   const lines = p.lines ?? (reading ? QUILL_READING_LINES : undefined)
   const host = p.host ?? (reading ? 'your computer' : undefined)
   const text = (i: number) => (p.words ?? quillLine(i, p.seed, host, lines).text).replace(/[.…]+$/, '')
@@ -109,7 +112,7 @@ function Waiting(p: QuillLoaderProps) {
   const [watched, setWatched] = useState(false)
   useEffect(() => setWatched(true), [])
   const size = p.size ?? 'page'
-  const gesture = p.motion ?? 'write'
+  const gesture = p.motion ?? DEFAULT_QUILL_MOTION
   const wordSize = size === 'page' ? 'page' : 'line'
   return <div className={['ss-quill', p.className].filter(Boolean).join(' ')} data-size={size} data-quill={gesture} data-motion={motion}>
     <div className="ss-q-art" ref={art} aria-busy="true"><Art motion={gesture} /></div>

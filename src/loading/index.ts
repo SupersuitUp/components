@@ -1,4 +1,4 @@
-// @supersuit/components/loading: what a screen shows while it waits, six approved pieces and the draft quill (spec approved 2026-12-03).
+// @supersuit/components/loading: what a screen shows while it waits, six pieces (spec approved 2026-12-03) and the quill loader, Lift by default (approved 2026-12-14).
 // Import the styles once; add the stylesheet for the drawing in use:
 //   import '@supersuit/components/loading/styles.css'
 //   import '@supersuit/components/loading/page-loader.css'
@@ -11,5 +11,5 @@ export { SkeletonRows, type SkeletonRowsProps } from './skeleton-rows.js'
 export { BusyButton, type BusyButtonProps } from './busy-button.js'
 export { StepProgress, type StepProgressProps } from './step-progress.js'
 export { WorkingIndicator, WorkingLiveRegion, workingWords, type WorkingState, type WorkingIndicatorProps, type WorkingLiveRegionProps } from './working.js'
-export { QuillLoader, QuillLine, type QuillLoaderProps, type QuillMotion } from './quill-loader.js'
+export { DEFAULT_QUILL_MOTION, QuillLoader, QuillLine, type QuillLoaderProps, type QuillMotion } from './quill-loader.js'
 export { QUILL_LINES, QUILL_READING_LINES, quillLine, type QuillText } from './quill-lines.js'

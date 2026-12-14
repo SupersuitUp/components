@@ -317,16 +317,16 @@ import '@supersuit/components/empty-state/styles.css'
 - **`EmptyState`**: `compact` (one left-aligned line), `full` (centred: an optional icon, a title that is a `<p>`, an optional line, one button at most) or `pane` (a desktop detail pane). No results never shows an icon.
 - **`StatusLine`**: always in the page as a polite live region that keeps 44 px. `working` shows a spinner and one word; `done` a tick, gone after 4 seconds; `failed` the alert icon, the words in `destructive` with `role="alert"`, and a 44 px Try again button. No toasts.
 
-## Quill loader (draft, 2026-12-14)
+## Quill loader (approved 2026-12-14)
 
-Part of `@supersuit/components/loading`: the Pluma quill in a loop, with a rotating line under it, at page size or inline. Three motions for review: `write` (the nib signs a flourish), `fill` (six streaks of context fill the vane, the context trailer looped) and `float` (a figure-eight drift and a drop of ink). The lines live in one file, `src/loading/quill-lines.ts`. `node scripts/build-quill-preview.mjs <out.html>` writes a self-contained preview from the same CSS, mark and lines. Spec: [specs/loading/SPEC.md](specs/loading/SPEC.md), section 7.
+Part of `@supersuit/components/loading`: the Pluma quill in a loop, with a rotating line under it, at page size or inline. **Lift is the default** (the owner's pick, 2026-12-14): a page rises out of the brand's lit laptop and turns to light in the feather, over reading lines such as "Reading your computer" and, one time in four, a charming one ("Turning the pages of your week"). Five more motions stay as named options: `write`, `fill`, `float`, `skim` and `leaf`. The lines live in one file, `src/loading/quill-lines.ts`; pass `host="your Mac"`, your own `lines`, or one fixed `words`. `node scripts/build-quill-preview.mjs <out.html>` writes a self-contained preview from the same CSS, mark and lines. Spec: [specs/loading/SPEC.md](specs/loading/SPEC.md), section 7.
 
 ```tsx
 import { QuillLoader, QuillLine } from '@supersuit/components/loading'
 import '@supersuit/components/loading/styles.css'
 import '@supersuit/components/loading/quill-loader.css'
 
-<QuillLoader motion="write" host="your Mac" />
+<QuillLoader host="your Mac" />
 <QuillLine words="Reading the choice" />
 ```
 
