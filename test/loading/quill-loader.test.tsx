@@ -189,3 +189,10 @@ it('keeps a three-to-one mix through repeated computer reads', () => {
   ])
   expect(cycle.every((l,i) => (l.kind === 'charming') === (i % 4 === 3))).toBe(true)
 })
+
+// Supertools vendors these files into every operator's copy, whose private-words check refuses a company or repo
+// name outside tailor/ (supertools-template, 2026-12-14): the generated mark named the universe's repo in its header.
+it('the vendored quill files name no company or repo', () => {
+  for (const f of ['quill-mark.ts', 'quill-laptop.ts', 'quill-lines.ts', 'quill-loader.tsx', 'quill-loader.css'])
+    expect(readFileSync(join(__dirname, '../../src/loading', f), 'utf8')).not.toMatch(/continental|wilsongary/i)
+})
