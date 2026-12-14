@@ -501,3 +501,51 @@ Additive, found moving the Us template onto 0.7.0: its covenant Save and Send bu
 - **The busy button takes the app's own button look.** `look="app"` with the app's `className`: the app's class sets the size, the corners, the fill and the type, and the library's size, corner, fill and type rules step aside (they revert out of the library's layer, so a property the app does not set falls to the app's base, never to 44 px and 14 px). `kind` does not apply.
 - **The library keeps the behaviour:** one tap, the width kept (both words in one cell), the working word with no ellipsis, `aria-busy` and `aria-disabled`, the 400 ms hold, and the status line under it.
 - With no `look`, nothing changes.
+
+## 7. Quill loader (draft, 2026-12-14, not yet approved)
+
+### Anatomy and sizes
+
+`QuillLoader` centres the approved medium Pluma mark over one line. This is the cut-nib mark from the Universe, distinct from the retired pen drawing of 2026-11-28. Each instance owns its gradients and cut mask. The six pairs of vane paths keep their original colours. The shaft and nib stay bronze. Leave room for the whole gesture, including the lifted tip and the last ripple.
+
+| Size | Drawing | Words |
+| --- | --- | --- |
+| `page` (default) | About 108 px of visible mark in a 156 × 168 px stage | Centred below, 17 px |
+| `inline` or `QuillLine` | About 25 px of visible mark in a 36 × 39 px stage | Beside the mark, 15 px, 8 px gap |
+
+Use DM Sans 400 with the system sans fallback and the theme's muted foreground. Import both `@supersuit/components/loading/styles.css` and `@supersuit/components/loading/quill-loader.css`. No focus moves to the loader.
+
+### Motions
+
+- **Write** (draft default, 3.6 s). The nib traces two loops in bronze, lifts off the page and returns while the signature fades. The pen and the stroke share one path. Run `node scripts/quill-stroke.mjs` after changing that path.
+- **Fill** (4.2 s). Six context streaks arrive in order from blue to orchid. Each brings up one pair of faint vane sections. Light crosses the completed feather once before the colour recedes.
+- **Float** (4.8 s). The nib traces a figure eight. A bead gathers, drops and spreads into a ring as light passes up the vane.
+
+### States
+
+Pass `wait` and `onRetry` from piece 5 (`useLoadWait`). As with `PageLoader`, the app owns the request and its retry policy. The host, device, late message and labels pass through.
+
+| State | Picture and words |
+| --- | --- |
+| Waiting | Show the words when the drawing paints, with the shared 4 s fallback. Server-only markup shows them with the drawing. |
+| Reduced motion | Finished mark, first line and static dots at once. No rotation or shine. |
+| Slow after 8 s | Keep the gesture. Replace the rotation with the slow message and Try again. |
+| Busy | Keep the gesture. Explain the automatic retry. |
+| Away | Still mark, host message, 15 s retry sentence and Try again. |
+| Offline | Still mark and the offline message. No retry button. |
+| Late | Keep the gesture. Show the app's late message and Try again. |
+| Loaded | Replace the loader with its children. Fade in over 220 ms only after a wait, immediately with reduced motion. |
+
+### Words and announcements
+
+Keep the lines in `src/loading/quill-lines.ts`. Start with three helpful lines, then one charming line about the pen or its work. Repeat with no adjacent charming lines. The seed picks a starting point in each list. Substitute the app's host for `{host}`, falling back to “the server”. Supply task-specific `lines` when the screen knows the work, or pin one line with `words`. Keep the lines plain, without a final full stop, ellipsis, exclamation mark or long dash.
+
+Every 2.4 s the visible copy cross-fades and rises over 300 ms. The three breathing bronze dots are decoration, never an ellipsis in text. Hide the rotating line and dots from assistive technology. Keep the first line in a visually hidden polite status region. Only a real change of wait state warrants a new announcement.
+
+Regenerate the original paths with `node scripts/extract-quill.mjs`. After building the library, `node scripts/build-quill-preview.mjs` writes the offline comparison. Use `?only=write&shot=1.8` for a still at a specific second.
+
+### Open questions for the owner
+
+1. Which gesture should lead on pages and in lines?
+2. Should charming lines be on by default?
+3. How do the 3.6, 4.2 and 4.8 second loops feel on the phone?

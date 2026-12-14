@@ -317,6 +317,19 @@ import '@supersuit/components/empty-state/styles.css'
 - **`EmptyState`**: `compact` (one left-aligned line), `full` (centred: an optional icon, a title that is a `<p>`, an optional line, one button at most) or `pane` (a desktop detail pane). No results never shows an icon.
 - **`StatusLine`**: always in the page as a polite live region that keeps 44 px. `working` shows a spinner and one word; `done` a tick, gone after 4 seconds; `failed` the alert icon, the words in `destructive` with `role="alert"`, and a 44 px Try again button. No toasts.
 
+## Quill loader (draft, 2026-12-14)
+
+Part of `@supersuit/components/loading`: the Pluma quill in a loop, with a rotating line under it, at page size or inline. Three motions for review: `write` (the nib signs a flourish), `fill` (six streaks of context fill the vane, the context trailer looped) and `float` (a figure-eight drift and a drop of ink). The lines live in one file, `src/loading/quill-lines.ts`. `node scripts/build-quill-preview.mjs <out.html>` writes a self-contained preview from the same CSS, mark and lines. Spec: [specs/loading/SPEC.md](specs/loading/SPEC.md), section 7.
+
+```tsx
+import { QuillLoader, QuillLine } from '@supersuit/components/loading'
+import '@supersuit/components/loading/styles.css'
+import '@supersuit/components/loading/quill-loader.css'
+
+<QuillLoader motion="write" host="your Mac" />
+<QuillLine words="Reading the choice" />
+```
+
 ## The shared notification bell: bell, notice list, notice settings, push opt-in
 
 Four parts for one Notifications experience in every app. They take plain props and import no notification package: the app counts, groups, writes each sentence and keeps each choice; the parts draw. The specs are [bell](specs/bell/SPEC.md), [notice list](specs/notice-list/SPEC.md), [notice settings](specs/notice-settings/SPEC.md) and [push opt-in](specs/push-opt-in/SPEC.md).

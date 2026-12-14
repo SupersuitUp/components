@@ -54,6 +54,7 @@
     },
     "./loading/styles.css": "./dist/loading/styles.css",
     "./loading/page-loader.css": "./dist/loading/page-loader.css",
+    "./loading/quill-loader.css": "./dist/loading/quill-loader.css",
     "./bell": {
       "types": "./dist/bell/index.d.ts",
       "import": "./dist/bell/index.js"

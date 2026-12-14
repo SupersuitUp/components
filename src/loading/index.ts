@@ -1,7 +1,8 @@
-// @supersuit/components/loading: what a screen shows while it waits, six pieces in one part (spec approved 2026-12-03).
-// Import the styles once; add page-loader.css only when the app draws a page loader:
+// @supersuit/components/loading: what a screen shows while it waits, six approved pieces and the draft quill (spec approved 2026-12-03).
+// Import the styles once; add the stylesheet for the drawing in use:
 //   import '@supersuit/components/loading/styles.css'
 //   import '@supersuit/components/loading/page-loader.css'
+//   import '@supersuit/components/loading/quill-loader.css'
 export * from './timing.js'
 export * from './words.js'
 export { useLoadWait, WaitWords, SavedCopyNote, type LoadFailure, type UseLoadWaitOptions, type WaitWordsProps, type SavedCopyNoteProps } from './wait.js'
@@ -10,3 +11,5 @@ export { SkeletonRows, type SkeletonRowsProps } from './skeleton-rows.js'
 export { BusyButton, type BusyButtonProps } from './busy-button.js'
 export { StepProgress, type StepProgressProps } from './step-progress.js'
 export { WorkingIndicator, WorkingLiveRegion, workingWords, type WorkingState, type WorkingIndicatorProps, type WorkingLiveRegionProps } from './working.js'
+export { QuillLoader, QuillLine, type QuillLoaderProps, type QuillMotion } from './quill-loader.js'
+export { QUILL_LINES, quillLine, type QuillText } from './quill-lines.js'
