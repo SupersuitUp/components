@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1 (2026-12-14)
+
+- **loading:** the generated quill mark's header names its place in the brand universe, never the universe's repo,
+  so a template that vendors the file passes its private-words check. The mark's bytes are unchanged (same SHA256).
+
 ## 0.8.0 (2026-12-14)
 
 - **loading:** piece 7, the quill loader (`QuillLoader`, `QuillLine`, `quill-loader.css`): the golden Pluma quill
