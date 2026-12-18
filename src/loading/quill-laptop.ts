@@ -32,18 +32,22 @@ export const laptopDefs = screenLight('devlight', 0) + screenLight('drift', 4) +
     <stop offset="1" stop-opacity="0" stop-color="${light}"/>
   </radialGradient>`
 
-const screen = 'x="8" y="8" width="216" height="83.2" rx="4"'
+// The kit draws this lid pushed back to 2.3 wide for 1 tall. Beside a feather, seen from the front, that reads as
+// squashed (the owner, 2026-12-18: "Why does the laptop look so wide?"), so the lid here keeps a real laptop's 16:10.
+export const LID = { width: 188, height: 117.5 }
+const glass = { width: LID.width - 16, height: LID.height - 16 }
+const screen = `x="8" y="8" width="${glass.width}" height="${glass.height}" rx="4"`
 const rows = [0,1,2].map(k => `<rect class="ss-q-row" style="--i:${k}"
-  x="38.24" y="${(8 + 83.2 * (.28 + k*.17)).toFixed(3)}" width="${(216 * (.72 - k*.16)).toFixed(2)}"
+  x="32" y="${(8 + glass.height * (.28 + k*.17)).toFixed(3)}" width="${(glass.width * (.72 - k*.16)).toFixed(2)}"
   height="3.744" rx="1" fill="${night}" opacity=".22"/>`).join('')
 
-export const laptop = `<g class="ss-q-laptop" transform="translate(135.6 495) scale(1.4)">
-  <rect width="232" height="99.2" rx="9" ${frame}/>
-  <ellipse cx="116" cy="49.6" rx="205.2" ry="79.04" fill="url(#halo)"/>
+export const laptop = `<g class="ss-q-laptop" transform="translate(166.4 475.4) scale(1.4)">
+  <rect width="${LID.width}" height="${LID.height}" rx="9" ${frame}/>
+  <ellipse cx="94" cy="58" rx="180" ry="90" fill="url(#halo)"/>
   <rect ${screen} fill="url(#devlight)"/>
   <rect ${screen} class="ss-q-drift" fill="url(#drift)" opacity="0"/>
   ${rows}
-  <path d="M-22 103.2 H254 L240 124 H-8Z" ${frame}/>
+  <path d="M-18 121.5 H206 L194 138.3 H-6Z" ${frame}/>
 </g>`
 
 // A tapped file lights at its edge with a faint tint of its kind, never a filled card (kit no-go context-as-fills-or-ribbon).

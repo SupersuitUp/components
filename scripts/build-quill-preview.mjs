@@ -17,13 +17,13 @@ const descriptions = {
   float: 'The quill drifts in a figure eight and lets one drop fall.',
 }
 const reading = {
-  skim: 'The nib follows each line across the screen.',
+  leaf: 'Three files fan out of the screen, and the quill taps through them.',
   lift: 'A page rises from the laptop and turns to light in the feather.',
-  leaf: 'The quill taps through three files as they fan out of the screen.',
+  skim: 'The nib follows each line across the screen.',
 }
-const seeds = [0,1,5,0,2,1]
+const seeds = [0,2,1,0,1,5]
 const lines = []
-const cards = Object.entries({...descriptions, ...reading}).map(([motion, description], i) => {
+const cards = Object.entries({...reading, ...descriptions}).map(([motion, description], i) => {
   const pool = motion in reading ? QUILL_READING_LINES : QUILL_LINES
   lines.push(Array.from({length:pool.length}, (_,turn) => quillLine(turn,seeds[i],'your Mac',pool).text))
   function draw(size) {
@@ -84,7 +84,7 @@ main.single { grid-template-columns:minmax(0,480px); justify-content:center }
 <div class="intro"><div><small>Supersuit &nbsp; / &nbsp; Loading study</small><h1>Pluma at work</h1></div>
 <nav><label><input type="checkbox" id="reduce" role="switch">Reduced motion</label>
 <label><input type="checkbox" id="night" role="switch">Dark</label></nav></div>
-<main>${cards.slice(0,3).join('')}<h2 id="reading">Reading</h2>${cards.slice(3).join('')}</main>
+<main>${cards.slice(0,3).join('')}<h2 id="reading">Without the laptop</h2>${cards.slice(3).join('')}</main>
 <script>
 const query = new URLSearchParams(location.search)
 const only = query.get('only')
@@ -106,7 +106,11 @@ function rotate(turn) {
     const base = copy.lastElementChild
     function line(i,phase) {
       const node = base.cloneNode(true)
-      node.firstChild.data = words[card.dataset.index][i % words[card.dataset.index].length]
+      const text = words[card.dataset.index][i % words[card.dataset.index].length], cut = text.lastIndexOf(' ') + 1
+      const end = node.querySelector('.ss-q-end')
+      while (node.firstChild !== end) node.firstChild.remove()
+      node.prepend(text.slice(0, cut))
+      end.firstChild.data = text.slice(cut)
       node.dataset.phase = phase
       return node
     }
