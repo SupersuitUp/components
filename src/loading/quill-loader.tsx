@@ -72,6 +72,12 @@ const Art = memo(function Art({ motion }: { motion: QuillMotion }) {
     dangerouslySetInnerHTML={{ __html: artwork(`q-${id}-`, motion) }} />
 })
 
+// The dots never start a row of their own: they share one unbroken piece with the last word.
+function Line({ text }: { text: string }) {
+  const cut = text.lastIndexOf(' ') + 1
+  return <>{text.slice(0, cut)}<span className="ss-q-end">{text.slice(cut)}<span className="ss-q-dots" aria-hidden="true"><i /><i /><i /></span></span></>
+}
+
 function Caption(p: QuillLoaderProps & { moving: boolean }) {
   const [turn, setTurn] = useState(0)
   const [reduced, setReduced] = useState(false)
@@ -98,7 +104,7 @@ function Caption(p: QuillLoaderProps & { moving: boolean }) {
     <span className="ss-q-copy" aria-hidden="true">
       {(current ? [current - 1, current] : [0]).map(i =>
         <span key={i} data-phase={i !== current ? 'out' : current ? 'in' : 'first'}>
-          {text(i)}<span className="ss-q-dots" aria-hidden="true"><i /><i /><i /></span>
+          <Line text={text(i)} />
         </span>)}
     </span>
   </>

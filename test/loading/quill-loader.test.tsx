@@ -196,3 +196,19 @@ it('the vendored quill files name no company or repo', () => {
   for (const f of ['quill-mark.ts', 'quill-laptop.ts', 'quill-lines.ts', 'quill-loader.tsx', 'quill-loader.css'])
     expect(readFileSync(join(__dirname, '../../src/loading', f), 'utf8')).not.toMatch(/continental|wilsongary/i)
 })
+
+// Supertools at 390 px (2026-12-18): the hidden status line kept its one-line width and made the page 542 px wide, and a
+// long line dropped its three dots onto a row of their own.
+it('the hidden status line never widens the page', () => {
+  const css = readFileSync(join(__dirname, '../../src/loading/quill-loader.css'), 'utf8')
+  expect(css.match(/\.ss-q-status\s*\{([^}]*)\}/)![1]).toMatch(/overflow:\s*hidden/)
+})
+it('the dots stay with the last word of their line', () => {
+  const { container } = render(<QuillLoader words="Fetching your sent messages from your Mac" />)
+  const end = container.querySelector('.ss-q-end')!
+  expect(end.textContent).toBe('Mac')
+  expect(end.querySelector('.ss-q-dots')).toBeTruthy()
+  expect(container.querySelector('.ss-q-copy')!.textContent).toBe('Fetching your sent messages from your Mac')
+  const css = readFileSync(join(__dirname, '../../src/loading/quill-loader.css'), 'utf8')
+  expect(css).toMatch(/\.ss-q-end\s*\{[^}]*white-space:\s*nowrap/)
+})

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.2 (2026-12-18)
+
+- **loading:** the quill loader's hidden status line no longer widens the page (Supertools measured 542 px at a 390 px
+  phone), and the three dots stay on the same row as the last word of a long line.
+
 ## 0.8.1 (2026-12-14)
 
 - **loading:** the generated quill mark's header names its place in the brand universe, never the universe's repo,
