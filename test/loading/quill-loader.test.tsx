@@ -40,10 +40,10 @@ for (const motion of reading) {
     expect(container.querySelectorAll('.ss-q-laptop')).toHaveLength(2)
     for (const svg of container.querySelectorAll('svg')) {
       expect(svg.querySelectorAll('.ss-q-part')).toHaveLength(12)
-      expect(svg.querySelector('rect[width="232"][height="99.2"][rx="9"]')).toBeTruthy()
-      expect(svg.querySelector('rect[x="8"][y="8"][width="216"][height="83.2"][rx="4"]')).toBeTruthy()
-      expect(svg.querySelector('ellipse[rx="205.2"][ry="79.04"]')).toBeTruthy()
-      expect(svg.querySelector('path[d="M-22 103.2 H254 L240 124 H-8Z"]')).toBeTruthy()
+      expect(svg.querySelector('rect[width="188"][height="117.5"][rx="9"]')).toBeTruthy()
+      expect(svg.querySelector('rect[x="8"][y="8"][width="172"][height="101.5"][rx="4"]')).toBeTruthy()
+      expect(svg.querySelector('ellipse[rx="180"][ry="90"]')).toBeTruthy()
+      expect(svg.querySelector('path[d="M-18 121.5 H206 L194 138.3 H-6Z"]')).toBeTruthy()
       expect(svg.querySelectorAll('.ss-q-row')).toHaveLength(3)
       expect(svg.querySelectorAll('[id$="-devlight"] stop')).toHaveLength(5)
     }
@@ -211,4 +211,10 @@ it('the dots stay with the last word of their line', () => {
   expect(container.querySelector('.ss-q-copy')!.textContent).toBe('Fetching your sent messages from your Mac')
   const css = readFileSync(join(__dirname, '../../src/loading/quill-loader.css'), 'utf8')
   expect(css).toMatch(/\.ss-q-end\s*\{[^}]*white-space:\s*nowrap/)
+})
+
+it('the laptop keeps a real laptop\'s shape: 16 wide for 10 tall', () => {
+  const { container } = render(<QuillLoader motion="leaf" />)
+  const lid = container.querySelector('.ss-q-laptop > rect')!
+  expect(Number(lid.getAttribute('width')) / Number(lid.getAttribute('height'))).toBeCloseTo(1.6, 1)
 })

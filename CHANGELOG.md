@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.3 (2026-12-18)
+
+- **loading:** the laptop in the quill loaders keeps a real laptop's shape, 16 wide for 10 tall; it was drawn about 2.3 wide
+  for 1 tall. Skim follows the new screen lines. Lift stays the default (the owner, 2026-12-18).
+
 ## 0.8.2 (2026-12-18)
 
 - **loading:** the quill loader's hidden status line no longer widens the page (Supertools measured 542 px at a 390 px
