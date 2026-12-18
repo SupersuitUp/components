@@ -13,7 +13,8 @@
 .ss-q-art svg { display: block; width: 100%; height: auto; overflow: visible; }
 .ss-quill .ss-load-words { min-width: 0; font-weight: 400; }
 .ss-quill .ss-load-words[data-motion][data-shown="false"]:not([data-watch]) { animation-delay: 0s; }
-.ss-q-status { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }
+.ss-q-status { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+.ss-q-end { white-space: nowrap; }
 .ss-q-copy { display: grid; }
 .ss-q-copy > span { grid-area: 1 / 1; }
 /* The old line leaves (200 ms) before the new one rises (300 ms, from 200 ms), so two lines never overlap and read as one garbled line. */
