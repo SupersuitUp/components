@@ -90,7 +90,7 @@ export function nightOf(c: AppColors, own: Partial<AppColors> = {}): AppColors {
   return {
     bg, ink,
     muted: own.muted ?? ofLch(0.755, Math.min(0.022, chroma), paperH),
-    accent: own.accent ?? ofLch(Math.max(aL, 0.76), Math.min(aC, 0.13), aH),
+    accent: own.accent ?? ofLch(Math.max(aL, 0.745), Math.min(aC, 0.115), aH),
     hairline: own.hairline ?? ofLch(0.335, chroma * 1.05, hue),
     ...(own.card ? { card: own.card } : {}), ...(own.primary ? { primary: own.primary } : {}), ...(own.danger ? { danger: own.danger } : {}),
   }
@@ -118,8 +118,9 @@ export function appThemeVars(c: AppColors, o: AppThemeOptions = {}): Record<stri
     '--background': toHex(rgb(c.bg)), '--foreground': toHex(rgb(c.ink)), '--card': card, '--card-foreground': toHex(rgb(c.ink)),
     '--popover': dark ? mix(c.bg, c.ink, 8.5) : card, '--popover-foreground': toHex(rgb(c.ink)), '--raised': raised,
     '--muted-foreground': muted, '--placeholder': muted, '--border': dark ? mix(c.bg, c.ink, 15) : c.hairline,
-    '--input': dark ? mix(c.bg, c.ink, 26) : mix(c.hairline, c.ink, 14), '--muted': fill, '--skeleton': fill,
+    '--input': dark ? mix(c.bg, c.ink, 28) : mix(c.hairline, c.ink, 18), '--muted': fill, '--skeleton': fill,
     '--secondary': mix(c.bg, c.accent, dark ? 20 : 13), '--secondary-foreground': toHex(rgb(c.ink)),
+    '--icon-ground': mix(card, c.accent, dark ? 17 : 14),
     '--accent-ink': readable(c.accent, c.ink, [c.bg, card], 3), '--accent-text': readable(c.accent, c.ink, [c.bg, card]),
     '--primary': primary, '--primary-foreground': wordsOn(primary, c.bg, c.ink), '--ring': readable(c.accent, c.ink, [c.bg, card], 3),
     '--accent-fill': accentFill, '--accent-foreground': wordsOn(accentFill, c.bg, c.ink),

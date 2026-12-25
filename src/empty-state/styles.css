@@ -13,7 +13,7 @@
 .ss-empty[data-size="pane"] { flex: 1; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 36px 24px; text-align: center; }
 .ss-empty-icon {
   flex: none; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 18px;
-  background: var(--muted, #EFE4D6); color: var(--accent-ink, #2B3B50);
+  background: var(--icon-ground, var(--muted, #EFE4D6)); color: var(--accent-ink, #2B3B50);
 }
 .ss-empty-icon svg { width: 26px; height: 26px; }
 .ss-empty-title {

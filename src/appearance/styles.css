@@ -2,7 +2,9 @@
  * The samples are fixed colours, so both looks stay visible whichever one is on. */
 .ss-looks .ss-chips-set { max-width: 26rem; }
 .ss-looks .ss-chip { flex: 1 0 5rem; justify-content: center; position: relative; padding: 10px 6px 8px; border-radius: 16px; }
-.ss-looks .ss-chip-tick { position: absolute; top: 5px; right: 5px; width: 14px; margin: 0; }
+/* The samples are pictures, so the chosen one is ringed rather than filled. */
+.ss-looks .ss-chip[aria-checked="true"] { background: var(--raised, var(--card, #FAF7F2)); background-image: var(--sheen-quiet, none); color: var(--foreground, #2A231B); font-weight: 600; box-shadow: 0 0 0 2px var(--accent-ink, #2B3B50), var(--btn-quiet, 0 0 0 #0000); }
+.ss-looks .ss-chip-tick { color: var(--accent-ink, #2B3B50); position: absolute; top: 5px; right: 5px; width: 14px; margin: 0; }
 .ss-look { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .ss-look-swatch { position: relative; display: block; width: 46px; height: 32px; border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1px rgb(128 116 96 / 0.3); }
 .ss-look-swatch::before, .ss-look-swatch::after { content: ""; position: absolute; inset: 0; }

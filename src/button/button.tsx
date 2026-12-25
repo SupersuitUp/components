@@ -38,3 +38,8 @@ export function Button({ look = 'second', size = 'medium', wide, icon, count, bu
   const press = (e: MouseEvent<HTMLButtonElement>) => { if (busy) { e.preventDefault(); return } onClick?.(e) }
   return <button type={type ?? 'button'} disabled={disabled} aria-disabled={busy || undefined} aria-busy={busy || undefined} onClick={press} {...rest} {...shared}>{inner}</button>
 }
+
+/** Two or three buttons on one line, sharing its width: the ways to do one thing. */
+export function ButtonRow({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={['ss-btn-row', className].filter(Boolean).join(' ')}>{children}</div>
+}

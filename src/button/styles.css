@@ -32,9 +32,12 @@
 .ss-btn:disabled { cursor: default; background: var(--muted, #EFE4D6); background-image: none; color: var(--muted-foreground, #665B4D); box-shadow: 0 0 0 1px var(--border, #D9CDBB); }
 .ss-btn[data-busy] { cursor: progress; }
 
+.ss-btn-row { display: flex; gap: 8px; min-width: 0; }
+.ss-btn-row > .ss-btn { flex: 1 1 auto; min-width: 0; padding-left: 12px; padding-right: 12px; }
+
 .ss-btn-icon { flex: none; display: inline-flex; }
 .ss-btn-icon svg { width: 20px; height: 20px; }
-.ss-btn-words { min-width: 0; overflow-wrap: anywhere; }
+.ss-btn-words { min-width: 0; overflow-wrap: break-word; }
 .ss-btn-count {
   flex: none; box-sizing: border-box; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
   background: color-mix(in srgb, currentColor 20%, transparent); font-size: 14px; font-variant-numeric: tabular-nums;

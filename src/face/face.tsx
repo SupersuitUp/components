@@ -10,7 +10,7 @@ export const FACE_TONES = 8
 export function faceTone(id: string): number {
   let h = 2166136261
   for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619)
-  return ((h >>> 0) ^ (h >>> 13 & 0x7ffff)) % FACE_TONES
+  return ((h ^ (h >>> 13)) >>> 0) % FACE_TONES
 }
 
 /** The colour of everyone in a group: each keeps their own unless two would match, then the later one takes the next free. */
@@ -42,14 +42,16 @@ export interface FaceProps {
   /** Read the name. Leave out where the name is written beside it. */
   label?: string
   badge?: ReactNode
+  /** One letter, for a small face in a stack. */
+  short?: boolean
   className?: string
 }
 
-export function Face({ person, size = 40, tone, fresh, label, badge, className }: FaceProps) {
+export function Face({ person, size = 40, tone, fresh, label, badge, short, className }: FaceProps) {
   return (
     <span className={['ss-face', className].filter(Boolean).join(' ')} data-tone={tone ?? faceTone(person.id)} data-fresh={fresh ? '' : undefined}
       style={{ ['--ss-face' as string]: `${size}px` }} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>
-      <span className="ss-face-clip">{person.src ? <img src={person.src} alt="" loading="lazy" decoding="async" /> : initialsOf(person.name)}</span>
+      <span className="ss-face-clip">{person.src ? <img src={person.src} alt="" loading="lazy" decoding="async" /> : short ? [...initialsOf(person.name)][0] : initialsOf(person.name)}</span>
       {badge != null && <span className="ss-face-badge">{badge}</span>}
     </span>
   )
@@ -76,7 +78,7 @@ export function Faces({ people, max = 4, size = 28, everyone, label, className }
   const said = rest ? `${names.join(', ')} and ${rest} more` : names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0] ?? 'nobody yet'
   return (
     <span role="img" aria-label={`${label} ${said}`} className={['ss-faces', className].filter(Boolean).join(' ')} style={{ ['--ss-face' as string]: `${size}px` }}>
-      {shown.map((p) => <Face key={p.id} person={p} size={size} tone={tones[p.id]} />)}
+      {shown.map((p) => <Face key={p.id} person={p} size={size} tone={tones[p.id]} short />)}
       {rest > 0 && <span className="ss-face" data-rest="" aria-hidden="true"><span className="ss-face-clip">+{rest}</span></span>}
     </span>
   )

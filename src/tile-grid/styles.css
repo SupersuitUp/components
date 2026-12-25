@@ -61,7 +61,7 @@
 
 /* ---------- the More folder ---------- */
 .ss-tile-folder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 8%; padding: 14%; align-content: start; }
-.ss-tile-mini { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 8px; background: var(--muted, #EFE4D6); color: var(--primary, #22324A); }
+.ss-tile-mini { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 8px; background: var(--icon-ground, var(--muted, #EFE4D6)); color: var(--primary, #22324A); }
 .ss-tile-mini svg { width: 16px; height: 16px; }
 
 /* ---------- loading ---------- */

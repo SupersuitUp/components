@@ -24,7 +24,7 @@
 .ss-face-badge svg { width: 12px; height: 12px; }
 .ss-faces { display: inline-flex; align-items: center; vertical-align: middle; }
 .ss-faces .ss-face { box-shadow: 0 0 0 2px var(--card, #FAF7F2); }
-.ss-faces .ss-face + .ss-face { margin-left: calc(var(--ss-face, 28px) * -0.28); }
+.ss-faces .ss-face + .ss-face { margin-left: calc(var(--ss-face, 28px) * -0.22); }
 
 /* ---------- the people, at the top of the home ---------- */
 .ss-people { list-style: none; margin: 0; padding: 6px 4px 2px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; font-family: var(--font-text, "DM Sans", system-ui, sans-serif); }
