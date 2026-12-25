@@ -149,4 +149,6 @@ Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. T
 - **`--ss-gutter`.** The shell sets the page's side gutter once: 16 px, and 32 px from 1024 px. The [page header](../page-header/SPEC.md)'s title and the [home header](../home-header/SPEC.md) read it. Outside the shell they keep 16 px.
 - **Depth.** The bottom sheet and the desktop dialog take `--elev-3`. **The depth shows only when the theme sets it.** `appTheme` sets it, and so does any theme that sets the depth variables. With none set, each rule below falls back to the look it had before.
 - **The desktop dialog's corners are 22 px, were 18 px.** This shows with or without depth.
+- **`person.face`** draws the signed-in person at the foot of the side menu as the app draws them elsewhere, a [face](../face/SPEC.md)
+  at 30 px. Without it, the plain circle with their initials stays.
 - Test: `test/app-shell/conformance.test.tsx`, "Changed 2026-12-24".

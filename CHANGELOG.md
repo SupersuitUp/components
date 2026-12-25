@@ -48,7 +48,7 @@ The eight new specs and the changes to the older parts are proposed and wait for
 - **home-header:** `HomeHeader`, the top of an app's home: the name in three sizes, a line, round buttons and the bell.
 - **prints:** `Prints`, up to three photo prints in a stack with the face of who shared on the corner.
 - **switch-row:** `SwitchRow` and `SwitchList`. The whole row is the switch, and a failed save is said in place.
-- **app-shell:** `wide` lets a desktop page grow to 78rem. `ShellBody` holds what is under a header. The shell sets
+- **app-shell:** `person.face` draws the signed-in person in the side menu as their face. `wide` lets a desktop page grow to 78rem. `ShellBody` holds what is under a header. The shell sets
   `--ss-gutter` (16 px, 32 px from 1024 px), which the page header and the home header read.
 - **demo:** `npx vite demo/app-look` draws the parts together in five sample apps, by day and by night.
 
@@ -64,6 +64,10 @@ The eight new specs and the changes to the older parts are proposed and wait for
 
 - **notice-list, notice-settings:** the heading change above. In the notice settings a heading also has 22 px above it
   and 10 px under it (was 18 px and 8 px).
+- **notice-settings:** the selected option of each three-way switch is a raised key with ink words, was an accent block; the
+  quiet hours switch looks like the switch row's; and the sections sit on the page's edge (`--ss-gutter`), so an app that
+  padded its wrapper on a desktop takes that padding out.
+- **row:** the note under a row is 13 px (was 12 px).
 - **push-opt-in:** the card's ground is `card` (was `muted`), and its buttons have 14 px corners (were pills).
 - **app-shell:** the desktop dialog has 22 px corners (was 18 px).
 - **page-header:** the phone title has 14 px under it (was 12 px).

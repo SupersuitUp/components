@@ -46,8 +46,9 @@ export interface AppShellProps {
   current?: string
   /** App-wide entries under the separator (Search). */
   extra?: ShellTile[]
-  /** The signed-in person, at the foot of the side menu. */
-  person?: { name: string; initials?: string }
+  /** The signed-in person, at the foot of the side menu. `face` draws them as the app draws them elsewhere, for example
+   *  `<Face person={me} tone={tones[me.id]} size={30} />`; without it, a plain circle with their initials. */
+  person?: { name: string; initials?: string; face?: ReactNode }
   /** `single` (default): one page. `list-detail`: a list beside its open item. */
   layout?: 'single' | 'list-detail'
   /** The page, for a single screen. */
@@ -135,7 +136,7 @@ export function AppShell(p: AppShellProps) {
           </>}
           {p.person && (
             <div className="ss-shell-who">
-              <span className="ss-shell-who-av" aria-hidden="true">{p.person.initials ?? p.person.name.slice(0, 1)}</span>
+              {p.person.face != null ? <span aria-hidden="true">{p.person.face}</span> : <span className="ss-shell-who-av" aria-hidden="true">{p.person.initials ?? p.person.name.slice(0, 1)}</span>}
               <span>{p.person.name}</span>
             </div>
           )}

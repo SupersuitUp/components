@@ -183,7 +183,7 @@ describe('Changed 2026-12-06 (for the notice list)', () => {
     const { container } = render(<RowList><Row href="/n/1" title="Cal shared a simulation" second="Open to read it" note="For you" end={{ time: '1h' }} /></RowList>)
     expect(container.querySelector('.ss-row-note')?.textContent).toBe('For you')
     expect(screen.getByRole('link')).toHaveAccessibleName('Cal shared a simulation, Open to read it, For you, 1h')
-    expect(rule('.ss-row-note')).toMatch(/font-size: 12px/)
+    expect(rule('.ss-row-note')).toMatch(/font-size: 13px/)
   })
 
   it('an avatar lead may carry a 20 px badge at its bottom right', () => {

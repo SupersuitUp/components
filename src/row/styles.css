@@ -57,7 +57,7 @@
 .ss-row[data-title-lines="1"] .ss-row-title { -webkit-line-clamp: 1; }
 .ss-row[data-title-lines="2"] .ss-row-title { -webkit-line-clamp: 2; }
 .ss-row[data-unread] .ss-row-title { font-weight: 600; }
-.ss-row-note { font-size: 12px; line-height: 16px; color: var(--muted-foreground, #665B4D); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ss-row-note { font-size: 13px; line-height: 17px; color: var(--muted-foreground, #665B4D); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ss-row-second { font-size: 14px; line-height: 19px; color: var(--muted-foreground, #665B4D); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .ss-row-end { flex: none; display: flex; align-items: center; gap: 8px; }

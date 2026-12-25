@@ -332,4 +332,13 @@ describe('Changed 2026-12-24 (proposed): a wide page, the page body, one gutter,
     expect(rule('.ss-sheet')).toMatch(/box-shadow: var\(--elev-3, 0 -12px 30px -16px rgb\(0 0 0 \/ 0\.35\)\)/)
     expect(rule('.ss-sheet[data-form="dialog"]')).toMatch(/box-shadow: var\(--elev-3, 0 0 0 1px var\(--border, #D9CDBB\), 0 30px 60px -20px rgb\(0 0 0 \/ 0\.4\)\)/)
   })
+
+  it('the person at the foot of the menu can be drawn as their face, in the colour the app gives them', () => {
+    windowWidth(1440)
+    const { container } = render(<AppShell {...shell} person={{ name: 'Ada Lovelace', face: <i data-testid="ada" /> }}><p>Home</p></AppShell>)
+    const who = container.querySelector('.ss-shell-who') as HTMLElement
+    expect(within(who).getByTestId('ada')).toBeTruthy()
+    expect(who.querySelector('.ss-shell-who-av')).toBeNull()
+    expect(who.textContent).toBe('Ada Lovelace')
+  })
 })

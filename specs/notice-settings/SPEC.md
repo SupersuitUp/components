@@ -98,4 +98,10 @@ Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. T
 - **Section headings are 15 px semibold in sentence case, were 12 px capitals.** The colour stays `muted-foreground`. This shows with or without depth.
 - **A heading has 22 px above it and 10 px under it, was 18 px and 8 px.**
 - **Depth.** Each card takes `--sheen-surface` and `--elev-1`, with the 1 px `border` edge as the fallback. **The depth shows only when the theme sets it.** `appTheme` sets it, and so does any theme that sets the depth variables. With none set, each rule below falls back to the look it had before.
+- **The selected option of the three-way switch is a raised key with ink words, was an accent block.** A page holds a dozen
+  of these switches, and a dozen filled blocks were louder than the names they belong to. The other two options are quiet
+  words. All three are 14 px, were 13 px.
+- **The quiet hours switch looks like the [switch row](../switch-row/SPEC.md)'s:** `--track-off` when off, a white thumb.
+- **The sections sit on the page's edge** (`--ss-gutter`: 16 px on a phone, 32 px in the desktop shell), were 16 px at every
+  width. An app that padded its wrapper on a desktop to line them up takes that padding out.
 - Test: `test/notice-settings/conformance.test.tsx`, "Changed 2026-12-24".
