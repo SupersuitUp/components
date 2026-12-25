@@ -56,6 +56,8 @@ The nine new specs and the changes to the older parts are proposed and wait for 
   `--ss-gutter` (16 px, 32 px from 1024 px), which the page header and the home header read.
 - **voice-field:** its recorder comes from `@supersuit/suggest-a-change` 0.6, 0.7 or 0.8, so an app that uses 0.8 installs
   one copy of it, never two.
+- **app-shell:** a sheet on a phone holds a Close that a screen reader or a switch can find. It is not drawn. A test that
+  reads every button in an open sheet finds one more.
 - **demo:** `npx vite demo/app-look` draws the parts together in five sample apps, by day and by night.
 
 **Depth in the existing parts** (each falls back to its old look when the theme sets no depth)

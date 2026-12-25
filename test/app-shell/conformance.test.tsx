@@ -141,6 +141,19 @@ describe.each(['theme-maison-dawn', 'theme-maison-night'])('%s', (theme) => {
     expect(rule('.ss-shell-ld:not([data-open]) .ss-shell-detail')).toMatch(/display: none/)
   })
 
+  it('6b. phone, a person who cannot swipe or press Escape (a screen reader, a switch) still has a Close, last in the sheet and not drawn', () => {
+    windowWidth(390)
+    const onClose = vi.fn()
+    render(<AppShell {...shell}><ShellSheet open title="New expense" onClose={onClose}><button type="button">Save</button></ShellSheet></AppShell>)
+    const dialog = screen.getByRole('dialog', { name: 'New expense' })
+    const buttons = within(dialog).getAllByRole('button')
+    expect(buttons.map((b) => b.textContent)).toEqual(['Save', 'Close'])
+    expect(buttons[0]).toHaveFocus()
+    expect(buttons[1].className).toBe('ss-sheet-close-said')
+    fireEvent.click(buttons[1])
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
   it('7. desktop, a sheet becomes a centred dialog: Close, Escape and the scrim close it, focus is trapped and given back', () => {
     windowWidth(1440)
     const onClose = vi.fn()

@@ -66,6 +66,8 @@ export function ShellSheet(p: ShellSheetProps) {
           )}
         </div>
         <div className="ss-sheet-body">{p.children}</div>
+        {/* A phone's sheet closes by a swipe or a tap outside, which a screen reader or a switch cannot do: it finds this. */}
+        {form === 'sheet' && <button type="button" className="ss-sheet-close-said" onClick={p.onClose}>{p.closeLabel ?? 'Close'}</button>}
       </div>
     </div>
   )

@@ -152,3 +152,4 @@ Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. T
 - **`person.face`** draws the signed-in person at the foot of the side menu as the app draws them elsewhere, a [face](../face/SPEC.md)
   at 30 px. Without it, the plain circle with their initials stays.
 - Test: `test/app-shell/conformance.test.tsx`, "Changed 2026-12-24".
+- **A Close on the phone's sheet**, last in it and not drawn until it has the keyboard's focus. A swipe down, a tap outside and Escape are out of reach for a screen reader or a switch, and the sheet had no other way out. The dialog on a desktop is unchanged.
