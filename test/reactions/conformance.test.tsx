@@ -117,16 +117,17 @@ describe('where the tray opens', () => {
     spy.mockRestore()
     return screen.getByRole('group', { name: 'Choose a reaction' })
   }
-  it('above the smiley when there is room, and below it near the top of the window', () => {
-    expect(place({ top: 300, left: 20, right: 336 })).not.toHaveAttribute('data-below')
+  // The window here is 1024 by 768.
+  it('under the smiley, so what is being reacted to stays in view; over it when the foot of the window is near', () => {
+    expect(place({ top: 300, bottom: 352, left: 20, right: 336 })).not.toHaveAttribute('data-above')
     cleanup()
-    expect(place({ top: 20, left: 20, right: 336 })).toHaveAttribute('data-below')
+    expect(place({ top: 700, bottom: 752, left: 20, right: 336 })).toHaveAttribute('data-above')
   })
-  it('below it near the top of a pane that scrolls, which would cut it off', () => {
-    expect(place({ top: 160, left: 20, right: 336 }, { top: 200, left: 0, right: 900 })).toHaveAttribute('data-below')
+  it('over it near the foot of a pane that scrolls, which would cut it off', () => {
+    expect(place({ top: 460, bottom: 512, left: 20, right: 336 }, { top: 0, bottom: 500, left: 0, right: 900 })).toHaveAttribute('data-above')
   })
   it('pulled back from the right edge of the pane it is in', () => {
-    expect(place({ top: 300, left: 300, right: 616 }, { top: 0, left: 0, right: 600 }).style.marginLeft).toBe('-28px')
+    expect(place({ top: 300, bottom: 352, left: 300, right: 616 }, { top: 0, bottom: 700, left: 0, right: 600 }).style.marginLeft).toBe('-28px')
   })
 })
 

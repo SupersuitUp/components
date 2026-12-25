@@ -54,6 +54,8 @@ The nine new specs and the changes to the older parts are proposed and wait for 
 - **switch-row:** `SwitchRow` and `SwitchList`. The whole row is the switch, and a failed save is said in place.
 - **app-shell:** `person.face` draws the signed-in person in the side menu as their face. `wide` lets a desktop page grow to 78rem. `ShellBody` holds what is under a header. The shell sets
   `--ss-gutter` (16 px, 32 px from 1024 px), which the page header and the home header read.
+- **voice-field:** its recorder comes from `@supersuit/suggest-a-change` 0.6, 0.7 or 0.8, so an app that uses 0.8 installs
+  one copy of it, never two.
 - **demo:** `npx vite demo/app-look` draws the parts together in five sample apps, by day and by night.
 
 **Depth in the existing parts** (each falls back to its old look when the theme sets no depth)

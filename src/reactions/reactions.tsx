@@ -57,16 +57,16 @@ const Plus = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13" /></svg>
 )
 
-/** Where the tray may go: inside the window under a header, and inside every pane around it that would cut it off. */
+/** Where the tray may go: inside the window over a bottom bar, and inside every pane around it that would cut it off. */
 function roomFor(el: HTMLElement) {
-  let top = 72, right = document.documentElement.clientWidth || window.innerWidth
+  let bottom = window.innerHeight - 72, right = document.documentElement.clientWidth || window.innerWidth
   for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
     const { overflowX, overflowY } = getComputedStyle(n)
     if (![overflowX, overflowY].some((o) => o && o !== 'visible')) continue
     const r = n.getBoundingClientRect()
-    top = Math.max(top, r.top); right = Math.min(right, r.right)
+    bottom = Math.min(bottom, r.bottom); right = Math.min(right, r.right)
   }
-  return { top, right: right - 12 }
+  return { bottom, right: right - 12 }
 }
 
 export function Reactions(p: ReactionsProps) {
@@ -84,12 +84,12 @@ export function Reactions(p: ReactionsProps) {
   const chips = p.picksShown ? given.filter((e) => !p.quick.includes(e) || peopleOf(e).some((x) => x !== p.me)) : given
   const close = (refocus: boolean) => { setOpen(false); setTyping(false); setTyped(''); if (refocus) smiley.current?.focus() }
 
-  // Above the smiley, unless the top is too near; and pulled back when the right edge is.
+  // Under the smiley, so what is being reacted to stays in view; over it when the foot is near, and pulled back from the right edge.
   useLayoutEffect(() => {
     const t = tray.current
     if (!open || !t) return
     const r = t.getBoundingClientRect(), room = roomFor(t)
-    if (r.top < room.top) t.dataset.below = ''
+    if (r.bottom > room.bottom) t.dataset.above = ''
     const over = r.right - room.right
     if (over > 0) t.style.marginLeft = `${-over}px`
     t.querySelector<HTMLElement>('button')?.focus({ preventScroll: true })

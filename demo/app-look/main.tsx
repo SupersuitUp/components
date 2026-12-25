@@ -115,7 +115,7 @@ function ReactionsPart() {
       <div><p style={p}>Nobody has reacted yet.</p><Reactions {...all} marks={none} onToggle={on(setNone)} /></div>
       <div><p style={p}>Three people have.</p><Reactions {...all} marks={marks} onToggle={on(setMarks)} /></div>
       <div><p style={p}><b>Ben</b> Keep this one for the wall by the door.</p><Reactions {...all} quiet marks={[]} onToggle={() => {}} /></div>
-      <div id="opened"><p style={{ ...p, marginBottom: 64 }}>Opened.</p><Reactions {...all} marks={marks} onToggle={on(setMarks)} /></div>
+      <div id="opened" style={{ paddingBottom: 48 }}><p style={p}>Opened.</p><Reactions {...all} marks={marks} onToggle={on(setMarks)} /></div>
       <div><p style={p}>A screen that is there to react.</p><Reactions {...all} picksShown marks={[]} onToggle={() => {}} /></div>
     </div>
   )

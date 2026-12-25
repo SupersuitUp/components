@@ -17,7 +17,7 @@ louder than the words above them. This part shows what happened, and keeps the p
 
 1. **Given**: one chip for each emoji people gave, in the order it first came. The emoji, and a count from two people up.
 2. **Smiley**: one small button that opens the picks. Beside it, the word "React", only while nobody has reacted.
-3. **Tray**: the one-tap picks in a row. It floats over the page, above the smiley.
+3. **Tray**: the one-tap picks in a row. It floats over the page, under the smiley, so what is being reacted to stays in view.
 4. **Any emoji** (optional): a plus at the end of the tray. It turns the tray into a field for the phone's own emoji keyboard.
 
 ## States
@@ -28,7 +28,7 @@ louder than the words above them. This part shows what happened, and keeps the p
 | 2 | Nothing given, quiet | The smiley alone. For messages, where the row repeats. |
 | 3 | Given | The chips, then the smiley. |
 | 4 | Yours | Your chip is tinted with the accent. |
-| 5 | Open | The tray, above the smiley. Below it when the top of the window, or of a pane that scrolls, is near. It is pulled back from the right edge. |
+| 5 | Open | The tray, under the smiley. Over it when the foot of the window, or of a pane that scrolls, is near. It is pulled back from the right edge. |
 | 6 | Any emoji | The tray is a field. What is not one emoji is ignored. |
 | 7 | Picks shown | The tray sits on the page, with no shadow. For a screen that is there to react. A pick that only you gave is marked in the tray and has no chip. |
 | 8 | Given only | The chips, and no smiley. Nothing at all when nothing was given. |
@@ -42,7 +42,7 @@ louder than the words above them. This part shows what happened, and keeps the p
 | Smiley | a 20 px drawing in a button 32 px tall and at least 44 px wide; no ground, no outline |
 | Target of a chip and of the smiley | 44 px tall |
 | Gap | 6 px |
-| Tray | 52 px tall, 4 px inside, round ends; each pick 44 px round, emoji 25 px; 8 px from the smiley |
+| Tray | 52 px tall, 4 px inside, round ends; each pick 44 px round, emoji 25 px; 6 px from the smiley |
 | Tray's width | never more than the window less 24 px; the picks shrink to 38 px before that |
 
 ## Rules a screen reader and a finger meet
