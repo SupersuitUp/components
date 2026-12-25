@@ -216,3 +216,13 @@ describe('0.7.10: the lead clips again (0.7.9 regression)', () => {
     expect(rule('.ss-row-lead-badge')).toMatch(/right: -7px/)
   })
 })
+
+describe('Changed 2026-12-24 (proposed): depth, with the old look as the fallback', () => {
+  it('a card list takes the sheen and the first height; with no depth set it keeps its 1 px edge', () => {
+    expect(rule('.ss-rows[data-look="card"]')).toMatch(/background-image: var\(--sheen-surface, none\)/)
+    expect(rule('.ss-rows[data-look="card"]')).toMatch(/box-shadow: var\(--elev-1, 0 0 0 1px var\(--border, #D9CDBB\)\)/)
+  })
+  it('the icon lead\'s ground reads icon-ground, and muted when a theme has none', () => {
+    expect(rule('.ss-row-lead[data-lead="icon"]')).toMatch(/background: var\(--icon-ground, var\(--muted, #EFE4D6\)\)/)
+  })
+})

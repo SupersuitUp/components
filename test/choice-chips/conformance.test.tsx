@@ -184,3 +184,23 @@ it('the optional marker can be replaced', () => {
   render(<ChoiceChips mode="several" label="Tags" optional options={categories} value={[]} onChange={() => {}} words={{ optional: '(facultatif)' }} />)
   expect(screen.getByRole('group', { name: 'Tags (facultatif)' })).toBeInTheDocument()
 })
+
+describe('Changed 2026-12-24 (proposed): depth, with the old look as the fallback', () => {
+  it('a chip is a raised key; with no depth set it keeps the card ground and its inset edge', () => {
+    expect(rule('.ss-chip')).toMatch(/background: var\(--raised, var\(--card, #FAF7F2\)\); background-image: var\(--sheen-quiet, none\)/)
+    expect(rule('.ss-chip')).toMatch(/box-shadow: var\(--btn-quiet, inset 0 0 0 1px var\(--input, #C5B399\)\)/)
+    expect(rule('.ss-chip')).toMatch(/min-height: 44px/)
+  })
+  it('a pressed chip sinks, a chosen chip stays pressed, and a disabled chip takes no sheen', () => {
+    expect(rule('.ss-chip:active:not([aria-disabled="true"])')).toMatch(/translateY\(var\(--press-move, 0\)\)/)
+    expect(rule('.ss-chip:active:not([aria-disabled="true"])')).toMatch(/box-shadow: var\(--press, inset 0 0 0 1px var\(--input, #C5B399\)\)/)
+    expect(rule('.ss-chip[aria-pressed="true"], .ss-chip[aria-checked="true"]')).toMatch(/background-image: var\(--sheen-primary, none\)/)
+    expect(rule('.ss-chip[aria-pressed="true"], .ss-chip[aria-checked="true"]')).toMatch(/box-shadow: var\(--press, none\)/)
+    expect(rule('.ss-chip[aria-disabled="true"]')).toMatch(/background-image: none/)
+  })
+  it('the track is a well, with its inset edge when no depth is set; the chosen segment takes the sheen', () => {
+    expect(rule('.ss-seg-track')).toMatch(/box-shadow: var\(--well, inset 0 0 0 1px var\(--border, #D9CDBB\)\)/)
+    expect(rule('.ss-seg-option[aria-checked="true"]')).toMatch(/background-image: var\(--sheen-primary, none\)/)
+    expect(rule('.ss-seg-option[aria-checked="true"]')).toMatch(/box-shadow: inset 0 1px 0 rgb\(255 255 255 \/ 0\.2\), 0 1px 3px rgb\(0 0 0 \/ 0\.28\)/)
+  })
+})

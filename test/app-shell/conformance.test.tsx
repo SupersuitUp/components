@@ -10,7 +10,7 @@ import { resolve } from 'node:path'
 import { StrictMode, useState } from 'react'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { AppShell, HomeColumns, ShellSheet, type ShellTile } from '../../src/app-shell/index.js'
+import { AppShell, HomeColumns, ShellBody, ShellSheet, type ShellTile } from '../../src/app-shell/index.js'
 import { PageHeader } from '../../src/page-header/index.js'
 
 const css = readFileSync(resolve(__dirname, '../../src/app-shell/styles.css'), 'utf8')
@@ -178,7 +178,8 @@ describe.each(['theme-maison-dawn', 'theme-maison-night'])('%s', (theme) => {
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }))
     expect(onClose).toHaveBeenCalledTimes(3)
     expect(rule('.ss-sheet[data-form="dialog"]')).toMatch(/width: min\(560px/)
-    expect(rule('.ss-sheet[data-form="dialog"]')).toMatch(/border-radius: 18px/)
+    // 22 px since 2026-12-24 (spec, "Changed 2026-12-24"); the spec of 2026-12-02 drew 18 px.
+    expect(rule('.ss-sheet[data-form="dialog"]')).toMatch(/border-radius: 22px/)
   })
 
   it('8. side menu with counts: filled when something waits, outlined for a total, numbers only; the More folder only while it waits', () => {
@@ -297,5 +298,38 @@ describe('Changed 2026-12-03: a tile may give the side menu its own icon (gap fo
     render(<TileGrid appName="Cofounders" tiles={two} />)
     expect(screen.getByTestId('grid-family')).toBeInTheDocument()
     expect(screen.queryByTestId('menu-family')).toBeNull()
+  })
+})
+
+describe('Changed 2026-12-24 (proposed): a wide page, the page body, one gutter, depth', () => {
+  it('`wide` lets a desktop page grow to 78rem; without it a page keeps 52rem', () => {
+    windowWidth(1440)
+    const { container, rerender } = render(<AppShell {...shell} wide><h1>Photos</h1></AppShell>)
+    const frame = container.querySelector('.ss-shell') as HTMLElement
+    expect(frame.dataset.wide).toBe('')
+    rerender(<AppShell {...shell}><h1>Photos</h1></AppShell>)
+    expect(frame.dataset.wide).toBeUndefined()
+    expect(desktopBlock()).toMatch(/\.ss-shell-page \{ max-width: 52rem;/)
+    expect(desktopBlock()).toMatch(/\.ss-shell\[data-wide\] \.ss-shell-page \{ max-width: 78rem; \}/)
+  })
+
+  it('ShellBody holds what is under a header: the page\'s gutter, and one distance between things', () => {
+    windowWidth(390)
+    const { container } = render(<AppShell {...shell}><ShellBody className="own"><p>One</p><p>Two</p></ShellBody></AppShell>)
+    const body = container.querySelector('.ss-shell-body') as HTMLElement
+    expect(body.classList.contains('own')).toBe(true)
+    expect(body.children).toHaveLength(2)
+    expect(rule('.ss-shell-body')).toMatch(/gap: 20px; padding: 0 var\(--ss-gutter, 16px\) 32px/)
+    expect(desktopBlock()).toMatch(/\.ss-shell-body \{ gap: 24px; padding-top: 24px; \}/)
+  })
+
+  it('the shell sets the gutter once: 16 px, and 32 px from 1024 px', () => {
+    expect(rule('.ss-shell')).toMatch(/--ss-gutter: 16px/)
+    expect(desktopBlock()).toMatch(/\.ss-shell \{ --ss-gutter: 32px;/)
+  })
+
+  it('the sheet and the dialog take the depth, and keep their old shadow when no depth is set', () => {
+    expect(rule('.ss-sheet')).toMatch(/box-shadow: var\(--elev-3, 0 -12px 30px -16px rgb\(0 0 0 \/ 0\.35\)\)/)
+    expect(rule('.ss-sheet[data-form="dialog"]')).toMatch(/box-shadow: var\(--elev-3, 0 0 0 1px var\(--border, #D9CDBB\), 0 30px 60px -20px rgb\(0 0 0 \/ 0\.4\)\)/)
   })
 })

@@ -108,3 +108,11 @@ Each file is read again at its move.
 The row gains three optional props, recorded in the row spec under "Changed 2026-12-06": `titleContent` (a sentence with bold names), `note` (the small third line) and a lead `badge` (the tile icon).
 
 Approved: Gary Sheng, 2026-12-06, approved with the shared notification bell design.
+
+## Changed 2026-12-24
+
+Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. The text above stands.
+
+- **Section headings ("Today", "Earlier") are 15 px semibold in sentence case, were 12 px capitals.** The colour stays `muted-foreground`. This shows with or without depth.
+- The list's rows take the [row](../row/SPEC.md)'s depth, recorded there.
+- Test: `test/notice-list/conformance.test.tsx`, "Changed 2026-12-24".

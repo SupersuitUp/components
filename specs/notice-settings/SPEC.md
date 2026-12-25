@@ -90,3 +90,12 @@ Three sections, each a heading (12 px semibold, uppercase, `muted-foreground`) o
 3. **No pop-up on open**: the phone's prompt comes only from Turn on.
 
 Approved: Gary Sheng, 2026-12-06, approved with the shared notification bell design.
+
+## Changed 2026-12-24
+
+Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. The text above stands.
+
+- **Section headings are 15 px semibold in sentence case, were 12 px capitals.** The colour stays `muted-foreground`. This shows with or without depth.
+- **A heading has 22 px above it and 10 px under it, was 18 px and 8 px.**
+- **Depth.** Each card takes `--sheen-surface` and `--elev-1`, with the 1 px `border` edge as the fallback. **The depth shows only when the theme sets it.** `appTheme` sets it, and so does any theme that sets the depth variables. With none set, each rule below falls back to the look it had before.
+- Test: `test/notice-settings/conformance.test.tsx`, "Changed 2026-12-24".

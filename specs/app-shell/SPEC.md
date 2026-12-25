@@ -139,3 +139,14 @@ Additive, found moving the Us and First Years templates onto the library. The ap
 
 - **`ShellTile.menuIcon`.** A tile may give the side menu its own icon, for when the grid's picture (a painted drawing) would turn to a smudge at 20 px. The side menu draws `menuIcon` when it is given, else `icon`. The tile grid keeps `icon`.
 - **A More-folder tile marked new shows in the side menu**, under the separator, as one that waits does (read "{Name}, new"). Same shared rule as the [tile grid](../tile-grid/SPEC.md).
+
+## Changed 2026-12-24
+
+Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. The text above stands.
+
+- **`wide`.** On a desktop a page of pictures or a board may grow to 78rem in place of 52rem. A page of prose keeps 52rem.
+- **`ShellBody`.** What sits under a page's header: the page's gutter at the sides, 20 px between things (24 px from 1024 px, with 24 px above), and 32 px below. A title and the cards under it then share one edge.
+- **`--ss-gutter`.** The shell sets the page's side gutter once: 16 px, and 32 px from 1024 px. The [page header](../page-header/SPEC.md)'s title and the [home header](../home-header/SPEC.md) read it. Outside the shell they keep 16 px.
+- **Depth.** The bottom sheet and the desktop dialog take `--elev-3`. **The depth shows only when the theme sets it.** `appTheme` sets it, and so does any theme that sets the depth variables. With none set, each rule below falls back to the look it had before.
+- **The desktop dialog's corners are 22 px, were 18 px.** This shows with or without depth.
+- Test: `test/app-shell/conformance.test.tsx`, "Changed 2026-12-24".

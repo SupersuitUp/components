@@ -181,3 +181,14 @@ it('every colour is a theme role, and the spinner stops for reduced motion', () 
   }
   expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)/)
 })
+
+describe('Changed 2026-12-24 (proposed): depth, with the old look as the fallback', () => {
+  it('the icon\'s ground reads icon-ground, and muted when a theme has none', () => {
+    expect(rule('.ss-empty-icon')).toMatch(/background: var\(--icon-ground, var\(--muted, #EFE4D6\)\)/)
+  })
+  it('the action takes the main button\'s depth and sinks when pressed; with no depth set it is flat and does not move', () => {
+    expect(rule('.ss-empty-action')).toMatch(/background-image: var\(--sheen-primary, none\); box-shadow: var\(--btn-primary, none\)/)
+    expect(rule('.ss-empty-action')).toMatch(/min-height: 44px/)
+    expect(rule('.ss-empty-action:active')).toMatch(/translateY\(var\(--press-move, 0\)\); box-shadow: var\(--press, none\)/)
+  })
+})

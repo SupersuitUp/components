@@ -34,7 +34,10 @@ export function HomeHeader({ name, line, bell, actions, linkAs, children, classN
           {line != null && <p className="ss-home-line">{line}</p>}
         </div>
         <div className="ss-home-end">
-          {actions?.map((a) => a.href != null
+          {actions?.map((a) => a.href != null && a.external
+            // A link that leaves the app: a plain <a> in a new tab, as the page header draws it.
+            ? <a key={a.label} href={a.href} target="_blank" rel="noopener noreferrer" className="ss-home-action" aria-label={a.label} title={a.label} onClick={a.onClick}>{a.icon}</a>
+            : a.href != null
             ? <Link key={a.label} href={a.href} className="ss-home-action" aria-label={a.label} title={a.label} onClick={a.onClick}>{a.icon}</Link>
             : <button key={a.label} type="button" className="ss-home-action" aria-label={a.label} title={a.label} onClick={a.onClick}>{a.icon}</button>)}
           {bell}

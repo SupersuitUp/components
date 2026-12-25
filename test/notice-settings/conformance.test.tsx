@@ -172,3 +172,14 @@ it('from 1024 px each kind\'s switch sits at the right of its name', () => {
   expect(i).toBeGreaterThan(-1)
   expect(css.slice(i)).toMatch(/\.ss-nset-row\[data-kind\] \{[^}]*grid-template-columns: minmax\(0, 1fr\) auto/)
 })
+
+describe('Changed 2026-12-24 (proposed): sentence-case headings and raised cards', () => {
+  it('a section heading is 15 px semibold in sentence case, not small capitals', () => {
+    expect(rule('.ss-nset-head')).toMatch(/margin: 22px 16px 10px; font-size: 15px; font-weight: 600/)
+    expect(rule('.ss-nset-head')).not.toMatch(/text-transform|letter-spacing/)
+    expect(rule('.ss-nset-head')).toMatch(/color: var\(--muted-foreground\b/)
+  })
+  it('a card takes the sheen and the first height; with no depth set it keeps its 1 px edge', () => {
+    expect(rule('.ss-nset-card')).toMatch(/background-image: var\(--sheen-surface, none\); box-shadow: var\(--elev-1, 0 0 0 1px var\(--border, #D9CDBB\)\)/)
+  })
+})

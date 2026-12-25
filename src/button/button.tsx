@@ -33,7 +33,9 @@ export function Button({ look = 'second', size = 'medium', wide, icon, count, bu
   const shared = { className: ['ss-btn', className].filter(Boolean).join(' '), 'data-look': look, 'data-size': size, 'data-wide': wide ? '' : undefined, 'data-busy': busy ? '' : undefined }
   if (href != null && !disabled) {
     const Link = linkAs ?? 'a'
-    return <Link href={href} onClick={onClick as never} {...(rest as object)} {...shared}>{inner}</Link>
+    // A busy link is held like a busy button: the press is dropped, so it goes nowhere twice.
+    const go = (e: MouseEvent<HTMLButtonElement>) => { if (busy) { e.preventDefault(); return } onClick?.(e) }
+    return <Link href={href} aria-disabled={busy || undefined} aria-busy={busy || undefined} onClick={go as never} {...(rest as object)} {...shared}>{inner}</Link>
   }
   const press = (e: MouseEvent<HTMLButtonElement>) => { if (busy) { e.preventDefault(); return } onClick?.(e) }
   return <button type={type ?? 'button'} disabled={disabled} aria-disabled={busy || undefined} aria-busy={busy || undefined} onClick={press} {...rest} {...shared}>{inner}</button>

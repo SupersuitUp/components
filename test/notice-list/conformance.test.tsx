@@ -147,8 +147,15 @@ it('words can be replaced', () => {
 })
 
 it('headings and the buttons follow the spec\'s sizes and roles', () => {
-  expect(rule('.ss-notices-head')).toMatch(/font-size: 12px/)
-  expect(rule('.ss-notices-head')).toMatch(/text-transform: uppercase/)
+  // 15 px sentence case since 2026-12-24 (spec, "Changed 2026-12-24"); the spec of 2026-12-06 said 12 px capitals.
+  expect(rule('.ss-notices-head')).toMatch(/font-size: 15px; font-weight: 600/)
   expect(rule('.ss-notices-link')).toMatch(/min-height: 44px/)
   expect(rule('.ss-notices-link')).toMatch(/var\(--accent-ink/)
+})
+
+describe('Changed 2026-12-24 (proposed): sentence-case headings', () => {
+  it('"Today" and "Earlier" are 15 px semibold in sentence case, not small capitals', () => {
+    expect(rule('.ss-notices-head')).toMatch(/font-size: 15px; font-weight: 600; color: var\(--muted-foreground\b/)
+    expect(rule('.ss-notices-head')).not.toMatch(/text-transform|letter-spacing/)
+  })
 })

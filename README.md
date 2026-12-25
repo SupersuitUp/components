@@ -27,6 +27,14 @@ import '@supersuit/components/voice-field/styles.css'
 | Notice list: the Notifications page, Today and Earlier | `@supersuit/components/notice-list` | [specs/notice-list](specs/notice-list/SPEC.md) |
 | Notice settings: this phone, what buzzes, quiet hours | `@supersuit/components/notice-settings` | [specs/notice-settings](specs/notice-settings/SPEC.md) |
 | Push opt-in: the card that helps a person turn buzzes on | `@supersuit/components/push-opt-in` | [specs/push-opt-in](specs/push-opt-in/SPEC.md) |
+| Button: one raised key that sinks when pressed, and the button row | `@supersuit/components/button` | [specs/button](specs/button/SPEC.md) (proposed) |
+| Card: one thing that stands apart and waits for an answer | `@supersuit/components/card` | [specs/card](specs/card/SPEC.md) (proposed) |
+| Disclosure: a heading that opens what is under it | `@supersuit/components/disclosure` | [specs/disclosure](specs/disclosure/SPEC.md) (proposed) |
+| Face: a person in a colour that is theirs, a few faces, and the people at the top of a home | `@supersuit/components/face` | [specs/face](specs/face/SPEC.md) (proposed) |
+| Home header: the app's name, a line, and the round buttons | `@supersuit/components/home-header` | [specs/home-header](specs/home-header/SPEC.md) (proposed) |
+| Prints: new moments as a stack of photo prints | `@supersuit/components/prints` | [specs/prints](specs/prints/SPEC.md) (proposed) |
+| Switch row: one setting, on or off | `@supersuit/components/switch-row` | [specs/switch-row](specs/switch-row/SPEC.md) (proposed) |
+| Appearance: System, Light or Dark | `@supersuit/components/appearance` | [specs/appearance](specs/appearance/SPEC.md) (proposed) |
 
 `test/library.test.ts` refuses a component that is missing its spec, its mockup, its conformance test, its subpath export or its place in the `components` list.
 
@@ -379,6 +387,40 @@ npx supersuit-theme --help
 ```
 
 Exit codes: 0 done, 1 a refused record or an output that differs, 2 usage.
+
+## The app look: `appTheme`, day and night (proposed 2026-12-24)
+
+An app keeps five colours of its own: the page, the ink, quiet text, the accent and a hairline. `appTheme` turns them into every colour role the library paints with, plus the depth, by day and by night. The night is worked out from the same five colours, so each app's night keeps its own hue.
+
+```tsx
+import { appTheme } from '@supersuit/components/theme'
+import { APPEARANCE_SCRIPT } from '@supersuit/components/appearance/script'
+import { AppearanceSync } from '@supersuit/components/appearance'
+
+const look = appTheme({ bg: '#F6F4EE', ink: '#1F2422', muted: '#7C817E', accent: '#2F6B5A', hairline: '#E8E4DA' })
+
+export default function Layout({ children }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: look }} />
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPT }} />
+      </head>
+      <body><AppearanceSync />{children}</body>
+    </html>
+  )
+}
+```
+
+Then put `<AppearanceChoice />` (with `appearance/styles.css` and `choice-chips/styles.css`) on the Settings page. It offers System, Light and Dark, and keeps the choice on the device.
+
+- **With the style tag alone** the app already follows the device's light or dark mode. The script, `suppressHydrationWarning` and `<AppearanceSync />` add a person's own choice with no flash.
+- **Options:** `night` (the app's own night colours, all or some, or `false` for no night), `depth` (0 to 1), `display`, `text` and `displayWeight` (the fonts), and `roles` (any role the app sets itself).
+- **What it promises**, measured in `test/theme/app.test.ts` for five sample apps by day and by night: quiet text reads at 4.5 to 1 on the page, on a card and on a filled ground; the words on every filled button read at 4.5 to 1; the accent used as text reads at 4.5 to 1.
+- **The depth shows only when a theme sets it.** Every part falls back to a flat look with a hairline when the depth variables are absent.
+- **See it:** `npx vite demo/app-look` draws the new parts in five sample apps, by day and by night.
+
+The eight parts that came with it (button, card, disclosure, face, home header, prints, switch row, appearance) each have a spec marked proposed, waiting for the maintainer's yes.
 
 ## Sound: `@supersuit/components/sound`
 

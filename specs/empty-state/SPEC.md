@@ -204,3 +204,11 @@ Gary approved this spec on his phone on 2026-12-02 with no notes, taking the rec
    - **Decided 2026-12-02:** "did not".
 8. **The working word:** on the button ("Saving") or on the line? Today it is usually the button's text. Recommended: both. The button keeps its own word and waits; the line carries the spinner, so a screen reader hears "Saving" from the live region.
    - **Decided 2026-12-02:** both. The button keeps its own word and waits; the line carries the spinner.
+
+## Changed 2026-12-24
+
+Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. The text above stands.
+
+- **The icon's ground** reads `--icon-ground`, with `muted` as the fallback.
+- **Depth.** The action button takes `--sheen-primary` and `--btn-primary`. Pressed, it moves down by `--press-move` and takes `--press`. **The depth shows only when the theme sets it.** `appTheme` sets it, and so does any theme that sets the depth variables. With none set, each rule below falls back to the look it had before.
+- Test: `test/empty-state/conformance.test.tsx`, "Changed 2026-12-24".

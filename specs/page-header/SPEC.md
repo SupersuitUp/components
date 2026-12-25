@@ -136,3 +136,12 @@ Additive, approved by Gary Sheng on 2026-12-06 with the shared notification bell
 
 - **A bell slot.** `bell` takes the library's [bell](../bell/SPEC.md) and draws it first among the screen's buttons, before the actions and More. It stays a round 44 px button on a phone and on a desktop: the desktop pill is for a screen's own action with a word, and the bell has a count in place of a word.
 - Test: `test/page-header/conformance.test.tsx`, "the bell slot".
+
+## Changed 2026-12-24
+
+Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. The text above stands.
+
+- **One gutter.** The phone title's side margin and the desktop row's left padding read `--ss-gutter`, which the [app shell](../app-shell/SPEC.md) sets. The fallbacks are the old sizes: 16 px and 32 px.
+- **The phone title has 14 px under it, was 12 px.** This shows with or without depth.
+- **Depth.** The More menu takes `--elev-3`. The desktop action button takes `--sheen-primary` and `--btn-primary`. **The depth shows only when the theme sets it.** `appTheme` sets it, and so does any theme that sets the depth variables. With none set, each rule below falls back to the look it had before.
+- Test: `test/page-header/conformance.test.tsx`, "Changed 2026-12-24".

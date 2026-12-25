@@ -306,3 +306,19 @@ describe('Changed 2026-12-13: the desktop line narrows to a column (gap found on
     expect(header.hasAttribute('data-rule-width')).toBe(false)
   })
 })
+
+describe('Changed 2026-12-24 (proposed): one gutter and depth, with the old look as the fallback', () => {
+  it('the phone title hangs from the page\'s gutter, 16 px when nothing sets one, with 14 px under it', () => {
+    expect(rule('.ss-ph-title')).toMatch(/margin: 4px var\(--ss-gutter, 16px\) 14px/)
+  })
+  it('the desktop row starts at the gutter, 32 px when nothing sets one', () => {
+    expect(rule('.ss-ph[data-form="desktop"] .ss-ph-row')).toMatch(/padding: 0 20px 0 var\(--ss-gutter, 32px\)/)
+  })
+  it('the More menu takes the third height, and keeps its old shadow when no depth is set', () => {
+    expect(rule('.ss-ph-menu')).toMatch(/box-shadow: var\(--elev-3, 0 0 0 1px var\(--border, #D9CDBB\), 0 18px 36px -16px rgb\(0 0 0 \/ 0\.35\)\)/)
+  })
+  it('the desktop action button takes the main button\'s depth, and none when no depth is set', () => {
+    expect(rule('.ss-ph[data-form="desktop"] .ss-ph-action')).toMatch(/background-image: var\(--sheen-primary, none\); box-shadow: var\(--btn-primary, none\)/)
+    expect(rule('.ss-ph[data-form="desktop"] .ss-ph-action')).toMatch(/min-height: 44px/)
+  })
+})

@@ -168,3 +168,12 @@ Additive, found moving the Us template onto the library. The approved parts abov
 
 - **A More-folder tile marked new comes out of the folder**, as one with a filled count does. A tile whose `new` dot shows (no number) sits on the home, before the folder, read "{Name}, new". A plain total (an outlined count) still leaves it in the folder. The rule lives in the shared tile module (`sortTiles`), so the side menu follows it too.
 - **`menuIcon`** (see the [app shell](../app-shell/SPEC.md)): the grid keeps drawing `icon` (or `picture`). Only the side menu reads `menuIcon`.
+
+## Changed 2026-12-24
+
+Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. The text above stands.
+
+- **Depth.** A tile's square takes `--sheen-surface` and `--elev-1`, and `--press` while pressed. The fallback for both is the inset 1 px `border` edge. A loading square takes no sheen. **The depth shows only when the theme sets it.** `appTheme` sets it, and so does any theme that sets the depth variables. With none set, each rule below falls back to the look it had before.
+- **The More folder's small squares** read `--icon-ground`, with `muted` as the fallback.
+- **The press takes 120 ms, was 150 ms**, and the shadow moves with it. This shows with or without depth.
+- Test: `test/tile-grid/conformance.test.tsx`, "Changed 2026-12-24".
