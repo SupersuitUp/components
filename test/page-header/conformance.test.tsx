@@ -322,3 +322,23 @@ describe('Changed 2026-12-24 (proposed): one gutter and depth, with the old look
     expect(rule('.ss-ph[data-form="desktop"] .ss-ph-action')).toMatch(/min-height: 44px/)
   })
 })
+
+describe('Changed 2026-12-24 (proposed): one filled button in a desktop title row', () => {
+  const how = { label: 'How to update', icon: <i />, href: '/how' }
+  const log = { label: 'Activity', icon: <i />, href: '/log' }
+  const looks = () => screen.getAllByRole('link').filter((a) => a.classList.contains('ss-ph-action')).map((a) => [a.textContent, a.hasAttribute('data-quiet')])
+  it('one action is the main one, as before', () => {
+    render(<Desk><PageHeader title="Projects" actions={[how]} /></Desk>)
+    expect(looks()).toEqual([['How to update', false]])
+  })
+  it('of two or more, only the one marked main is filled; with none marked, all are quiet', () => {
+    const { unmount } = render(<Desk><PageHeader title="Projects" actions={[how, log]} /></Desk>)
+    expect(looks()).toEqual([['How to update', true], ['Activity', true]])
+    unmount()
+    render(<Desk><PageHeader title="Projects" actions={[how, { ...log, main: true }]} /></Desk>)
+    expect(looks()).toEqual([['How to update', true], ['Activity', false]])
+  })
+  it('a quiet one is a raised key with ink words', () => {
+    expect(rule('.ss-ph[data-form="desktop"] .ss-ph-action[data-quiet]')).toMatch(/background: var\(--raised, var\(--card, #FAF7F2\)\); background-image: var\(--sheen-quiet, none\); box-shadow: var\(--btn-quiet, inset 0 0 0 1px var\(--border, #D9CDBB\)\); color: var\(--foreground/)
+  })
+})

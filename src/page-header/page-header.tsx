@@ -35,6 +35,8 @@ export interface HeaderAction {
   /** The link leaves the app: a plain `<a>` that opens in a new tab, with `rel="noopener noreferrer"`. */
   external?: boolean
   onClick?: () => void
+  /** On a desktop, the filled one of two or more. With none marked, all are quiet. A single action is always the main one. */
+  main?: boolean
 }
 export interface MenuItem {
   label: string
@@ -46,7 +48,7 @@ export interface PageHeaderProps {
   title: string
   /** The screen's fixed parent. `label` is the parent's name ("Home", "Expenses"); without it Back says "Back". */
   back?: { href: string; label?: string }
-  /** The screen's own buttons: icon buttons on a phone, filled pills with their word on a desktop. */
+  /** The screen's own buttons: icon buttons on a phone, pills with their word on a desktop, at most one of them filled. */
   actions?: HeaderAction[]
   /** The library's `Bell`, drawn first among the buttons and kept a round 44 px button on a desktop too. Added
    *  2026-12-06 (the shared notification bell). */
@@ -148,14 +150,15 @@ function More({ w, items }: { w: PageHeaderWords; items: MenuItem[] }) {
   )
 }
 
-function Action({ a, Link }: { a: HeaderAction; Link: ElementType }) {
+function Action({ a, Link, quiet }: { a: HeaderAction; Link: ElementType; quiet: boolean }) {
+  const q = quiet ? '' : undefined
   const inner = <>{a.icon}<span className="ss-ph-action-word">{a.label}</span></>
   if (a.href != null && a.external) {
-    return <a href={a.href} target="_blank" rel="noopener noreferrer" className="ss-ph-action" aria-label={a.label} onClick={a.onClick}>{inner}</a>
+    return <a href={a.href} target="_blank" rel="noopener noreferrer" className="ss-ph-action" data-quiet={q} aria-label={a.label} onClick={a.onClick}>{inner}</a>
   }
   return a.href != null
-    ? <Link href={a.href} className="ss-ph-action" aria-label={a.label} onClick={a.onClick}>{inner}</Link>
-    : <button type="button" className="ss-ph-action" aria-label={a.label} onClick={a.onClick}>{inner}</button>
+    ? <Link href={a.href} className="ss-ph-action" data-quiet={q} aria-label={a.label} onClick={a.onClick}>{inner}</Link>
+    : <button type="button" className="ss-ph-action" data-quiet={q} aria-label={a.label} onClick={a.onClick}>{inner}</button>
 }
 
 export function PageHeader(p: PageHeaderProps) {
@@ -176,7 +179,7 @@ export function PageHeader(p: PageHeaderProps) {
   const end = (
     <span className="ss-ph-end">
       {p.bell}
-      {p.actions?.map((a, i) => <Action key={i} a={a} Link={Link} />)}
+      {p.actions?.map((a, i) => <Action key={i} a={a} Link={Link} quiet={p.actions!.length > 1 && !a.main} />)}
       {signedIn && <More w={w} items={items} />}
     </span>
   )

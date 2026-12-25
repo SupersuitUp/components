@@ -144,4 +144,6 @@ Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. T
 - **One gutter.** The phone title's side margin and the desktop row's left padding read `--ss-gutter`, which the [app shell](../app-shell/SPEC.md) sets. The fallbacks are the old sizes: 16 px and 32 px.
 - **The phone title has 14 px under it, was 12 px.** This shows with or without depth.
 - **Depth.** The More menu takes `--elev-3`. The desktop action button takes `--sheen-primary` and `--btn-primary`. **The depth shows only when the theme sets it.** `appTheme` sets it, and so does any theme that sets the depth variables. With none set, each rule below falls back to the look it had before.
+- **At most one filled button in a desktop title row.** With two or more actions, only the one marked `main` is filled; with none
+  marked, all are raised quiet keys. A single action is filled, as before. On a phone nothing changes.
 - Test: `test/page-header/conformance.test.tsx`, "Changed 2026-12-24".

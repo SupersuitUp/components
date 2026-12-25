@@ -9,7 +9,7 @@ import { resolve } from 'node:path'
 import { useState } from 'react'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { ChoiceChips, type ChoiceOption } from '../../src/choice-chips/index.js'
+import { ChipLinks, ChoiceChips, type ChoiceOption } from '../../src/choice-chips/index.js'
 
 const css = readFileSync(resolve(__dirname, '../../src/choice-chips/styles.css'), 'utf8')
 const rule = (sel: string) => { const i = css.indexOf(`${sel} {`); expect(i, `${sel} is in styles.css`).toBeGreaterThan(-1); return css.slice(i, css.indexOf('}', i)) }
@@ -202,5 +202,32 @@ describe('Changed 2026-12-24 (proposed): depth, with the old look as the fallbac
     expect(rule('.ss-seg-track')).toMatch(/box-shadow: var\(--well, inset 0 0 0 1px var\(--border, #D9CDBB\)\)/)
     expect(rule('.ss-seg-option[aria-checked="true"]')).toMatch(/background-image: var\(--sheen-primary, none\)/)
     expect(rule('.ss-seg-option[aria-checked="true"]')).toMatch(/box-shadow: inset 0 1px 0 rgb\(255 255 255 \/ 0\.2\), 0 1px 3px rgb\(0 0 0 \/ 0\.28\)/)
+  })
+})
+
+describe('ChipLinks (proposed 2026-12-24): a filter whose choice is in the address', () => {
+  const links = [{ href: '/projects', label: 'Everyone', current: true }, { href: '/projects?who=ada', label: 'Waiting on Ada', count: 2 }, { href: '/projects?who=bo', label: 'Waiting on Bo', count: 1, needsYou: true }]
+  it('is a named nav of links, the open one said, the count read with its label', () => {
+    render(<ChipLinks label="Whose" links={links} />)
+    const nav = screen.getByRole('navigation', { name: 'Whose' })
+    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Everyone', 'Waiting on Ada 2', 'Waiting on Bo 1'])
+    expect(within(nav).getByRole('link', { name: 'Everyone' })).toHaveAttribute('aria-current', 'page')
+    expect(within(nav).getByRole('link', { name: 'Waiting on Ada 2' })).not.toHaveAttribute('aria-current')
+    expect(within(nav).getByText('1')).toHaveAttribute('data-needs-you')
+  })
+  it('renders with the app\'s own link', () => {
+    const Own = (p: any) => <a data-own="" {...p} />
+    render(<ChipLinks label="Whose" links={links} linkAs={Own} />)
+    expect(screen.getByRole('link', { name: 'Everyone' })).toHaveAttribute('data-own')
+  })
+  it('looks like a chip, and the open one like a chosen chip', () => {
+    render(<ChipLinks label="Whose" links={links} />)
+    expect(screen.getByRole('link', { name: 'Everyone' }).className).toBe('ss-chip')
+    expect(css).toMatch(/\.ss-chip\[aria-checked="true"\], \.ss-chip\[aria-current\] \{ background: var\(--primary/)
+  })
+  it('scroll keeps one line that runs to both edges of the page, with room for the focus ring and the shadow', () => {
+    const { container } = render(<ChipLinks label="Whose" links={links} scroll />)
+    expect(container.querySelector('.ss-chip-links')).toHaveAttribute('data-scroll')
+    expect(rule('.ss-chip-links[data-scroll]')).toMatch(/margin-inline: calc\(-1 \* var\(--ss-gutter, 16px\)\); padding: 4px var\(--ss-gutter, 16px\) 10px; overflow-x: auto/)
   })
 })

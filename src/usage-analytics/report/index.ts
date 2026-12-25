@@ -46,13 +46,12 @@ export interface UsageReportProps {
   summary: UsageSummary
   /** The address of the same screen over another window, for the 7, 30 and 90 day switch. Omit to hide the switch. */
   hrefForDays?: (days: number) => string
-  /** Show the members' notice at the top. Default true. */
+  /** Show the members' notice under the report. Default true. */
   notice?: boolean
 }
 
 export function UsageReport({ summary: s, hrefForDays, notice = true }: UsageReportProps): ReactNode {
   const parts: ReactNode[] = []
-  if (notice) parts.push(h(UsageNotice, { key: 'notice' }))
   if (hrefForDays) {
     parts.push(h('nav', { className: 'ua-windows', 'aria-label': 'Window', key: 'windows' },
       REPORT_WINDOWS.map((d) => h('a', { key: d, href: hrefForDays(d), className: 'ua-window', 'aria-current': d === s.days ? 'page' : undefined }, `${d} days`))))
@@ -75,7 +74,7 @@ export function UsageReport({ summary: s, hrefForDays, notice = true }: UsageRep
           [plural(m.days, 'day'), plural(m.views, 'screen'), plural(m.actions, 'action'), formatDuration(m.timeMs),
             m.topTile ? `most in ${m.topTile}` : null,
             m.devices.phone && m.devices.desktop ? 'phone and computer' : m.devices.phone ? 'phone' : 'computer',
-          ].filter(Boolean).join(' · ')))))
+          ].filter(Boolean).join(', ')))))
     : empty('Nobody has used the app in this window yet.')))
 
   if (s.quiet.length) parts.push(section('Not seen in this window', h('p', { className: 'ua-quiet' }, s.quiet.map((m) => m.name).join(', '))))
@@ -86,7 +85,7 @@ export function UsageReport({ summary: s, hrefForDays, notice = true }: UsageRep
     s.tiles.length
       ? h('ul', { className: 'ua-list' }, s.tiles.map((x) => h('li', { className: 'ua-item', key: x.id, 'data-unused': x.opens === 0 ? '' : undefined },
           h('div', { className: 'ua-item-head' }, h('span', { className: 'ua-name' }, x.label), h('span', { className: 'ua-when' }, x.lastAt ? `last ${whenText(x.lastAt, s.until)}` : 'never opened')),
-          h('div', { className: 'ua-item-meta' }, [plural(x.opens, 'open'), plural(x.members, 'member'), plural(x.actions, 'action'), formatDuration(x.timeMs)].join(' · ')))))
+          h('div', { className: 'ua-item-meta' }, [plural(x.opens, 'open'), plural(x.members, 'member'), plural(x.actions, 'action'), formatDuration(x.timeMs)].join(', ')))))
       : empty('No tiles yet.'))))
 
   const maxDay = Math.max(1, ...s.byDay.map((d) => d.views))
@@ -100,15 +99,17 @@ export function UsageReport({ summary: s, hrefForDays, notice = true }: UsageRep
   parts.push(section('Busiest screens', s.pages.length
     ? h('ul', { className: 'ua-list' }, s.pages.slice(0, 12).map((p) => h('li', { className: 'ua-item', key: p.path },
         h('div', { className: 'ua-item-head' }, h('span', { className: 'ua-name ua-mono' }, p.path), h('span', { className: 'ua-when' }, plural(p.views, 'view'))),
-        h('div', { className: 'ua-item-meta' }, `${plural(p.members, 'member')} · ${formatDuration(p.timeMs)}`))))
+        h('div', { className: 'ua-item-meta' }, `${plural(p.members, 'member')}, ${formatDuration(p.timeMs)}`))))
     : empty('No screens seen yet.')))
 
   parts.push(section('Most used buttons and forms', s.actions.length
     ? h('ul', { className: 'ua-list' }, s.actions.slice(0, 12).map((a) => h('li', { className: 'ua-item', key: `${a.action} ${a.path}` },
         h('div', { className: 'ua-item-head' }, h('span', { className: 'ua-name' }, a.action), h('span', { className: 'ua-when' }, `${n(a.count)}×`)),
-        h('div', { className: 'ua-item-meta' }, `${a.path} · ${plural(a.members, 'member')}`))))
+        h('div', { className: 'ua-item-meta' }, `${a.path}, ${plural(a.members, 'member')}`))))
     : empty('No buttons pressed yet.')))
 
+  // What the counts are and are not, under the counts: a person comes here for the numbers.
+  if (notice) parts.push(h(UsageNotice, { key: 'notice' }))
   return h('div', { className: 'ua-report', 'data-usage-report': '' }, ...parts)
 }
 

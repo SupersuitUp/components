@@ -1,4 +1,6 @@
 // The Analytics screen's body and the members' notice (src/usage-analytics/report).
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { render, screen } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { UsageReport, UsageNotice, USAGE_NOTICE, whenText } from '../../src/usage-analytics/report/index.js'
@@ -35,4 +37,24 @@ test('when reads as a person says it', () => {
   expect(whenText('2026-12-03T01:00:00Z', now.toISOString())).toBe('yesterday')
   expect(whenText('2026-11-30T01:00:00Z', now.toISOString())).toBe('4 days ago')
   expect(whenText(null, now.toISOString())).toBe('never')
+})
+
+describe('Changed 2026-12-24 (proposed)', () => {
+  test('the report comes first and the members\' notice last', () => {
+    const { container } = render(<UsageReport summary={summary} hrefForDays={(d) => `/a?days=${d}`} />)
+    const kids = Array.from(container.querySelector('.ua-report')!.children).map((c) => c.className)
+    expect(kids[0]).toBe('ua-windows')
+    expect(kids.at(-1)).toBe('ua-notice')
+  })
+  test('facts about one thing are joined by commas, never middle dots', () => {
+    const { container } = render(<UsageReport summary={summary} />)
+    expect(container.textContent).not.toContain('·')
+    expect(container.textContent).toContain('1 day, 1 screen, 1 action, ')
+  })
+  test('sections are raised cards, the windows are chips 44 px tall, and nothing is under 13 px', () => {
+    const css = readFileSync(resolve(__dirname, '../../src/usage-analytics/report/styles.css'), 'utf8')
+    expect(css).toMatch(/\.ua-section \{[^}]*background-image: var\(--sheen-surface, none\)[^}]*box-shadow: var\(--elev-1, 0 0 0 1px var\(--border, #D9CDBB\)\)/)
+    expect(css).toMatch(/\.ua-window \{[^}]*min-height: 44px/)
+    for (const m of css.matchAll(/font-size: (\d+)px/g)) expect(Number(m[1])).toBeGreaterThanOrEqual(13)
+  })
 })

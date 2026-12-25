@@ -82,6 +82,7 @@
   width: auto; min-height: 44px; padding: 0 16px; border-radius: 999px;
   background: var(--primary, #22324A); background-image: var(--sheen-primary, none); box-shadow: var(--btn-primary, none); color: var(--primary-foreground, #F3EDE3); font-size: 15px; font-weight: 600;
 }
+.ss-ph[data-form="desktop"] .ss-ph-action[data-quiet] { background: var(--raised, var(--card, #FAF7F2)); background-image: var(--sheen-quiet, none); box-shadow: var(--btn-quiet, inset 0 0 0 1px var(--border, #D9CDBB)); color: var(--foreground, #2A231B); }
 .ss-ph[data-form="desktop"] .ss-ph-action svg { width: 18px; height: 18px; }
 .ss-ph[data-form="desktop"] .ss-ph-action-word { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
 /* The list pane is narrow, so its button stays a round icon and the title keeps the room (its word is still read). */

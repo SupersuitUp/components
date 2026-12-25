@@ -129,4 +129,7 @@ Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. T
 - **Depth.** A chip's ground reads `--raised` (fallback `card`), with `--sheen-quiet` and `--btn-quiet` (fallback: the inset 1 px `input` edge). A pressed chip moves down by `--press-move` and takes `--press`. A chosen chip takes `--sheen-primary` and `--press`. The segmented track takes `--well` (fallback: the inset 1 px `border` edge). **The depth shows only when the theme sets it.** `appTheme` sets it, and so does any theme that sets the depth variables. With none set, each rule below falls back to the look it had before.
 - **The chosen segment's shadow changed**: a light line along its top and a soft shadow under it (`0 1px 3px` at 28%), where it had `0 1px 2px` at 20%. It also takes `--sheen-primary`. The shadow shows with or without depth.
 - Used by the new [appearance](../appearance/SPEC.md) setting.
+- **`ChipLinks`**, for a filter whose choice is in the address (`?who=ada`): links that look like chips, in a named `nav`, the open
+  one with `aria-current="page"`. Each takes a `count`, drawn as a flag with `needsYou`. `scroll` keeps one line that runs to
+  both edges of the page on a phone. No hooks, so a server component renders it. Apps drew these by hand with a copied style.
 - Test: `test/choice-chips/conformance.test.tsx`, "Changed 2026-12-24".

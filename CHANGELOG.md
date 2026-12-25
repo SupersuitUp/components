@@ -46,6 +46,7 @@ The eight new specs and the changes to the older parts are proposed and wait for
 - **disclosure:** `Disclosure`, a heading that opens anything under it. The row's `Fold` stays the part for rows.
 - **face:** `Face`, `Faces` and `People`, with `faceTone`, `faceTones` and `initialsOf`. Each person has one of eight
   fixed colours, worked out from their id.
+- **choice-chips:** `ChipLinks`, a filter whose choice is in the address: links that look like chips, with a count or a flag.
 - **home-header:** `HomeHeader`, the top of an app's home: the name in three sizes, a line, round buttons and the bell.
 - **prints:** `Prints`, up to three photo prints in a stack with the face of who shared on the corner.
 - **switch-row:** `SwitchRow` and `SwitchList`. The whole row is the switch, and a failed save is said in place.
@@ -68,6 +69,10 @@ The eight new specs and the changes to the older parts are proposed and wait for
 - **notice-settings:** the selected option of each three-way switch is a raised key with ink words, was an accent block; the
   quiet hours switch looks like the switch row's; and the sections sit on the page's edge (`--ss-gutter`), so an app that
   padded its wrapper on a desktop takes that padding out.
+- **page-header:** a desktop title row has at most one filled button. Of two or more actions, mark the main one with
+  `main: true`; the rest, or all when none is marked, are quiet keys. One action is filled, as before.
+- **usage-analytics/report:** the members' notice is under the report (was above it), facts are joined by commas (were
+  middle dots), the sections are raised cards, the 7, 30 and 90 day links are 44 px chips, and nothing is under 13 px.
 - **row:** the note under a row is 13 px (was 12 px).
 - **push-opt-in:** the card's ground is `card` (was `muted`), and its buttons have 14 px corners (were pills).
 - **app-shell:** the desktop dialog has 22 px corners (was 18 px).

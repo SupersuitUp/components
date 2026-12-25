@@ -20,10 +20,17 @@
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 .ss-chip:active:not([aria-disabled="true"]) { transform: translateY(var(--press-move, 0)); box-shadow: var(--press, inset 0 0 0 1px var(--input, #C5B399)); }
-.ss-chip[aria-pressed="true"], .ss-chip[aria-checked="true"] { background: var(--primary, #22324A); background-image: var(--sheen-primary, none); color: var(--primary-foreground, #F3EDE3); box-shadow: var(--press, none); }
+.ss-chip[aria-pressed="true"], .ss-chip[aria-checked="true"], .ss-chip[aria-current] { background: var(--primary, #22324A); background-image: var(--sheen-primary, none); color: var(--primary-foreground, #F3EDE3); box-shadow: var(--press, none); }
 .ss-chip[aria-disabled="true"] { background: var(--muted, #EFE4D6); background-image: none; color: var(--placeholder, #A39C93); box-shadow: none; cursor: default; }
 .ss-chip:focus { outline: none; }
 .ss-chip:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
+/* Chips that are links: a filter whose choice is in the address. */
+.ss-chip-links { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.ss-chip-links .ss-chip { flex: none; text-decoration: none; }
+.ss-chip-links[data-scroll] { flex-wrap: nowrap; margin-inline: calc(-1 * var(--ss-gutter, 16px)); padding: 4px var(--ss-gutter, 16px) 10px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.ss-chip-links[data-scroll]::-webkit-scrollbar { display: none; }
+.ss-chip-count { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; opacity: 0.75; }
+.ss-chip-count[data-needs-you] { box-sizing: border-box; min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--destructive, #9B3B2E); color: var(--destructive-foreground, #FFFFFF); font-weight: 600; text-align: center; opacity: 1; }
 .ss-chip-tick { flex: none; width: 16px; height: 16px; margin-left: -4px; }
 
 /* Pick one: the segmented track. It never wraps or scrolls inside itself. */
