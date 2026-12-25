@@ -51,8 +51,9 @@ The nine new specs and the changes to the older parts are proposed and wait for 
 - **prints:** `Prints`, up to three photo prints in a stack with the face of who shared on the corner.
 - **reactions:** `Reactions`, what people gave a thing. At rest it is the given ones as small chips and one smiley; the
   picks wait in a tray that floats over the page. The app owns the picks and the rule for any other emoji (`readEmoji`).
-- **switch-row:** `SwitchRow` and `SwitchList`. The whole row is the switch, and a failed save is said in place. The dot of a switch that
-  is on takes `--switch-dot-on`, which `appTheme` gives: white by day, dark on a pale track at night, 3 to 1 at least.
+- **switch-row:** `SwitchRow` and `SwitchList`. The whole row is the switch, and a failed save is said in place. A switch
+  that is on takes `--switch-on` and `--switch-dot-on` from `appTheme`: a white dot by day, a dark one on a glowing track
+  at night, 3 to 1 at least.
 - **app-shell:** `person.face` draws the signed-in person in the side menu as their face. `wide` lets a desktop page grow to 78rem. `ShellBody` holds what is under a header. The shell sets
   `--ss-gutter` (16 px, 32 px from 1024 px), which the page header and the home header read.
 - **voice-field:** its recorder comes from `@supersuit/suggest-a-change` 0.6, 0.7 or 0.8, so an app that uses 0.8 installs

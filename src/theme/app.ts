@@ -130,6 +130,7 @@ export function appThemeVars(c: AppColors, o: AppThemeOptions = {}): Record<stri
   // Deepened a little, the accent takes light words; one so light that it would turn muddy keeps itself and takes the ink.
   const deep = fillOf(c.accent, '#FFFFFF')
   const accentFill = dark || (lch(c.accent)[0] - lch(deep)[0] > 0.07 && ratio(c.ink, c.accent) >= QUIET_TEXT) ? toHex(rgb(c.accent)) : deep
+  const switchOn = dark ? accentFill : fillOf(accentFill, '#FFFFFF', 3)
   const sheen = dark ? c.ink : '#FFFFFF'
   const n = (v: number) => Math.round(v * depth * 1000) / 1000
   const s = (v: number) => (dark ? `rgb(0 0 0 / ${Math.min(0.85, n(v * 2.2))})` : `rgb(${channels(c.ink)} / ${n(v)})`)
@@ -148,8 +149,9 @@ export function appThemeVars(c: AppColors, o: AppThemeOptions = {}): Record<stri
     '--accent-ink': readable(c.accent, c.ink, [...grounds, iconGround], 3), '--accent-text': readable(c.accent, c.ink, grounds),
     '--primary': primary, '--primary-foreground': wordsOn(primary, c.bg, c.ink), '--ring': readable(c.accent, c.ink, grounds, 3),
     '--accent-fill': accentFill, '--accent-foreground': wordsOn(accentFill, c.bg, c.ink),
-    // The dot of a switch that is on: white where white shows on the track, else the words' own colour (a pale track at night).
-    '--switch-dot-on': ratio('#FFFFFF', accentFill) >= 3 ? '#FFFFFF' : wordsOn(accentFill, c.bg, c.ink),
+    // A switch that is on. By day its dot is white, so a track too pale for it is deepened until the dot shows; at night the
+    // track glows as it is and the dot goes dark.
+    '--switch-on': switchOn, '--switch-dot-on': ratio('#FFFFFF', switchOn) >= 3 ? '#FFFFFF' : wordsOn(switchOn, c.bg, c.ink),
     '--destructive': readable(c.danger ?? (dark ? '#F2A49B' : '#A33327'), c.ink, grounds),
     '--scrim': dark ? 'rgb(0 0 0 / 0.6)' : `rgb(${channels(c.ink)} / 0.36)`,
     '--field': dark ? mix(c.bg, c.ink, 4) : '#FFFFFF', '--print': dark ? mix(c.ink, c.bg, 9) : '#FFFFFF',

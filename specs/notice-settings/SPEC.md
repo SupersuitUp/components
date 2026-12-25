@@ -104,5 +104,5 @@ Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. T
 - **The quiet hours switch looks like the [switch row](../switch-row/SPEC.md)'s:** `--track-off` when off, a white thumb.
 - **The sections sit on the page's edge** (`--ss-gutter`: 16 px on a phone, 32 px in the desktop shell), were 16 px at every
   width. An app that padded its wrapper on a desktop to line them up takes that padding out.
-- The quiet hours switch takes `--accent-fill` for its track and `--switch-dot-on` for its dot while it is on (2026-12-25), so the dot shows at night.
+- The quiet hours switch takes `--switch-on` for its track and `--switch-dot-on` for its dot while it is on (2026-12-25), so the dot shows at night.
 - Test: `test/notice-settings/conformance.test.tsx`, "Changed 2026-12-24".

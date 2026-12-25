@@ -45,7 +45,7 @@ describe('on and off', () => {
   it('on and off never rest on colour alone: the thumb moves', () => {
     expect(rule('.ss-switch-row[data-on] .ss-switch-thumb')).toMatch(/transform: translateX\(20px\)/)
     expect(css, 'the off track has its own role, and the old one when a theme has none').toMatch(/\n\.ss-switch \{[^}]*background: var\(--track-off, var\(--input, #C5B399\)\)/)
-    expect(rule('.ss-switch-row[data-on] .ss-switch')).toMatch(/background: var\(--accent-fill\b/)
+    expect(rule('.ss-switch-row[data-on] .ss-switch')).toMatch(/background: var\(--switch-on, var\(--accent-fill\b/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{ \.ss-switch, \.ss-switch-thumb \{ transition: none; \} \}/)
   })
 
@@ -115,6 +115,7 @@ describe('sizes and the list', () => {
 
   it('the dot takes the theme\'s own colour while the switch is on, so it is never white on a pale track at night', () => {
     expect(rule('.ss-switch-row[data-on] .ss-switch-thumb')).toMatch(/background: var\(--switch-dot-on, #FFFFFF\)/)
+    expect(rule('.ss-switch-row[data-on] .ss-switch')).toMatch(/background: var\(--switch-on, var\(--accent-fill/)
   })
 
   it('a switch list is one named group in a raised card, with a line between rows', () => {

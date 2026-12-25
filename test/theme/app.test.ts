@@ -22,6 +22,14 @@ const lch = (hex: string) => { const [l, a, b] = toOklab(parseHex(hex)); return 
 const hueGap = (a: number, b: number) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d }
 const HEX = /^#[0-9A-F]{6}$/
 
+it('by day every app\'s switch keeps a white dot: a track too pale for it is deepened as far as it must be, and no more', () => {
+  const day = vars(apps.terracotta)
+  expect(day['--switch-dot-on']).toBe('#FFFFFF')
+  expect(day['--switch-on']).not.toBe(day['--accent-fill'])
+  expect(contrast(day['--switch-on'], '#FFFFFF')).toBeLessThan(3.2)
+  expect(vars(apps.fern)['--switch-on']).toBe(vars(apps.fern)['--accent-fill'])
+})
+
 it('the demo still draws these five apps, so the pictures and this test measure the same colours', () => {
   const demo = readFileSync(resolve(__dirname, '../../demo/app-look/main.tsx'), 'utf8')
   for (const [id, c] of Object.entries(apps)) {
@@ -57,7 +65,7 @@ describe.each(looks)('%s', (_name, c) => {
   })
 
   it('the dot of a switch that is on stands out from its track at 3 to 1, by day and by night', () => {
-    expect(contrast(v['--switch-dot-on'], v['--accent-fill'])).toBeGreaterThanOrEqual(3)
+    expect(contrast(v['--switch-dot-on'], v['--switch-on'])).toBeGreaterThanOrEqual(3)
   })
 
   it('the words on every filled button read at 4.5 to 1', () => {
