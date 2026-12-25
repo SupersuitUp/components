@@ -90,3 +90,23 @@ describe('looks', () => {
     expect(rule('.ss-card-actions')).toMatch(/flex-wrap: wrap/)
   })
 })
+
+describe('a corner', () => {
+  it('holds one quiet control at the top right, read after the words and before the buttons', () => {
+    const { container } = render(<Card title="Bo asks for $1,200" line="Only you can approve it" corner={<button type="button" aria-label="Something is off">x</button>} actions={<button type="button">Decide</button>} />)
+    const order = Array.from(container.querySelectorAll('h2, p, button')).map((e) => e.getAttribute('aria-label') ?? e.textContent)
+    expect(order).toEqual(['Bo asks for $1,200', 'Only you can approve it', 'Something is off', 'Decide'])
+    expect(container.querySelector('.ss-card')).toHaveAttribute('data-corner')
+  })
+  it('keeps 44 px of the title free for it, and stands the picture level with the title', () => {
+    expect(rule('.ss-card')).toMatch(/position: relative/)
+    expect(rule('.ss-card-corner')).toMatch(/position: absolute; top: 8px; right: 8px/)
+    expect(rule('.ss-card[data-corner] .ss-card-title')).toMatch(/padding-right: 32px/)
+    expect(rule('.ss-card[data-corner]')).toMatch(/align-items: flex-start/)
+  })
+  it('a card with none has no empty corner', () => {
+    const { container } = render(<Card title="Two new moments" />)
+    expect(container.querySelector('.ss-card-corner')).toBeNull()
+    expect(container.querySelector('.ss-card')).not.toHaveAttribute('data-corner')
+  })
+})

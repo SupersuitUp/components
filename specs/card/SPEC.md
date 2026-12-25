@@ -55,6 +55,7 @@ With no depth set in the theme, both looks draw flat with a hairline. `appTheme`
 | `line` | One quiet line. |
 | `children` | Anything else, between the line and the actions. |
 | `actions` | The buttons. |
+| `corner` | One quiet control at the top right, such as a menu or "something is off". An icon button with a name, 44 px. The picture then stands level with the title, not centred. It takes no row, so a list of cards stays short on a phone. |
 | `look` | `raised` (default) or `well`. |
 | `aria-label`, `className` | The region's name, and the app's own class. |
 

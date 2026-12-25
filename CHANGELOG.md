@@ -41,7 +41,8 @@ The eight new specs and the changes to the older parts are proposed and wait for
   (`localStorage`, key `app.appearance`), and a device that refuses storage keeps it for the visit.
 - **button:** `Button` and `ButtonRow`. Five looks (`main`, `accent`, `second`, `quiet`, `danger`), three sizes, none
   shorter than 44 px, a count, and busy. A link when it has an `href`.
-- **card:** `Card`, raised or a well, with a picture, a heading, one quiet line and its buttons.
+- **card:** `Card`, raised or a well, with a picture, a heading, one quiet line, its buttons, and one quiet control in
+  the corner.
 - **disclosure:** `Disclosure`, a heading that opens anything under it. The row's `Fold` stays the part for rows.
 - **face:** `Face`, `Faces` and `People`, with `faceTone`, `faceTones` and `initialsOf`. Each person has one of eight
   fixed colours, worked out from their id.
