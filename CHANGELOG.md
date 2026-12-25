@@ -67,7 +67,7 @@ The nine new specs and the changes to the older parts are proposed and wait for 
   at night, 3 to 1 at least.
 - **app-shell:** `person.face` draws the signed-in person in the side menu as their face. `wide` lets a desktop page grow to 78rem. `ShellBody` holds what is under a header. The shell sets
   `--ss-gutter` (16 px, 32 px from 1024 px), which the page header and the home header read.
-- **voice-field:** `tools` puts an app's own small buttons inside the box, beside the mic (add a picture). Its recorder comes from `@supersuit/suggest-a-change` 0.6, 0.7 or 0.8, so an app that uses 0.8 installs
+- **voice-field:** `tools` puts an app's own small buttons inside the box, beside the mic (add a picture). Its recorder comes from `@supersuit/suggest-a-change` 0.6 to 0.9, so an app that uses 0.8 installs
   one copy of it, never two.
 - **backdrop:** `<Backdrop />`, first in `<body>`, puts soft light behind a whole app in its own colours, by day and by
   night. It drifts by `transform` alone, stands still under reduced motion, and no text reads worse on it. `appTheme` now
