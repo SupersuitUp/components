@@ -1,5 +1,5 @@
 'use client'
-// REACTIONS (specs/reactions/SPEC.md, proposed 2026-12-24). Gary, 2026-12-24: "the emoji reaction component can be ... much
+// REACTIONS (specs/reactions/SPEC.md, proposed 2026-12-24). Asked for on 2026-12-24: "the emoji reaction component can be ... much
 // more cleaner and less obtrusive". So at rest a thing shows only what people gave it and one small smiley. The picks
 // wait in a tray that opens on the row itself: opening it moves nothing and covers no words, and a pick closes it.
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
