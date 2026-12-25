@@ -56,6 +56,7 @@ The name takes the room it needs. The buttons never shrink.
 | `line` | One quiet line. |
 | `actions` | The round buttons: `label`, `icon`, and `href` (with `external`) or `onClick`. The same shape the page header takes. |
 | `bell` | The library's [bell](../bell/SPEC.md). It is drawn first among the header's buttons, as in the [page header](../page-header/SPEC.md), so the row reads the same on every screen. |
+| `more` | The app's own menu. It is drawn last of all the buttons, in the corner, on every home. |
 | `linkAs` | The app's own link component. |
 | `children`, `className` | What goes under the name, and the app's own class. |
 

@@ -51,6 +51,10 @@ describe('the name and the line', () => {
 })
 
 describe('the round buttons', () => {
+  it('the app\'s own menu is drawn last, after the bell and every button, so "More" is always in the corner', () => {
+    const { container } = render(<HomeHeader name="Us" bell={<button>Bell</button>} more={<button>More</button>} actions={[{ label: 'Settings', icon, href: '/settings' }]} />)
+    expect([...container.querySelectorAll('.ss-home-end > *')].map((e) => e.getAttribute('aria-label') ?? e.textContent)).toEqual(['Bell', 'Settings', 'More'])
+  })
   it('an action with an href is a link named by its label; one without is a button', () => {
     const onClick = vi.fn()
     render(<HomeHeader name="Us" actions={[{ label: 'Search', icon, href: '/search' }, { label: 'Settings', icon, onClick }]} />)

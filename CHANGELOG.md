@@ -56,6 +56,7 @@ The nine new specs and the changes to the older parts are proposed and wait for 
   fixed colours, worked out from their id.
 - **choice-chips:** `ChipLinks`, a filter whose choice is in the address: links that look like chips, with a count or a flag.
 - **home-header:** `HomeHeader`, the top of an app's home: the name in three sizes, a line, round buttons and the bell.
+- **home-header:** `more`, the app's own menu, always the last of the buttons. An app that handed its menu in with the bell moves it here.
 - **prints:** `Prints`, up to three photo prints in a stack with the face of who shared on the corner.
 - **reactions:** `Reactions`, what people gave a thing. At rest it is the given ones as small chips and one smiley; the
   picks wait in a tray that opens on that same row, so it covers no words. The app owns the picks and the rule for any other emoji (`readEmoji`).

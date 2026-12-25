@@ -12,6 +12,8 @@ export interface HomeHeaderProps {
   bell?: ReactNode
   /** Round 44 px icon links and buttons. */
   actions?: HeaderAction[]
+  /** The app's own menu ("More"). Always the last of the buttons, in the corner. */
+  more?: ReactNode
   linkAs?: ElementType
   /** Under the name: the people. */
   children?: ReactNode
@@ -24,7 +26,7 @@ export const nameSize = (name: string): 'large' | 'medium' | 'small' => {
   return name.length > 30 || longest > 14 ? 'small' : name.length > 16 || longest > 11 ? 'medium' : 'large'
 }
 
-export function HomeHeader({ name, line, bell, actions, linkAs, children, className }: HomeHeaderProps) {
+export function HomeHeader({ name, line, bell, actions, more, linkAs, children, className }: HomeHeaderProps) {
   const Link = linkAs ?? 'a'
   return (
     <header className={['ss-home', className].filter(Boolean).join(' ')}>
@@ -41,6 +43,7 @@ export function HomeHeader({ name, line, bell, actions, linkAs, children, classN
             : a.href != null
             ? <Link key={a.label} href={a.href} className="ss-home-action" aria-label={a.label} title={a.label} onClick={a.onClick}>{a.icon}</Link>
             : <button key={a.label} type="button" className="ss-home-action" aria-label={a.label} title={a.label} onClick={a.onClick}>{a.icon}</button>)}
+          {more}
         </div>
       </div>
       {children}
