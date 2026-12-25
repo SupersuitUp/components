@@ -268,6 +268,11 @@ describe('words that read right (Cofounders screen check, 2026-12-02)', () => {
       unmount()
     }
   })
+  it('the app\'s own name in the side menu wraps too, never "Liberty Isla..." with a whole window beside it', () => {
+    const r = css.match(/\.ss-shell-app-name \{[^}]*\}/)![0]
+    expect(r).not.toMatch(/ellipsis|nowrap/)
+    expect(r).toMatch(/overflow-wrap: anywhere/)
+  })
   it('a long tile name in the side menu wraps onto a second line instead of being cut off ("Supersession exampl...")', () => {
     const r = rule('.ss-shell-nav-name')
     expect(r).not.toMatch(/ellipsis|nowrap/)

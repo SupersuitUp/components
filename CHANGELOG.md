@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1 (2026-12-25)
+
+- **The app's own name in the desktop side menu wraps onto a second line.** A name of two words was cut off
+  ("Liberty Isla..."). Nothing for an app to change.
+
 ## 0.9.0 (2026-12-24)
 
 The app look: day and night worked out from an app's own five colours, nine new parts, and depth in the existing ones.
