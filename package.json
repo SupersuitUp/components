@@ -94,6 +94,11 @@
       "import": "./dist/button/index.js"
     },
     "./button/styles.css": "./dist/button/styles.css",
+    "./backdrop": {
+      "types": "./dist/backdrop/index.d.ts",
+      "import": "./dist/backdrop/index.js"
+    },
+    "./backdrop/styles.css": "./dist/backdrop/styles.css",
     "./card": {
       "types": "./dist/card/index.d.ts",
       "import": "./dist/card/index.js"

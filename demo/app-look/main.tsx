@@ -4,6 +4,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { appThemeVars, nightOf, type AppColors } from '../../src/theme/app.js'
 import { AppearanceChoice } from '../../src/appearance/index.js'
+import { Backdrop } from '../../src/backdrop/index.js'
 import { Button, ButtonRow } from '../../src/button/index.js'
 import { Card } from '../../src/card/index.js'
 import { Disclosure } from '../../src/disclosure/index.js'
@@ -18,6 +19,7 @@ import { SwitchList, SwitchRow } from '../../src/switch-row/index.js'
 import { Reactions } from '../../src/reactions/index.js'
 import { ChoiceChips } from '../../src/choice-chips/index.js'
 import '../../src/appearance/styles.css'
+import '../../src/backdrop/styles.css'
 import '../../src/button/styles.css'
 import '../../src/card/styles.css'
 import '../../src/disclosure/styles.css'
@@ -95,7 +97,17 @@ const parts: Record<string, () => ReactNode> = {
 }
 const q = new URLSearchParams(location.search), one = q.get('part')
 const looks = apps.filter((a) => !one || ['terracotta', 'lagoon'].includes(a.id)).flatMap((a) => [[a, a.c, 'day'], [a, nightOf(a.c), 'night']] as const)
-createRoot(document.getElementById('root')!).render(
+// ?part=backdrop&app=rose&look=night draws one app's home alone, over its light, as its root layout would.
+const alone = one === 'backdrop' ? apps.find((a) => a.id === (q.get('app') ?? 'terracotta')) : undefined
+if (alone) {
+  const root = document.getElementById('root')!, night = q.get('look') === 'night'
+  document.body.style.margin = '0'
+  for (const [k, v] of Object.entries(appThemeVars(night ? nightOf(alone.c) : alone.c, { display: alone.serif }))) document.documentElement.style.setProperty(k, String(v))
+  const light = document.createElement('div')
+  document.body.prepend(light)
+  createRoot(light).render(<Backdrop />)
+  createRoot(root).render(<div style={{ maxWidth: 1040, margin: '0 auto', color: 'var(--foreground)' }}><Home name={alone.name} /></div>)
+} else createRoot(document.getElementById('root')!).render(
   <div style={{ display: 'flex', flexWrap: 'wrap' }}>
     {looks.map(([a, c, m]) => <div key={a.id + m} data-scope={`${a.id}-${m}`} style={{ width: 390, ...(appThemeVars(c, { display: a.serif }) as CSSProperties) }}>{one ? parts[one]?.() : <Home name={a.name} />}</div>)}
   </div>)

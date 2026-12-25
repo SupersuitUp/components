@@ -56,6 +56,10 @@ The nine new specs and the changes to the older parts are proposed and wait for 
   `--ss-gutter` (16 px, 32 px from 1024 px), which the page header and the home header read.
 - **voice-field:** its recorder comes from `@supersuit/suggest-a-change` 0.6, 0.7 or 0.8, so an app that uses 0.8 installs
   one copy of it, never two.
+- **backdrop:** `<Backdrop />`, first in `<body>`, puts soft light behind a whole app in its own colours, by day and by
+  night. It drifts by `transform` alone, stands still under reduced motion, and no text reads worse on it. `appTheme` now
+  also writes `--light-1` to `--light-3`; where a text colour stood right at its limit on the page, it is a shade deeper.
+  An app's own `body { background }` hides it: set the page colour on `html` alone.
 - **app-shell:** a sheet on a phone holds a Close that a screen reader or a switch can find. It is not drawn. A test that
   reads every button in an open sheet finds one more.
 - **demo:** `npx vite demo/app-look` draws the parts together in five sample apps, by day and by night.

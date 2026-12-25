@@ -15,6 +15,8 @@
   background: var(--background, #F3E5D5); color: var(--foreground, #2A231B);
   font-family: var(--font-text, "DM Sans", system-ui, sans-serif);
 }
+/* Where the app draws a backdrop (src/backdrop), the shell lets it through. */
+body:has(.ss-backdrop) .ss-shell { background: transparent; }
 .ss-shell :focus { outline: none; }
 .ss-shell :focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
 /* A heading the shell focuses for a screen reader is not a control, so it draws no ring. */

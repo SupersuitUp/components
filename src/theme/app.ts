@@ -101,6 +101,16 @@ export function nightOf(c: AppColors, own: Partial<AppColors> = {}): AppColors {
   }
 }
 
+/** The three lights behind a page: its accent's hue, that hue's neighbour a sixth of the way round the wheel, and its own
+ *  paper lit up. Each is made at the page's own lightness, never mixed from the accent: a deep green stirred into paper is
+ *  a grey, and light is never grey. By night they are embers, a little brighter than the dark page. */
+function lightsOf(c: AppColors, dark: boolean): string[] {
+  const [L] = lch(c.bg), [, aC, aH] = lch(c.accent)
+  const near = aH + (Math.cos(aH) >= 0 ? 1 : -1) * (Math.PI / 3.4)
+  const at = (step: number, chroma: number, hue: number) => ofLch(L + (dark ? step : -step), Math.min(aC * 0.42, chroma), hue)
+  return [at(dark ? 0.06 : 0.036, dark ? 0.036 : 0.044, aH), at(dark ? 0.045 : 0.026, dark ? 0.022 : 0.038, near), dark ? mix(c.bg, c.ink, 6) : mix(c.bg, '#FFFFFF', 85)]
+}
+
 /** Every variable the library reads, for one look. Day or night is read from the page's own colour. */
 export function appThemeVars(c: AppColors, o: AppThemeOptions = {}): Record<string, string | number> {
   const dark = isDark(c.bg)
@@ -110,7 +120,11 @@ export function appThemeVars(c: AppColors, o: AppThemeOptions = {}): Record<stri
   const fill = dark ? mix(c.bg, c.ink, 11) : c.hairline
   const primary = c.primary ?? c.ink
   const secondary = mix(c.bg, c.accent, dark ? 20 : 13), iconGround = mix(card, c.accent, dark ? 17 : 14)
-  const muted = readable(c.muted, c.ink, [c.bg, card, fill, secondary])
+  // The soft light behind the page (src/backdrop): the accent, its warmer neighbour, and the page's own paper lit up. Text
+  // stands straight on it, so every colour a person reads is measured on each light as well as on the page.
+  const depthless = (o.depth ?? 1) <= 0
+  const lights = depthless ? [] : lightsOf(c, dark), grounds = [c.bg, card, ...lights]
+  const muted = readable(c.muted, c.ink, [...grounds, fill, secondary])
   const border = dark ? mix(c.bg, c.ink, 15) : toHex(rgb(c.hairline))
   const input = dark ? mix(c.bg, c.ink, 28) : mix(c.hairline, c.ink, 18)
   // Deepened a little, the accent takes light words; one so light that it would turn muddy keeps itself and takes the ink.
@@ -131,12 +145,13 @@ export function appThemeVars(c: AppColors, o: AppThemeOptions = {}): Record<stri
     '--input': input, '--track-off': readable(input, c.ink, [card], 3), '--muted': fill, '--skeleton': fill,
     '--secondary': secondary, '--secondary-foreground': toHex(rgb(c.ink)),
     '--icon-ground': iconGround,
-    '--accent-ink': readable(c.accent, c.ink, [c.bg, card, iconGround], 3), '--accent-text': readable(c.accent, c.ink, [c.bg, card]),
-    '--primary': primary, '--primary-foreground': wordsOn(primary, c.bg, c.ink), '--ring': readable(c.accent, c.ink, [c.bg, card], 3),
+    '--accent-ink': readable(c.accent, c.ink, [...grounds, iconGround], 3), '--accent-text': readable(c.accent, c.ink, grounds),
+    '--primary': primary, '--primary-foreground': wordsOn(primary, c.bg, c.ink), '--ring': readable(c.accent, c.ink, grounds, 3),
     '--accent-fill': accentFill, '--accent-foreground': wordsOn(accentFill, c.bg, c.ink),
-    '--destructive': readable(c.danger ?? (dark ? '#F2A49B' : '#A33327'), c.ink, [c.bg, card]),
+    '--destructive': readable(c.danger ?? (dark ? '#F2A49B' : '#A33327'), c.ink, grounds),
     '--scrim': dark ? 'rgb(0 0 0 / 0.6)' : `rgb(${channels(c.ink)} / 0.36)`,
     '--field': dark ? mix(c.bg, c.ink, 4) : '#FFFFFF', '--print': dark ? mix(c.ink, c.bg, 9) : '#FFFFFF',
+    '--light-1': lights[0] ?? 'transparent', '--light-2': lights[1] ?? 'transparent', '--light-3': lights[2] ?? 'transparent',
     ...(o.display ? { '--font-display': o.display } : {}), ...(o.text ? { '--font-text': o.text } : {}), '--display-weight': o.displayWeight ?? 500,
     // The approved depth, in this app's own shade.
     ...(flat ? { '--elev-1': edge, '--elev-2': edge, '--elev-3': edge, '--btn-primary': 'none', '--btn-accent': 'none', '--btn-quiet': edge, '--press': edge, '--well': `inset ${edge}` } : {

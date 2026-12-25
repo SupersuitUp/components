@@ -1,0 +1,28 @@
+/* The backdrop (specs/backdrop/SPEC.md): soft light behind a whole app, drifting so slowly it is felt more than seen.
+ *
+ * Two still pictures of light, each a little larger than the window, slide past each other. Only `transform` moves, so
+ * nothing is painted again while they drift and the page's own work is not touched: no blur, no blending, no script.
+ * The browser stops them itself while the app is out of sight.
+ */
+@layer components {
+body:has(.ss-backdrop) { background: transparent; }
+.ss-backdrop { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; background: var(--background, #F3E5D5); }
+.ss-backdrop > i { position: absolute; inset: -22%; will-change: transform; }
+/* The accent, high and to one side, as from a window; and the page's paper lit up under it. */
+.ss-backdrop > i:first-child {
+  background:
+    radial-gradient(ellipse 58% 44% at 24% 20%, var(--light-1, transparent), transparent 100%),
+    radial-gradient(ellipse 62% 50% at 70% 66%, var(--light-3, transparent), transparent 100%);
+  animation: ss-light-a 52s ease-in-out infinite alternate;
+}
+/* Its neighbour, low on the other side. */
+.ss-backdrop > i:last-child {
+  background: radial-gradient(ellipse 56% 46% at 80% 80%, var(--light-2, transparent), transparent 100%);
+  animation: ss-light-b 67s ease-in-out infinite alternate;
+}
+/* No turn, only a slide and a breath: a turn would swing a light's edge into a narrow window (test: "the edge of a light"). */
+@keyframes ss-light-a { from { transform: translate3d(-8%, -6%, 0) scale(1); } to { transform: translate3d(13%, 8%, 0) scale(1.14); } }
+@keyframes ss-light-b { from { transform: translate3d(7%, 7%, 0) scale(1.12); } to { transform: translate3d(-13%, -10%, 0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .ss-backdrop > i, .ss-backdrop > i:first-child, .ss-backdrop > i:last-child { animation: none; } }
+@media print { .ss-backdrop { display: none; } }
+}

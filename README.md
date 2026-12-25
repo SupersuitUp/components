@@ -28,6 +28,7 @@ import '@supersuit/components/voice-field/styles.css'
 | Notice settings: this phone, what buzzes, quiet hours | `@supersuit/components/notice-settings` | [specs/notice-settings](specs/notice-settings/SPEC.md) |
 | Push opt-in: the card that helps a person turn buzzes on | `@supersuit/components/push-opt-in` | [specs/push-opt-in](specs/push-opt-in/SPEC.md) |
 | Button: one raised key that sinks when pressed, and the button row | `@supersuit/components/button` | [specs/button](specs/button/SPEC.md) (proposed) |
+| Backdrop: soft light behind a whole app, drifting slowly | `@supersuit/components/backdrop` | [specs/backdrop](specs/backdrop/SPEC.md) (proposed) |
 | Card: one thing that stands apart and waits for an answer | `@supersuit/components/card` | [specs/card](specs/card/SPEC.md) (proposed) |
 | Disclosure: a heading that opens what is under it | `@supersuit/components/disclosure` | [specs/disclosure](specs/disclosure/SPEC.md) (proposed) |
 | Face: a person in a colour that is theirs, a few faces, and the people at the top of a home | `@supersuit/components/face` | [specs/face](specs/face/SPEC.md) (proposed) |
@@ -423,7 +424,7 @@ Then put `<AppearanceChoice />` (with `appearance/styles.css` and `choice-chips/
 - **One face for one person.** Work out `faceTones(ids)` once, with everyone in the order they joined. Hand `everyone` to `People` and `Faces`, and each person's `tone` to a lone `Face`, a print, a row's `face` lead and the notice list (`tones`).
 - **See it:** `npx vite demo/app-look` draws the new parts in five sample apps, by day and by night.
 
-The eight parts that came with it (button, card, disclosure, face, home header, prints, switch row, appearance) each have a spec marked proposed, waiting for the maintainer's yes.
+The nine parts that came with it (backdrop, button, card, disclosure, face, home header, prints, switch row, appearance) each have a spec marked proposed, waiting for the maintainer's yes.
 
 ## Sound: `@supersuit/components/sound`
 
