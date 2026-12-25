@@ -10,6 +10,7 @@
  */
 
 .ss-shell {
+  --ss-gutter: 16px;
   position: relative; box-sizing: border-box; min-height: 100vh; min-height: 100dvh;
   background: var(--background, #F3E5D5); color: var(--foreground, #2A231B);
   font-family: var(--font-text, "DM Sans", system-ui, sans-serif);
@@ -39,6 +40,9 @@
 .ss-shell-ld[data-open] .ss-shell-list { display: none; }
 .ss-shell-ld:not([data-open]) .ss-shell-detail { display: none; }
 .ss-shell-detail-body { box-sizing: border-box; padding: 0 16px 24px; }
+/* The page under its header: one gutter, the title's own, and one distance between things (2026-12-24). */
+.ss-shell-body { box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; padding: 0 var(--ss-gutter, 16px) 32px; }
+.ss-shell-body > * { min-width: 0; }
 .ss-shell-columns { display: grid; gap: 20px; }
 
 /* ---------- the side menu ---------- */
@@ -81,7 +85,7 @@
 .ss-sheet {
   position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; max-height: 92vh; overflow-y: auto;
   padding: 8px 8px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 24px 24px 0 0;
-  background: var(--popover, #FAF7F2); color: var(--foreground, #2A231B); box-shadow: 0 -12px 30px -16px rgb(0 0 0 / 0.35);
+  background: var(--popover, #FAF7F2); color: var(--foreground, #2A231B); box-shadow: var(--elev-3, 0 -12px 30px -16px rgb(0 0 0 / 0.35));
 }
 .ss-sheet-grab { width: 38px; height: 5px; margin: 4px auto 10px; border-radius: 3px; background: var(--input, #C5B399); touch-action: none; cursor: grab; }
 .ss-sheet-head { display: flex; align-items: center; min-height: 44px; padding: 6px 4px 6px 16px; }
@@ -92,12 +96,12 @@
 /* From 1024 px, the same content as a centred dialog. */
 .ss-sheet[data-form="dialog"] {
   left: 50%; right: auto; top: 50%; bottom: auto; width: min(560px, calc(100vw - 32px)); max-height: 86vh; transform: translate(-50%, -50%);
-  padding: 8px 8px 16px; border-radius: 18px; box-shadow: 0 0 0 1px var(--border, #D9CDBB), 0 30px 60px -20px rgb(0 0 0 / 0.4);
+  padding: 8px 8px 16px; border-radius: 22px; box-shadow: var(--elev-3, 0 0 0 1px var(--border, #D9CDBB), 0 30px 60px -20px rgb(0 0 0 / 0.4));
 }
 
 /* ---------- desktop: the side menu and the main area ---------- */
 @media (min-width: 1024px) {
-  .ss-shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); height: 100vh; height: 100dvh; }
+  .ss-shell { --ss-gutter: 32px; display: grid; grid-template-columns: 240px minmax(0, 1fr); height: 100vh; height: 100dvh; }
   .ss-shell-side {
     display: flex; flex-direction: column; gap: 2px; box-sizing: border-box; min-height: 0; overflow-y: auto; padding: 20px 12px;
     background: var(--card, #FAF7F2); border-right: 1px solid var(--border, #D9CDBB);
@@ -105,6 +109,9 @@
   .ss-shell-main { max-width: none; margin: 0; padding: 0; min-height: 0; overflow-y: auto; }
   .ss-shell-main[data-layout="list-detail"] { overflow: hidden; }
   .ss-shell-page { max-width: 52rem; margin: 0 auto; padding-bottom: 32px; }
+  /* Pictures and boards use the window: a page of prose keeps 52rem (2026-12-24). */
+  .ss-shell[data-wide] .ss-shell-page { max-width: 78rem; }
+  .ss-shell-body { gap: 24px; padding-top: 24px; }
   .ss-shell-ld { display: grid; grid-template-columns: 360px minmax(0, 1fr); height: 100%; }
   .ss-shell-ld .ss-shell-list, .ss-shell-ld[data-open] .ss-shell-list,
   .ss-shell-ld .ss-shell-detail, .ss-shell-ld:not([data-open]) .ss-shell-detail { display: flex; flex-direction: column; min-width: 0; min-height: 0; }

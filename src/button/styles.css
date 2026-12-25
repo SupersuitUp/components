@@ -1,0 +1,44 @@
+/* @supersuit/components/button: one raised key that sinks when pressed (spec 2026-12-24).
+ *
+ * Its depth is the approved recipe (--btn-primary, --btn-accent, --btn-quiet, --press, --press-move, the sheens), which
+ * appTheme() works out from an app's own colours. With no depth set it draws the same shapes flat, with a hairline.
+ */
+.ss-btn {
+  position: relative; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; max-width: 100%;
+  min-height: 48px; margin: 0; padding: 10px 20px; border: 0; border-radius: 14px; cursor: pointer; user-select: none;
+  font-family: var(--font-text, "DM Sans", system-ui, sans-serif); font-size: 16px; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none;
+  background: var(--raised, var(--card, #FCFAF6)); background-image: var(--sheen-quiet, none); color: var(--foreground, #2A231B);
+  box-shadow: var(--btn-quiet, 0 0 0 1px var(--border, #D9CDBB));
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out, filter 90ms ease-out;
+}
+.ss-btn[data-look="main"] { background: var(--primary, #22324A); background-image: var(--sheen-primary, none); color: var(--primary-foreground, #F3EDE3); box-shadow: var(--btn-primary, none); }
+.ss-btn[data-look="accent"] { background: var(--accent-fill, var(--primary, #22324A)); background-image: var(--sheen-accent, none); color: var(--accent-foreground, var(--primary-foreground, #F3EDE3)); box-shadow: var(--btn-accent, none); }
+.ss-btn[data-look="quiet"] { background: transparent; box-shadow: none; }
+.ss-btn[data-look="danger"] { color: var(--destructive, #9F4B3F); }
+.ss-btn[data-size="small"] { min-height: 44px; padding: 8px 14px; border-radius: 12px; font-size: 15px; }
+.ss-btn[data-size="large"] { min-height: 56px; padding: 14px 24px; border-radius: 17px; font-size: 18px; }
+.ss-btn[data-wide] { display: flex; width: 100%; }
+
+.ss-btn:active:not(:disabled, [data-busy]) { transform: translateY(var(--press-move, 0)); box-shadow: var(--press, 0 0 0 1px var(--border, #D9CDBB)); filter: brightness(0.96); }
+.ss-btn[data-look="quiet"]:active:not(:disabled, [data-busy]) { background: var(--muted, #EFE4D6); box-shadow: none; transform: none; }
+@media (hover: hover) {
+  .ss-btn:hover:not(:disabled, :active, [data-busy]) { filter: brightness(1.03); }
+  .ss-btn[data-look="quiet"]:hover:not(:disabled, [data-busy]) { background: var(--muted, #EFE4D6); }
+}
+.ss-btn:focus { outline: none; }
+.ss-btn:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 3px; }
+/* Not yet: the shape stays and the depth goes, so it reads as not raised rather than as broken. */
+.ss-btn:disabled { cursor: default; background: var(--muted, #EFE4D6); background-image: none; color: var(--muted-foreground, #665B4D); box-shadow: 0 0 0 1px var(--border, #D9CDBB); }
+.ss-btn[data-busy] { cursor: progress; }
+
+.ss-btn-icon { flex: none; display: inline-flex; }
+.ss-btn-icon svg { width: 20px; height: 20px; }
+.ss-btn-words { min-width: 0; overflow-wrap: anywhere; }
+.ss-btn-count {
+  flex: none; box-sizing: border-box; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, currentColor 20%, transparent); font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.ss-btn-spin { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid color-mix(in srgb, currentColor 32%, transparent); border-top-color: currentColor; animation: ss-btn-spin 720ms linear infinite; }
+@keyframes ss-btn-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .ss-btn { transition: none; } .ss-btn:active:not(:disabled, [data-busy]) { transform: none; } .ss-btn-spin { animation-duration: 2.4s; } }

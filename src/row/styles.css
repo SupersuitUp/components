@@ -7,7 +7,7 @@
  */
 
 .ss-rows { list-style: none; margin: 0; padding: 0; font-family: var(--font-text, "DM Sans", system-ui, sans-serif); color: var(--foreground, #2A231B); }
-.ss-rows[data-look="card"] { background: var(--card, #FAF7F2); border-radius: 18px; box-shadow: 0 0 0 1px var(--border, #D9CDBB); overflow: hidden; }
+.ss-rows[data-look="card"] { background: var(--card, #FAF7F2); background-image: var(--sheen-surface, none); border-radius: 18px; box-shadow: var(--elev-1, 0 0 0 1px var(--border, #D9CDBB)); overflow: hidden; }
 .ss-rows[data-look="pane"] { background: transparent; }
 .ss-rows[hidden] { display: none; }
 

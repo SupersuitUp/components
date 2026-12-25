@@ -66,6 +66,8 @@ export interface AppShellProps {
   thing?: string
   /** Let this screen grow to 44rem from 768 px, inside the phone column. */
   grow?: boolean
+  /** On a desktop, a page of pictures or a board: up to 78rem wide in place of 52rem. Added 2026-12-24. */
+  wide?: boolean
   /** The link component, e.g. Next.js `Link`. Default `a`. */
   linkAs?: ElementType
   words?: Partial<AppShellWords>
@@ -119,7 +121,7 @@ export function AppShell(p: AppShellProps) {
 
   return (
     <ShellContext.Provider value={{ inShell: true, desktop, appName: p.appName }}>
-      <div className={['ss-shell', p.className].filter(Boolean).join(' ')} data-desktop={desktop ? '' : undefined} data-grow={p.grow ? '' : undefined}>
+      <div className={['ss-shell', p.className].filter(Boolean).join(' ')} data-desktop={desktop ? '' : undefined} data-grow={p.grow ? '' : undefined} data-wide={p.wide ? '' : undefined}>
         <a className="ss-shell-skip" href={`#${mainId}`} onClick={skip}>{w.skip}</a>
         <nav className="ss-shell-side" aria-label={p.appName}>
           <div className="ss-shell-app">
@@ -167,6 +169,12 @@ export function AppShell(p: AppShellProps) {
       </div>
     </ShellContext.Provider>
   )
+}
+
+/** What sits under a page's header: the title's own gutter, and one distance between things, so a title and the cards
+ *  under it always share an edge. Added 2026-12-24. */
+export function ShellBody({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={['ss-shell-body', className].filter(Boolean).join(' ')}>{children}</div>
 }
 
 /** The home on a desktop: its sections side by side as columns. On a phone they stack. */

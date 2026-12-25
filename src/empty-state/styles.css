@@ -26,9 +26,10 @@
 .ss-empty[data-size="pane"] .ss-empty-title { font-size: 26px; }
 .ss-empty-action {
   box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin: 10px 0 0; padding: 0 18px;
-  border: 0; border-radius: 14px; background: var(--primary, #22324A); color: var(--primary-foreground, #F3EDE3);
+  border: 0; border-radius: 14px; background: var(--primary, #22324A); background-image: var(--sheen-primary, none); box-shadow: var(--btn-primary, none); color: var(--primary-foreground, #F3EDE3);
   font: inherit; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer;
 }
+.ss-empty-action:active { transform: translateY(var(--press-move, 0)); box-shadow: var(--press, none); }
 .ss-empty-action:focus { outline: none; }
 .ss-empty-action:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
 

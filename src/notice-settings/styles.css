@@ -9,9 +9,9 @@
 .ss-nset { font-family: var(--font-text, "DM Sans", system-ui, sans-serif); color: var(--foreground, #2A231B); padding-bottom: 16px; }
 .ss-nset-section { margin: 0; }
 .ss-nset-head {
-  margin: 18px 16px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground, #665B4D);
+  margin: 22px 16px 10px; font-size: 15px; font-weight: 600; color: var(--muted-foreground, #665B4D);
 }
-.ss-nset-card { margin: 0 16px; border-radius: 16px; background: var(--card, #FAF7F2); box-shadow: 0 0 0 1px var(--border, #D9CDBB); overflow: hidden; }
+.ss-nset-card { margin: 0 16px; border-radius: 16px; background: var(--card, #FAF7F2); background-image: var(--sheen-surface, none); box-shadow: var(--elev-1, 0 0 0 1px var(--border, #D9CDBB)); overflow: hidden; }
 .ss-nset-row { padding: 13px 14px; }
 .ss-nset-row + .ss-nset-row { border-top: 1px solid var(--border, #D9CDBB); }
 .ss-nset-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

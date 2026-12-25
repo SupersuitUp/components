@@ -10,7 +10,7 @@
 .ss-notices-section { margin: 0 0 4px; }
 .ss-notices-headrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 16px 8px; min-height: 24px; }
 .ss-notices-head {
-  margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground, #665B4D);
+  margin: 0; font-size: 15px; font-weight: 600; color: var(--muted-foreground, #665B4D);
 }
 .ss-notices[data-look="card"] .ss-rows { margin: 0 16px; }
 .ss-notices[data-look="pane"] .ss-notices-headrow { margin: 18px 20px 6px; }

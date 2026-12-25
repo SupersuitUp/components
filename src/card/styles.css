@@ -1,0 +1,9 @@
+/* @supersuit/components/card: a thing that stands apart and waits for an answer (spec 2026-12-24). */
+.ss-card { box-sizing: border-box; min-width: 0; padding: 18px; border-radius: 22px; color: var(--foreground, #2A231B); font-family: var(--font-text, "DM Sans", system-ui, sans-serif); background: var(--card, #FAF7F2); background-image: var(--sheen-surface, none); box-shadow: var(--elev-1, 0 0 0 1px var(--border, #D9CDBB)); }
+.ss-card[data-look="well"] { background: color-mix(in srgb, var(--muted, #EFE4D6) 55%, var(--background, #F3E5D5)); background-image: none; box-shadow: var(--well, inset 0 0 0 1px var(--border, #D9CDBB)); }
+.ss-card[data-lead] { display: flex; align-items: center; gap: 18px; }
+.ss-card-lead { flex: none; }
+.ss-card-main { flex: 1; min-width: 0; }
+.ss-card-title { margin: 0; font-family: var(--font-display, "Instrument Serif", Georgia, serif); font-weight: var(--display-weight, 400); font-size: 22px; line-height: 1.2; letter-spacing: var(--display-tracking, -0.01em); overflow-wrap: anywhere; text-wrap: balance; }
+.ss-card-line { margin: 5px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted-foreground, #665B4D); overflow-wrap: anywhere; }
+.ss-card-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }

@@ -1,0 +1,46 @@
+// THE TOP OF AN APP'S HOME: its name, set large at the left edge everything else hangs from, one quiet line, and the bell,
+// search and settings at the right. The name takes the room it needs and never wraps against the buttons: past two lines it
+// steps down a size. Under it, the people (face/People). A screen below the home uses PageHeader.
+import type { ElementType, ReactNode } from 'react'
+import type { HeaderAction } from '../page-header/index.js'
+
+export interface HomeHeaderProps {
+  name: string
+  /** One quiet line: the day, or what is new. */
+  line?: ReactNode
+  /** The library's `Bell`. */
+  bell?: ReactNode
+  /** Round 44 px icon links and buttons. */
+  actions?: HeaderAction[]
+  linkAs?: ElementType
+  /** Under the name: the people. */
+  children?: ReactNode
+  className?: string
+}
+
+/** A long name steps down, so it is read whole. */
+export const nameSize = (name: string): 'large' | 'medium' | 'small' => {
+  const longest = Math.max(...name.split(/\s+/).map((w) => w.length), 0)
+  return name.length > 30 || longest > 14 ? 'small' : name.length > 16 || longest > 11 ? 'medium' : 'large'
+}
+
+export function HomeHeader({ name, line, bell, actions, linkAs, children, className }: HomeHeaderProps) {
+  const Link = linkAs ?? 'a'
+  return (
+    <header className={['ss-home', className].filter(Boolean).join(' ')}>
+      <div className="ss-home-row">
+        <div className="ss-home-text">
+          <h1 className="ss-home-name" data-size={nameSize(name)}>{name}</h1>
+          {line != null && <p className="ss-home-line">{line}</p>}
+        </div>
+        <div className="ss-home-end">
+          {actions?.map((a) => a.href != null
+            ? <Link key={a.label} href={a.href} className="ss-home-action" aria-label={a.label} title={a.label} onClick={a.onClick}>{a.icon}</Link>
+            : <button key={a.label} type="button" className="ss-home-action" aria-label={a.label} title={a.label} onClick={a.onClick}>{a.icon}</button>)}
+          {bell}
+        </div>
+      </div>
+      {children}
+    </header>
+  )
+}
