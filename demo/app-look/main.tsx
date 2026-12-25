@@ -7,10 +7,13 @@ import { AppearanceChoice } from '../../src/appearance/index.js'
 import { Button, ButtonRow } from '../../src/button/index.js'
 import { Card } from '../../src/card/index.js'
 import { Disclosure } from '../../src/disclosure/index.js'
-import { Face, Faces, People } from '../../src/face/index.js'
+import { Face, Faces, People, faceTones } from '../../src/face/index.js'
 import { HomeHeader } from '../../src/home-header/index.js'
 import { Prints } from '../../src/prints/index.js'
 import { Row, RowList } from '../../src/row/index.js'
+import { NoticeList } from '../../src/notice-list/index.js'
+import '../../src/notice-list/styles.css'
+import '../../src/empty-state/styles.css'
 import { SwitchList, SwitchRow } from '../../src/switch-row/index.js'
 import { ChoiceChips } from '../../src/choice-chips/index.js'
 import '../../src/appearance/styles.css'
@@ -35,6 +38,8 @@ const apps: { id: string; name: string; c: AppColors; serif?: string }[] = [
 const scene = (a: string, b: string, c: string, d: string) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="${a}"/><circle cx="142" cy="58" r="26" fill="${b}"/><path d="M0 128Q50 98 100 122T200 112V200H0Z" fill="${c}"/><path d="M0 164Q60 140 120 162T200 156V200H0Z" fill="${d}"/></svg>`)
 const pics = [scene('#F6C9A0', '#FFF1CF', '#5E8C9A', '#2F5D6B'), scene('#CFE3E6', '#FFFFFF', '#8FB58A', '#557F57'), scene('#E9B7B0', '#FBE7C6', '#A7617A', '#6A3B57')]
 const who = [{ id: 'mum', name: 'Mum', fresh: 2, href: '#' }, { id: 'teo', name: 'Teo', fresh: 1, href: '#' }, { id: 'june', name: 'Aunt June', href: '#' }, { id: 'sol', name: 'Sol', href: '#' }, { id: 'ike', name: 'Ike', href: '#' }]
+// Everyone, in the order they joined. Every face, print and row takes its colour from here, so Teo is one colour everywhere.
+const joined = who.map((p) => p.id), tones = faceTones(joined)
 const I = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 const search = 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.3-4.3', gear = 'M4 7h10M18 7h2M4 17h2M10 17h10M16 4.5v5M8 14.5v5', camera = 'M4 8h3l2-3h6l2 3h3v11H4ZM12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z', mic = 'M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3ZM6 11.5a6 6 0 0 0 12 0M12 17.5V21', image = 'M4 5h16v14H4ZM4 16l5-5 4 4 3-3 4 4M15 9.5h.01', plus = 'M12 5v14M5 12h14'
 
@@ -43,10 +48,10 @@ function Home({ name }: { name: string }) {
   const [pick, setPick] = useState('week')
   return <>
     <HomeHeader name={name} line="Thursday, December 24" actions={[{ label: 'Search', icon: <I d={search} />, href: '#' }, { label: 'Settings', icon: <I d={gear} />, href: '#' }]}>
-      <People people={who} end={{ label: 'Invite', href: '#', icon: <I d={plus} /> }} />
+      <People people={who} everyone={joined} end={{ label: 'Invite', href: '#', icon: <I d={plus} /> }} />
     </HomeHeader>
     <div style={{ display: 'grid', gap: 20, padding: '18px 16px 28px' }}>
-      <Card lead={<Prints prints={pics.map((src, i) => ({ id: String(i), src, by: who[i % 2] }))} />} title="3 new moments" line="From Mum and Teo" actions={<Button look="accent">See them</Button>} />
+      <Card lead={<Prints prints={pics.map((src, i) => ({ id: String(i), src, by: who[i % 2], tone: tones[who[i % 2].id] }))} />} title="3 new moments" line="From Mum and Teo" actions={<Button look="accent">See them</Button>} />
       <ButtonRow>
         <Button look="main" icon={<I d={camera} />}>Camera</Button>
         <Button icon={<I d={image} />} aria-label="Choose photos">Photos</Button>
@@ -67,12 +72,22 @@ function Home({ name }: { name: string }) {
 
 const parts: Record<string, () => ReactNode> = {
   button: () => <div style={{ display: 'grid', gap: 14, padding: 20, justifyItems: 'start' }}><Button look="main">Share</Button><Button look="accent" count={3}>See what is new</Button><Button icon={<I d={image} />}>Choose photos</Button><Button look="quiet">Not now</Button><Button look="danger">Delete this moment</Button><Button look="main" busy busyWords="Sending">Send</Button><Button disabled>Send</Button><Button look="main" size="large" wide>Continue</Button><Button size="small">Edit</Button></div>,
-  face: () => <div style={{ display: 'grid', gap: 22, padding: 20 }}><People people={who} end={{ label: 'Invite', href: '#', icon: <I d={plus} /> }} /><div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>{[72, 56, 40, 28].map((s, i) => <Face key={s} person={who[i]} size={s} />)}<Face person={{ id: 'x', name: 'Photo Person', src: pics[0] }} size={56} /></div><Faces label="Seen by" people={who} size={32} /></div>,
-  prints: () => <div style={{ display: 'flex', flexWrap: 'wrap', gap: 30, padding: 24 }}>{[1, 2, 3].map((n) => <Prints key={n} prints={pics.slice(0, n).map((src, i) => ({ id: String(i), src, by: who[i] }))} />)}<Prints prints={[{ id: 'v', words: 'We got the last table by the window and the soup was better than mine', by: who[2] }]} /></div>,
-  card: () => <div style={{ display: 'grid', gap: 18, padding: 20 }}><Card lead={<Prints prints={pics.map((src, i) => ({ id: String(i), src, by: who[i] }))} />} title="3 new moments" line="From Mum and Teo" actions={<Button look="accent">See them</Button>} /><Card title="Ask Aunt June about 1974" line="She has not answered a question this week." actions={<><Button look="main">Ask her</Button><Button look="quiet">Later</Button></>} /><Card look="well" title="You are all caught up" line="Sol saw your last photo at 4:10 pm." /></div>,
+  face: () => <div style={{ display: 'grid', gap: 22, padding: 20 }}><People people={who} everyone={joined} end={{ label: 'Invite', href: '#', icon: <I d={plus} /> }} /><div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>{[72, 56, 40, 28].map((s, i) => <Face key={s} person={who[i]} tone={tones[who[i].id]} size={s} />)}<Face person={{ id: 'x', name: 'Photo Person', src: pics[0] }} size={56} /></div><Faces label="Seen by" people={who} everyone={joined} size={32} /></div>,
+  prints: () => <div style={{ display: 'flex', flexWrap: 'wrap', gap: 30, padding: 24 }}>{[1, 2, 3].map((n) => <Prints key={n} prints={pics.slice(0, n).map((src, i) => ({ id: String(i), src, by: who[i], tone: tones[who[i].id] }))} />)}<Prints prints={[{ id: 'v', words: 'We got the last table by the window and the soup was better than mine', by: who[2], tone: tones[who[2].id] }]} /></div>,
+  card: () => <div style={{ display: 'grid', gap: 18, padding: 20 }}><Card lead={<Prints prints={pics.map((src, i) => ({ id: String(i), src, by: who[i], tone: tones[who[i].id] }))} />} title="3 new moments" line="From Mum and Teo" actions={<Button look="accent">See them</Button>} /><Card title="Ask Aunt June about 1974" line="She has not answered a question this week." actions={<><Button look="main">Ask her</Button><Button look="quiet">Later</Button></>} /><Card look="well" title="You are all caught up" line="Sol saw your last photo at 4:10 pm." /></div>,
   'switch-row': () => <div style={{ padding: 20 }}><SwitchList label="Alerts"><SwitchRow label="Someone shares a moment" help="Your phone buzzes" checked onChange={() => {}} /><SwitchRow label="Quiet at night" help="From 10 pm to 7 am" checked={false} onChange={() => {}} /><SwitchRow label="Weekly letter" help="Every Sunday" checked onChange={() => {}} status={{ state: 'failed', words: 'That did not save. Tap to try again.' }} /><SwitchRow label="Large text" checked={false} disabled reason="Your phone sets this" onChange={() => {}} /></SwitchList></div>,
   disclosure: () => <div style={{ display: 'grid', gap: 16, padding: 20 }}><Disclosure look="card" label="Earlier" count={14}>Moments from before this week.</Disclosure><Disclosure look="card" label="How this works" startOpen>Anyone here can add a photo, a video or a voice note. Everyone sees it once.</Disclosure><Disclosure label="More settings">Hidden</Disclosure></div>,
   'home-header': () => <div style={{ paddingBottom: 20 }}>{['Us', 'The Marlow family', 'Bartholomew and Seraphina Oyelaran'].map((n) => <HomeHeader key={n} name={n} line="Thursday, December 24" actions={[{ label: 'Search', icon: <I d={search} />, href: '#' }, { label: 'Settings', icon: <I d={gear} />, href: '#' }]} />)}</div>,
+  'notice-list': () => <NoticeList look="card" tones={tones} hasOlder={false} onOpen={() => {}} onMarkAll={() => {}} groups={{
+    today: [
+      { id: 'n1', avatar: { initials: 'M', id: 'mum', name: 'Mum' }, tileIcon: <I d={camera} />, sentence: <><b>Mum</b> shared 2 moments</>, detail: 'Open to see them', forYou: true, when: '12m', unread: true },
+      { id: 'n2', avatar: { initials: 'T', id: 'teo', name: 'Teo' }, tileIcon: <I d={mic} />, sentence: <><b>Teo</b> left a voice note</>, detail: 'One minute to hear', when: '1h', unread: true },
+      { id: 'n3', avatar: { initials: 'AJ', id: 'june', name: 'Aunt June' }, tileIcon: <I d={image} />, sentence: <><b>Aunt June</b> answered your question</>, detail: 'What did you want to be at ten?', when: '3h', unread: false },
+    ],
+    earlier: [
+      { id: 'n4', avatar: { initials: 'S', id: 'sol', name: 'Sol' }, tileIcon: <I d={camera} />, sentence: <><b>Sol</b> and <b>Ike</b> loved your moment</>, detail: 'On your moment from Thursday', when: 'Thu', unread: false },
+      { id: 'n5', avatar: { src: pics[1], id: 'ike', name: 'Ike' }, sentence: <><b>Ike</b> joined</>, detail: 'Say hello', when: 'Wed', unread: false },
+    ] }} />,
   appearance: () => <div style={{ padding: 20 }}><AppearanceChoice /></div>,
 }
 const q = new URLSearchParams(location.search), one = q.get('part')

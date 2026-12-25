@@ -212,3 +212,4 @@ Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. T
 - **The icon's ground** reads `--icon-ground`, with `muted` as the fallback.
 - **Depth.** The action button takes `--sheen-primary` and `--btn-primary`. Pressed, it moves down by `--press-move` and takes `--press`. **The depth shows only when the theme sets it.** `appTheme` sets it, and so does any theme that sets the depth variables. With none set, each rule below falls back to the look it had before.
 - Test: `test/empty-state/conformance.test.tsx`, "Changed 2026-12-24".
+- **Reduced motion.** With reduced motion the pressed action does not move down.

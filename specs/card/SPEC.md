@@ -28,7 +28,7 @@ A home needs one bold place for what is new ("3 new moments, from Mum and Teo").
 | 3 | With a lead | The picture at the left, the words beside it, centred on it. |
 | 4 | No lead | The words use the full width. |
 
-With no depth set in the theme, both looks draw flat with a hairline.
+With no depth set in the theme, both looks draw flat with a hairline. `appTheme` with `depth: 0` draws the same: no sheen, no shadow, one hairline.
 
 ## Sizes
 

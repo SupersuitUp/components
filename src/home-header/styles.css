@@ -2,7 +2,7 @@
 .ss-home { box-sizing: border-box; padding: 14px var(--ss-gutter, 16px) 0; font-family: var(--font-text, "DM Sans", system-ui, sans-serif); color: var(--foreground, #2A231B); }
 .ss-home-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .ss-home-text { flex: 1; min-width: 0; }
-.ss-home-name { margin: 0; font-family: var(--font-display, "Instrument Serif", Georgia, serif); font-weight: var(--display-weight, 400); font-size: 36px; line-height: 1.08; letter-spacing: var(--display-tracking, -0.018em); overflow-wrap: break-word; text-wrap: balance; }
+.ss-home-name { margin: 0; font-family: var(--font-display, "Instrument Serif", Georgia, serif); font-weight: var(--display-weight, 400); font-size: 36px; line-height: 1.08; letter-spacing: var(--display-tracking, -0.018em); overflow-wrap: break-word; }
 .ss-home-name[data-size="medium"] { font-size: 30px; }
 .ss-home-name[data-size="small"] { font-size: 25px; line-height: 1.14; }
 .ss-home-line { margin: 5px 0 0; font-size: 15px; line-height: 1.4; color: var(--muted-foreground, #665B4D); }

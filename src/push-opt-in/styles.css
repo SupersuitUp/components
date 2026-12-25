@@ -29,3 +29,7 @@
 .ss-optin-steps { margin: 4px 0 16px; padding-left: 22px; font-size: 15px; line-height: 1.6; color: var(--foreground, #2A231B); }
 .ss-optin-steps b { font-weight: 600; }
 .ss-optin-sheet .ss-optin-btn { margin-top: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-optin-btn:active { transform: none; }
+}

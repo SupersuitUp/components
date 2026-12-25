@@ -11,6 +11,8 @@
 // It holds two promises an app's own colours often broke, by day and by night (test/theme/app.test.ts):
 // - quiet text reads at 4.5 to 1 on the page AND on a card: `muted` is moved toward the ink only as far as it must be;
 // - words on a filled button read at 4.5 to 1: an accent fill is deepened only as far as it must be.
+// Quiet text also reads on a selected row (`--secondary`), an accent icon at 3 to 1 on its own ground, and a switch that
+// is off can be seen: its track (`--track-off`) reads at 3 to 1 against the card, with the white thumb clear on it.
 import { contrast, fromOklab, isHex, mixOklab, parseHex, toHex, toOklab, type RGBA } from './color.ts'
 
 export interface AppColors {
@@ -27,11 +29,14 @@ export interface AppColors {
   danger?: string
 }
 export interface AppThemeOptions {
-  /** CSS font families; default `inherit`, so the app's own type stays. */
+  /** The app's own CSS font families, such as `text: GeistSans.style.fontFamily` and `display: 'ui-serif, Georgia, serif'`.
+   *  Each variable is written only when given. Without one, the parts draw in the library's own faces: a custom
+   *  property cannot say `inherit` and mean the page's font, so an app that wants its own type passes it here. */
   display?: string
   text?: string
   displayWeight?: number
-  /** 0 is flat, 1 is the approved depth. Default 1. */
+  /** 0 is flat, 1 is the approved depth. Default 1. At 0 nothing is raised: no sheen, no shadow, no ledge under a
+   *  button, and a hairline where a card or a quiet button was lifted. */
   depth?: number
   /** Roles the app sets itself; they win, by day and by night. */
   roles?: Record<string, string | number>
@@ -104,7 +109,10 @@ export function appThemeVars(c: AppColors, o: AppThemeOptions = {}): Record<stri
   const raised = dark ? mix(c.bg, c.ink, 13) : mix(c.bg, '#FFFFFF', 86)
   const fill = dark ? mix(c.bg, c.ink, 11) : c.hairline
   const primary = c.primary ?? c.ink
-  const muted = readable(c.muted, c.ink, [c.bg, card, fill])
+  const secondary = mix(c.bg, c.accent, dark ? 20 : 13), iconGround = mix(card, c.accent, dark ? 17 : 14)
+  const muted = readable(c.muted, c.ink, [c.bg, card, fill, secondary])
+  const border = dark ? mix(c.bg, c.ink, 15) : toHex(rgb(c.hairline))
+  const input = dark ? mix(c.bg, c.ink, 28) : mix(c.hairline, c.ink, 18)
   // Deepened a little, the accent takes light words; one so light that it would turn muddy keeps itself and takes the ink.
   const deep = fillOf(c.accent, '#FFFFFF')
   const accentFill = dark || (lch(c.accent)[0] - lch(deep)[0] > 0.07 && ratio(c.ink, c.accent) >= QUIET_TEXT) ? toHex(rgb(c.accent)) : deep
@@ -113,30 +121,34 @@ export function appThemeVars(c: AppColors, o: AppThemeOptions = {}): Record<stri
   const s = (v: number) => (dark ? `rgb(0 0 0 / ${Math.min(0.85, n(v * 2.2))})` : `rgb(${channels(c.ink)} / ${n(v)})`)
   // On a dark page a shadow barely shows, so what is raised is lighter and carries a thin light edge.
   const ring = dark ? `0 0 0 1px rgb(${channels(c.ink)} / 0.09)` : `0 0 0 1px ${s(0.09)}`
+  // Flat (depth 0): what was raised keeps one hairline, and a button has no ledge to stand on.
+  const flat = depth <= 0, edge = `0 0 0 1px ${border}`, ledge = `${Math.round(2 * depth * 100) / 100}px`
   const top = dark ? `inset 0 1px 0 rgb(${channels(c.ink)} / ${n(0.1)})` : `inset 0 1px 0 rgb(255 255 255 / ${n(0.85)})`
   return {
     '--background': toHex(rgb(c.bg)), '--foreground': toHex(rgb(c.ink)), '--card': card, '--card-foreground': toHex(rgb(c.ink)),
     '--popover': dark ? mix(c.bg, c.ink, 8.5) : card, '--popover-foreground': toHex(rgb(c.ink)), '--raised': raised,
-    '--muted-foreground': muted, '--placeholder': muted, '--border': dark ? mix(c.bg, c.ink, 15) : c.hairline,
-    '--input': dark ? mix(c.bg, c.ink, 28) : mix(c.hairline, c.ink, 18), '--muted': fill, '--skeleton': fill,
-    '--secondary': mix(c.bg, c.accent, dark ? 20 : 13), '--secondary-foreground': toHex(rgb(c.ink)),
-    '--icon-ground': mix(card, c.accent, dark ? 17 : 14),
-    '--accent-ink': readable(c.accent, c.ink, [c.bg, card], 3), '--accent-text': readable(c.accent, c.ink, [c.bg, card]),
+    '--muted-foreground': muted, '--placeholder': muted, '--border': border,
+    '--input': input, '--track-off': readable(input, c.ink, [card], 3), '--muted': fill, '--skeleton': fill,
+    '--secondary': secondary, '--secondary-foreground': toHex(rgb(c.ink)),
+    '--icon-ground': iconGround,
+    '--accent-ink': readable(c.accent, c.ink, [c.bg, card, iconGround], 3), '--accent-text': readable(c.accent, c.ink, [c.bg, card]),
     '--primary': primary, '--primary-foreground': wordsOn(primary, c.bg, c.ink), '--ring': readable(c.accent, c.ink, [c.bg, card], 3),
     '--accent-fill': accentFill, '--accent-foreground': wordsOn(accentFill, c.bg, c.ink),
     '--destructive': readable(c.danger ?? (dark ? '#F2A49B' : '#A33327'), c.ink, [c.bg, card]),
     '--scrim': dark ? 'rgb(0 0 0 / 0.6)' : `rgb(${channels(c.ink)} / 0.36)`,
     '--field': dark ? mix(c.bg, c.ink, 4) : '#FFFFFF', '--print': dark ? mix(c.ink, c.bg, 9) : '#FFFFFF',
-    '--font-display': o.display ?? 'inherit', '--font-text': o.text ?? 'inherit', '--display-weight': o.displayWeight ?? 500,
+    ...(o.display ? { '--font-display': o.display } : {}), ...(o.text ? { '--font-text': o.text } : {}), '--display-weight': o.displayWeight ?? 500,
     // The approved depth, in this app's own shade.
+    ...(flat ? { '--elev-1': edge, '--elev-2': edge, '--elev-3': edge, '--btn-primary': 'none', '--btn-accent': 'none', '--btn-quiet': edge, '--press': edge, '--well': `inset ${edge}` } : {
     '--elev-1': `${top}, ${ring}, 0 2px 4px ${s(0.05)}, 0 14px 30px -14px ${s(0.24)}`,
     '--elev-2': `${top}, ${ring}, 0 4px 8px -2px ${s(0.1)}, 0 22px 44px -16px ${s(0.32)}`,
     '--elev-3': `${top}, ${ring}, 0 8px 16px -6px ${s(0.18)}, 0 30px 64px -12px ${s(0.4)}`,
-    '--btn-primary': `inset 0 1px 0 rgb(255 255 255 / ${n(dark ? 0.6 : 0.22)}), 0 2px 0 ${mix(primary, '#000000', (dark ? 34 : 45) * depth)}, 0 8px 16px -6px ${dark ? s(0.3) : `rgb(${channels(primary)} / ${n(0.4)})`}`,
-    '--btn-accent': `inset 0 1px 0 rgb(255 255 255 / ${n(0.3)}), 0 2px 0 ${mix(accentFill, '#000000', 34 * depth)}, 0 8px 18px -6px rgb(${channels(accentFill)} / ${n(dark ? 0.3 : 0.45)})`,
-    '--btn-quiet': `${top}, ${ring}, 0 2px 0 ${dark ? mix(c.bg, '#000000', 45) : mix(c.hairline, c.ink, 16)}, 0 6px 12px -6px ${s(0.18)}`,
-    '--press': `inset 0 2px 5px ${s(0.24)}, ${ring}`, '--press-move': depth ? '2px' : '0px',
-    '--well': `inset 0 1px 3px ${s(0.13)}, ${ring}`,
+    '--btn-primary': `inset 0 1px 0 rgb(255 255 255 / ${n(dark ? 0.6 : 0.22)}), 0 ${ledge} 0 ${mix(primary, '#000000', (dark ? 34 : 45) * depth)}, 0 8px 16px -6px ${dark ? s(0.3) : `rgb(${channels(primary)} / ${n(0.4)})`}`,
+    '--btn-accent': `inset 0 1px 0 rgb(255 255 255 / ${n(0.3)}), 0 ${ledge} 0 ${mix(accentFill, '#000000', 34 * depth)}, 0 8px 18px -6px rgb(${channels(accentFill)} / ${n(dark ? 0.3 : 0.45)})`,
+    '--btn-quiet': `${top}, ${ring}, 0 ${ledge} 0 ${dark ? mix(c.bg, '#000000', 45) : mix(c.hairline, c.ink, 16)}, 0 6px 12px -6px ${s(0.18)}`,
+    '--press': `inset 0 2px 5px ${s(0.24)}, ${ring}`,
+    '--well': `inset 0 1px 3px ${s(0.13)}, ${ring}` }),
+    '--press-move': depth ? '2px' : '0px',
     '--sheen-surface': depth ? `linear-gradient(180deg, ${mix(card, sheen, dark ? 3 : 60)}, ${card} 75%)` : 'none',
     '--sheen-primary': depth ? `linear-gradient(180deg, ${mix(primary, '#FFFFFF', 15)}, ${primary} 60%)` : 'none',
     '--sheen-accent': depth ? `linear-gradient(180deg, ${mix(accentFill, '#FFFFFF', 14)}, ${accentFill} 60%)` : 'none',

@@ -55,7 +55,7 @@ The name takes the room it needs. The buttons never shrink.
 | `name` | The app's name. |
 | `line` | One quiet line. |
 | `actions` | The round buttons: `label`, `icon`, and `href` (with `external`) or `onClick`. The same shape the page header takes. |
-| `bell` | The library's [bell](../bell/SPEC.md). |
+| `bell` | The library's [bell](../bell/SPEC.md). It is drawn last, at the far right, after the header's own buttons. In the [page header](../page-header/SPEC.md) the bell is first among the buttons. The two orders are on purpose (the maintainer, 2026-12-24). |
 | `linkAs` | The app's own link component. |
 | `children`, `className` | What goes under the name, and the app's own class. |
 
@@ -70,7 +70,3 @@ The name takes the room it needs. The buttons never shrink.
 - No Back and no More menu. Those are the page header's.
 - It does not stick to the top while the page scrolls.
 - It does not measure the name. It steps down by counting letters, so a very wide face may still wrap.
-
-## Open questions for the maintainer
-
-1. **Where the bell sits.** Here the bell is last, at the far right. In the page header it is first among the buttons. Recommended: one order for both.

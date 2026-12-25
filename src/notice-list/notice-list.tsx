@@ -6,13 +6,15 @@
 // desktop the rows take the row's `pane` look, because the app puts this list in the shell's list-detail layout.
 import { Children, isValidElement, useId, type ElementType, type ReactNode } from 'react'
 import { Row, RowList } from '../row/row.js'
+import { Face } from '../face/face.js'
 import { EmptyState } from '../empty-state/empty-state.js'
 import { useShell } from '../page-header/shell-context.js'
 
 export interface NoticeRow {
   id: string
-  /** The person who did it: initials, or a photo. */
-  avatar: { initials: string } | { src: string; alt?: string }
+  /** The person who did it: initials, or a photo. Drawn as the library's `Face` (2026-12-24), so import
+   *  `face/styles.css` too. Its colour comes from `id` when the notice has one, else from `name`, else the initials. */
+  avatar: ({ initials: string } | { src: string; alt?: string }) & { id?: string; name?: string }
   /** The tile's icon, in a small circle on the avatar. */
   tileIcon?: ReactNode
   /** The sentence, with the names bolded by the app ("<b>Ana</b> and <b>2 others</b> replied to your moment"). */
@@ -59,6 +61,9 @@ export interface NoticeListProps {
   hasOlder: boolean
   /** Drawn in place of the library's empty state when no row is in either section. */
   empty?: ReactNode
+  /** Each person's colour by id (the face part's `faceTones` of everyone in the app), so a face here matches the
+   *  same person everywhere else. Without it a face takes the colour of its own id. */
+  tones?: Record<string, number>
   /** The open row's id, in a desktop list beside its detail. */
   selected?: string
   /** `card` on a phone, `pane` in a desktop list pane. Default: `pane` inside the app shell on a desktop, else `card`. */
@@ -67,6 +72,13 @@ export interface NoticeListProps {
   linkAs?: ElementType
   words?: Partial<NoticeListWords>
   className?: string
+}
+
+/** A notice's avatar as a face: the same circle, colour and letters the person has in the rest of the app. */
+function avatarFace(a: NoticeRow['avatar'], tones?: Record<string, number>): ReactNode {
+  const letters = 'initials' in a ? a.initials : undefined
+  const who = a.id ?? a.name ?? letters ?? ('src' in a ? a.src : '')
+  return <Face size={40} tone={tones?.[who]} person={{ id: who, name: a.name ?? letters ?? '', initials: letters, src: 'src' in a ? a.src : undefined }} />
 }
 
 /** A sentence's plain text, read through its markup. */
@@ -93,7 +105,7 @@ function Section({ id, title, rows, markAll, p, w, look }: {
           <Row key={r.id}
             title={r.label ?? textOf(r.sentence)} titleContent={r.sentence}
             second={r.detail} note={r.forYou ? w.forYou : undefined}
-            lead={'src' in r.avatar ? { src: r.avatar.src, alt: r.avatar.alt, badge: r.tileIcon } : { initials: r.avatar.initials, badge: r.tileIcon }}
+            lead={{ face: avatarFace(r.avatar, p.tones), badge: r.tileIcon }}
             end={{ time: r.when }} unread={r.unread} selected={p.selected === r.id}
             href={r.href} linkAs={p.linkAs} onClick={() => p.onOpen(r)} />
         ))}

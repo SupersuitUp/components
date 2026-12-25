@@ -192,3 +192,7 @@ describe('Changed 2026-12-24 (proposed): depth, with the old look as the fallbac
     expect(rule('.ss-empty-action:active')).toMatch(/translateY\(var\(--press-move, 0\)\); box-shadow: var\(--press, none\)/)
   })
 })
+
+it('Changed 2026-12-24 (proposed): with reduced motion the pressed action does not move', () => {
+  expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{[^@]*\.ss-empty-action:active \{ transform: none; \}/)
+})

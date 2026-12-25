@@ -40,9 +40,9 @@ describe.each(looks)('%s', (_name, c) => {
     }
   })
 
-  it('quiet text reads at 4.5 to 1 on the page, on a card and on a filled ground', () => {
+  it('quiet text reads at 4.5 to 1 on the page, on a card, on a filled ground and on a selected row', () => {
     expect(QUIET_TEXT).toBe(4.5)
-    for (const ground of ['--background', '--card', '--muted']) {
+    for (const ground of ['--background', '--card', '--muted', '--secondary']) {
       expect(contrast(v['--muted-foreground'], v[ground]), `quiet text on ${ground}`).toBeGreaterThanOrEqual(4.5)
       expect(contrast(v['--placeholder'], v[ground]), `a placeholder on ${ground}`).toBeGreaterThanOrEqual(4.5)
     }
@@ -72,6 +72,16 @@ describe.each(looks)('%s', (_name, c) => {
     }
   })
 
+  it('an accent icon reads at 3 to 1 on its own ground', () => {
+    expect(contrast(v['--accent-ink'], v['--icon-ground'])).toBeGreaterThanOrEqual(3)
+  })
+
+  it('the off switch can be seen: its track reads at 3 to 1 against the card, and the white thumb at 3 to 1 on the track', () => {
+    expect(v['--track-off']).toMatch(HEX)
+    expect(contrast(v['--track-off'], v['--card']), 'track on card').toBeGreaterThanOrEqual(3)
+    expect(contrast('#FFFFFF', v['--track-off']), 'thumb on track').toBeGreaterThanOrEqual(3)
+  })
+
   it('a warning in the danger colour reads at 4.5 to 1 on the page and on a card', () => {
     for (const ground of ['--background', '--card']) expect(contrast(v['--destructive'], v[ground]), ground).toBeGreaterThanOrEqual(4.5)
   })
@@ -81,13 +91,6 @@ describe.each(looks)('%s', (_name, c) => {
     for (const role of ['--sheen-surface', '--sheen-primary', '--sheen-accent', '--sheen-quiet']) expect(String(v[role]), role).toMatch(/^linear-gradient\(/)
     expect(v['--press-move']).toBe('2px')
   })
-})
-
-// KNOWN GAP, reported 2026-12-24 and not fixed here because the fix moves a colour: quiet text is not checked against
-// the selected row's ground. In the fern app by day a selected row's second line reads at 4.34 to 1. `it.fails` passes
-// while the gap stands and goes red once it is closed.
-it.fails('KNOWN GAP: quiet text reads at 4.5 to 1 on a selected row in every sample app', () => {
-  for (const [name, c] of looks) expect(contrast(vars(c)['--muted-foreground'], vars(c)['--secondary']), name).toBeGreaterThanOrEqual(4.5)
 })
 
 describe.each(Object.entries(apps))('the night of %s', (_id, c) => {
@@ -182,20 +185,39 @@ describe('appTheme, the stylesheet', () => {
     expect(appTheme(nightOf(apps.rose), { night: false })).toMatch(/color-scheme:dark\}$/)
   })
 
-  it('fonts stay the app\'s own unless given; roles the app sets win, by day and by night', () => {
-    expect(read(day, '--font-display')).toBe('inherit')
-    expect(read(day, '--font-text')).toBe('inherit')
-    const own = appTheme(apps.fern, { display: 'Georgia, serif', displayWeight: 400, roles: { '--ring': '#123456' } })
-    expect(own.match(/--ring:#123456/g)).toHaveLength(3)
-    expect(own.match(/--font-display:Georgia, serif/g)).toHaveLength(3)
+  it('a font variable is written only when the app passes its own family, and never as `inherit`', () => {
+    // `inherit` on a custom property at :root is not a font: every part would fall back to the library's own type.
+    const none = appTheme(apps.fern)
+    expect(none).not.toContain('--font-display')
+    expect(none).not.toContain('--font-text')
+    expect(none).not.toMatch(/--font-[a-z]+:inherit/)
+    const own = appTheme(apps.fern, { display: 'ui-serif, Georgia, serif', text: '"Geist", system-ui, sans-serif', displayWeight: 400 })
+    expect(own.match(/--font-display:ui-serif, Georgia, serif/g)).toHaveLength(3)
+    expect(own.match(/--font-text:"Geist", system-ui, sans-serif/g)).toHaveLength(3)
     expect(own.match(/--display-weight:400/g)).toHaveLength(3)
+    const textOnly = appThemeVars(apps.fern, { text: 'system-ui' })
+    expect(textOnly['--font-text']).toBe('system-ui')
+    expect('--font-display' in textOnly).toBe(false)
   })
 
-  it('depth 0 lays the sheens flat and stops the press from moving', () => {
-    const flat = appThemeVars(apps.fern, { depth: 0 })
+  it('roles the app sets win, by day and by night', () => {
+    expect(appTheme(apps.fern, { roles: { '--ring': '#123456' } }).match(/--ring:#123456/g)).toHaveLength(3)
+  })
+
+  it.each([['by day', apps.fern], ['by night', nightOf(apps.fern)]] as [string, AppColors][])('depth 0 is truly flat %s: no sheen, no ledge, no shadow, and a hairline where a thing was raised', (_when, c) => {
+    const flat = appThemeVars(c, { depth: 0 }) as Record<string, string>
+    const edge = `0 0 0 1px ${flat['--border']}`
     for (const role of ['--sheen-surface', '--sheen-primary', '--sheen-accent', '--sheen-quiet']) expect(flat[role], role).toBe('none')
     expect(flat['--press-move']).toBe('0px')
-    expect(flat['--background']).toBe(vars(apps.fern)['--background'])
+    for (const role of ['--elev-1', '--elev-2', '--elev-3', '--btn-quiet', '--press']) expect(flat[role], role).toBe(edge)
+    expect(flat['--well']).toBe(`inset ${edge}`)
+    for (const role of ['--btn-primary', '--btn-accent']) expect(flat[role], role).toBe('none')
+    expect(flat['--background']).toBe(vars(c)['--background'])
+  })
+
+  it('half depth has half the ledge', () => {
+    expect(String(appThemeVars(apps.fern, { depth: 0.5 })['--btn-quiet'])).toMatch(/, 0 1px 0 #/)
+    expect(String(appThemeVars(apps.fern)['--btn-quiet'])).toMatch(/, 0 2px 0 #/)
   })
 
   it('a colour that is not #rrggbb is refused in words a person can act on', () => {

@@ -72,6 +72,11 @@ describe('a paper slip', () => {
     expect(container.querySelector('.ss-print-words')?.textContent).toBe('A voice note')
   })
 
+  it('those words can be replaced', () => {
+    const { container } = render(<Prints prints={[{ id: 'v', by: teo }]} words={{ voiceNote: 'Eine Sprachnachricht' }} />)
+    expect(container.querySelector('.ss-print-words')?.textContent).toBe('Eine Sprachnachricht')
+  })
+
   it('a mark, such as a play sign, is drawn over the picture', () => {
     const { container } = render(<Prints prints={[{ ...photo('a'), mark: <svg data-testid="play" /> }]} />)
     expect(container.querySelector('.ss-print-face .ss-print-mark svg')).not.toBeNull()

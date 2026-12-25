@@ -50,9 +50,10 @@ What someone you love just shared is the one bold thing on a home. It arrives as
 
 | Prop | What it does |
 | --- | --- |
-| `prints` | Newest first. Each has `id`, `by` (the person), and `src` or `words`; it may carry `tone` and `mark`. |
+| `prints` | Newest first. Each has `id`, `by` (the person), and `src` or `words`; it may carry `tone` (the person's colour from `faceTones` of everyone, so the corner face matches the home) and `mark`. |
 | `size` | Pixels across one print. |
 | `label` | What the stack is, for a screen reader. |
+| `words` | `voiceNote`: what a slip says when it has no words of its own. Default "A voice note". |
 | `className` | The app's own class. |
 
 ## Theme roles used
@@ -69,5 +70,3 @@ What someone you love just shared is the one bold thing on a home. It arrives as
 ## Open questions for the maintainer
 
 1. **A long slip shows part of a sixth line** under the ellipsis (see the picture, "mine"). Recommended: clip the words at the fifth line.
-2. **"A voice note" is fixed in English.** Recommended: a `words` prop.
-3. **The face on the corner** uses the person's own colour unless the print carries `tone`. See the face spec, open question 2.

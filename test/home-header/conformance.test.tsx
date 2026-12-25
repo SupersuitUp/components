@@ -40,6 +40,8 @@ describe('the name and the line', () => {
     expect(rule('.ss-home-name[data-size="medium"]')).toMatch(/font-size: 30px/)
     expect(rule('.ss-home-name[data-size="small"]')).toMatch(/font-size: 25px/)
     expect(rule('.ss-home-name')).toMatch(/overflow-wrap: break-word/)
+    // Balanced lines split "A Made-up Family" at its hyphen, so the name wraps the plain way.
+    expect(rule('.ss-home-name')).not.toMatch(/text-wrap/)
   })
 
   it('the name takes the room, and the buttons never shrink', () => {

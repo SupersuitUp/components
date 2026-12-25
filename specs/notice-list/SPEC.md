@@ -116,3 +116,5 @@ Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. T
 - **Section headings ("Today", "Earlier") are 15 px semibold in sentence case, were 12 px capitals.** The colour stays `muted-foreground`. This shows with or without depth.
 - The list's rows take the [row](../row/SPEC.md)'s depth, recorded there.
 - Test: `test/notice-list/conformance.test.tsx`, "Changed 2026-12-24".
+- **A notice's avatar is the person's [face](../face/SPEC.md), was one dark circle for everyone.** The same 40 px circle, with the initials or the photo, in the person's own colour. The colour comes from `avatar.id` when the notice has one, else from `avatar.name`, else from the initials. Hand the list `tones` (the face's `faceTones` of everyone in the app) and a person has the colour they have in the rest of the app. A photo that fails to load gives way to the initials. The tile badge stays at the bottom right.
+- **An app must import `face/styles.css`** beside `row/styles.css` and `notice-list/styles.css`. Without it the avatar has no circle.

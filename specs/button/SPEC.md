@@ -34,7 +34,7 @@ Every app drew its own buttons, each with its own height, corner and pressed loo
 | 10 | With a count | The count pill after the words. A count of 0 draws nothing. |
 | 11 | Wide | The full width of its container. |
 
-With no depth set in the theme, every look draws flat: `second` with a hairline, `main` and `accent` as plain fills.
+With no depth set in the theme, every look draws flat: `second` with a hairline, `main` and `accent` as plain fills. `appTheme` with `depth: 0` draws the same: no sheen, no shadow, no ledge under the button, and no move when pressed.
 
 ## Sizes
 
@@ -68,7 +68,7 @@ No size is shorter than 44 px. Long words wrap inside the button; they are never
 | `size` | `small`, `medium` (default) or `large`. |
 | `wide` | Fill the container. |
 | `icon` | Drawn before the words. |
-| `count` | A number drawn after the words. |
+| `count` | A number drawn after the words, and read after them with a comma: "See what is new, 3". None is drawn for 0. |
 | `busy`, `busyWords` | Doing it now, and what to say while it does. |
 | `href`, `linkAs` | Make it a link, and the app's own link component. |
 | any button attribute | `onClick`, `type`, `disabled`, `aria-label` and the rest pass through. |
@@ -88,5 +88,4 @@ No size is shorter than 44 px. Long words wrap inside the button; they are never
 
 ## Open questions for the maintainer
 
-1. **How a count is read.** The count is joined to the words with no space in the markup, so "Room 2" with a count of 3 may be read as "Room 23". Recommended: read it as its own words, as the row does ("3 waiting"), with a `words` prop.
-2. **One `main` per screen** is a rule for the app, not a check in the part. Recommended: keep it a rule.
+1. **One `main` per screen** is a rule for the app, not a check in the part. Recommended: keep it a rule.

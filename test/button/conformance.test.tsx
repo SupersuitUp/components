@@ -28,11 +28,16 @@ describe('what is read aloud', () => {
     expect(container.querySelector('.ss-btn-icon')?.getAttribute('aria-hidden')).toBe('true')
   })
 
-  it('a count is drawn after the words and read with them; none is drawn for 0', () => {
+  it('a count is drawn after the words and read after them, with a comma between; none is drawn for 0', () => {
     const { container, rerender } = render(<Button look="accent" count={3}>See what is new</Button>)
-    expect(container.querySelector('.ss-btn-count')?.textContent).toBe('3')
-    expect(screen.getByRole('button').textContent).toBe('See what is new3')
-    expect(screen.getByRole('button', { name: /See what is new\s*3/ })).toBeTruthy()
+    const drawn = container.querySelector('.ss-btn-count') as HTMLElement
+    expect(drawn.textContent).toBe('3')
+    expect(drawn.getAttribute('aria-hidden'), 'the drawn number is not read a second time').toBe('true')
+    expect(screen.getByRole('button')).toHaveAccessibleName('See what is new, 3')
+    expect(rule('.ss-btn-said')).toMatch(/position: absolute; width: 1px; height: 1px/)
+    rerender(<Button look="accent" count={3}>Room 2</Button>)
+    expect(screen.getByRole('button'), 'never "Room 23"').toHaveAccessibleName('Room 2, 3')
+    rerender(<Button look="accent" count={3}>See what is new</Button>)
     rerender(<Button look="accent" count={0}>See what is new</Button>)
     expect(container.querySelector('.ss-btn-count')).toBeNull()
     expect(screen.getByRole('button')).toHaveAccessibleName('See what is new')

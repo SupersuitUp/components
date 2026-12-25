@@ -67,7 +67,7 @@ All can be replaced with `words`.
 
 ## How an app adds it
 
-1. Put `appTheme(colours)` in the first `<style>` in `<head>`.
+1. Put `appTheme(colours)` in the first `<style>` in `<head>`. To keep the app's own type, pass its font families: `appTheme(colours, { text: GeistSans.style.fontFamily, display: 'ui-serif, Georgia, serif' })`. `--font-text` and `--font-display` are written only when given. Without them the parts draw in the library's own faces.
 2. Put `APPEARANCE_SCRIPT` in a `<script>` in `<head>`.
 3. Put `suppressHydrationWarning` on `<html>`, which the script marks.
 4. Mount `<AppearanceSync />` once in the layout. It draws nothing.

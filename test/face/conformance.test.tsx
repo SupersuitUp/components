@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { ReactNode } from 'react'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { FACE_TONES, Face, Faces, People, faceTone, faceTones, initialsOf } from '../../src/face/index.js'
 import { contrast } from '../../src/theme/color.js'
@@ -44,32 +44,29 @@ describe('a colour that is theirs', () => {
     expect(new Set(Object.values(faceTones(family.map((p) => p.id)))).size).toBe(5)
   })
 
-  it('a group\'s colours do not depend on the order of the list, or on a name written twice', () => {
-    const a = faceTones(['mum', 'teo', 'june', 'sol', 'ike'])
-    expect(faceTones(['ike', 'sol', 'june', 'teo', 'mum'])).toEqual(a)
-    expect(faceTones(['sol', 'mum', 'ike', 'mum', 'teo', 'june', 'sol'])).toEqual(a)
+  it('colours are given in the order handed in, which is the order people joined; a name written twice counts once', () => {
+    expect(faceTones(['mum', 'teo', 'june', 'sol', 'ike'])).toEqual({ mum: 1, teo: 0, june: 6, sol: 2, ike: 7 })
+    expect(faceTones(['mum', 'teo', 'mum', 'june', 'teo', 'sol', 'ike'])).toEqual(faceTones(['mum', 'teo', 'june', 'sol', 'ike']))
   })
 
-  it('in a group, everyone whose colour nobody else has keeps their own', () => {
-    expect(faceTones(['mum', 'june'])).toEqual({ mum: faceTone('mum'), june: faceTone('june') })
+  it('whoever joined first keeps their own colour; the one who joins later is the one who moves', () => {
+    expect(faceTones(['teo', 'sol'])).toEqual({ teo: faceTone('teo'), sol: 1 })
+    expect(faceTones(['sol', 'teo'])).toEqual({ sol: faceTone('sol'), teo: 1 })
     expect(faceTones(['mum', 'teo', 'june'])).toEqual({ mum: 1, teo: 0, june: 6 })
   })
 
-  it('nobody\'s colour changes when someone joins whose own colour is free', () => {
-    const before = faceTones(['mum', 'sol', 'june'])
-    const joiner = ids(40, 3).find((id) => !Object.values(before).includes(faceTone(id))) as string
-    const after = faceTones(['mum', 'sol', 'june', joiner])
-    for (const id of ['mum', 'sol', 'june']) expect(after[id], id).toBe(before[id])
-    expect(after[joiner]).toBe(faceTone(joiner))
-  })
-
-  // KNOWN DEFECT, reported 2026-12-24 and not fixed here because the fix changes who gets which colour: when a person
-  // joins whose own colour matches someone's and whose id sorts first, the person already there is moved. June is 6;
-  // Ike joins, takes 6, and June becomes 7. `it.fails` passes while the defect stands and goes red once it is fixed.
-  it.fails('KNOWN DEFECT: nobody\'s colour changes when someone joins whose own colour is taken', () => {
+  it('nobody\'s colour changes when someone joins, whatever the joiner\'s own colour', () => {
     const before = faceTones(['mum', 'teo', 'june', 'sol'])
     const after = faceTones(['mum', 'teo', 'june', 'sol', 'ike'])
+    expect(faceTone('ike'), 'Ike\'s own colour is Aunt June\'s').toBe(faceTone('june'))
     for (const id of ['mum', 'teo', 'june', 'sol']) expect(after[id], id).toBe(before[id])
+    for (let seed = 1; seed <= 200; seed++) {
+      const group = ids(8, seed)
+      for (let n = 1; n < 8; n++) {
+        const was = faceTones(group.slice(0, n)), now = faceTones(group.slice(0, n + 1))
+        for (const id of group.slice(0, n)) expect(now[id], `seed ${seed}, ${n} people`).toBe(was[id])
+      }
+    }
   })
 
   it('past eight people colours repeat, and nothing breaks', () => {
@@ -127,6 +124,20 @@ describe('one face', () => {
     expect(rule('.ss-face-clip')).toMatch(/overflow: hidden; border-radius: 50%/)
   })
 
+  it('initials the app already has are drawn as given, in place of the ones worked out from the name', () => {
+    const { container, rerender } = render(<Face person={{ id: 'ana', name: 'Ana Maria Lopez', initials: 'AN' }} />)
+    expect(container.querySelector('.ss-face-clip')?.textContent).toBe('AN')
+    rerender(<Face person={{ id: 'ana', name: 'Ana Maria Lopez', initials: 'AN' }} short />)
+    expect(container.querySelector('.ss-face-clip')?.textContent).toBe('A')
+  })
+
+  it('a photo that fails to load gives way to the initials', () => {
+    const { container } = render(<Face person={{ ...teo, src: '/gone.jpg' }} />)
+    fireEvent.error(container.querySelector('.ss-face img') as HTMLImageElement)
+    expect(container.querySelector('.ss-face img')).toBeNull()
+    expect(container.querySelector('.ss-face-clip')?.textContent).toBe('T')
+  })
+
   it('size, one letter, a ring for something new, and a badge', () => {
     const { container } = render(<Face person={june} size={72} short fresh badge={<svg data-testid="b" />} />)
     const face = container.querySelector('.ss-face') as HTMLElement
@@ -168,6 +179,16 @@ describe('a few faces, overlapped', () => {
     expect(container.querySelector('.ss-face[data-rest]')).toBeNull()
     rerender(<Faces label="In it" people={family} max={2} />)
     expect(screen.getByRole('img')).toHaveAccessibleName('In it Mum and 4 more')
+  })
+
+  it('its words can be replaced', () => {
+    const words = { and: 'und', more: (n: number) => `${n} weitere`, nobody: 'noch niemand' }
+    const { rerender } = render(<Faces label="Gesehen von" people={family} words={words} />)
+    expect(screen.getByRole('img')).toHaveAccessibleName('Gesehen von Mum, Teo, Aunt June und 2 weitere')
+    rerender(<Faces label="Gesehen von" people={[mum, teo]} words={words} />)
+    expect(screen.getByRole('img')).toHaveAccessibleName('Gesehen von Mum und Teo')
+    rerender(<Faces label="Gesehen von" people={[]} words={words} />)
+    expect(screen.getByRole('img')).toHaveAccessibleName('Gesehen von noch niemand')
   })
 
   it('handed everyone in the app, a person has the colour they have at the top of the home', () => {
@@ -215,6 +236,17 @@ describe('the people, at the top of the home', () => {
     const { container } = render(<People people={family} />)
     const tones = [...container.querySelectorAll('.ss-face')].map((f) => (f as HTMLElement).dataset.tone)
     expect(new Set(tones).size).toBe(5)
+  })
+
+  it('a home may put the freshest person first: handed everyone in the order they joined, nobody is recoloured', () => {
+    const joined = family.map((p) => p.id)
+    const tone = (c: HTMLElement, name: string) => (within(c).getByText(name).closest('li')?.querySelector('.ss-face') as HTMLElement).dataset.tone
+    const a = render(<People people={family} everyone={joined} />)
+    const was = Object.fromEntries(family.map((p) => [p.name, tone(a.container, p.name)]))
+    a.unmount()
+    const b = render(<People people={[sol, ike, teo, june, mum]} everyone={joined} />)
+    for (const p of family) expect(tone(b.container, p.name), p.name).toBe(was[p.name])
+    expect(was.Sol).toBe(String(faceTones(joined).sol))
   })
 
   it('the end item, such as an invite, is a link with its own words', () => {

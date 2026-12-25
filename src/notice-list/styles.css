@@ -1,5 +1,6 @@
 /* @supersuit/components/notice-list: the headings, Mark all read and Show older around the rows (spec approved
- * 2026-12-06). The rows themselves are the row's (row/styles.css), and the empty state is empty-state/styles.css.
+ * 2026-12-06). The rows themselves are the row's (row/styles.css), each avatar is a face (face/styles.css, since
+ * 2026-12-24), and the empty state is empty-state/styles.css.
  *
  * Every colour is a theme role (--muted-foreground, --accent-ink, --ring), as a compiled brand theme names them. With
  * no theme, the Maison Dawn values are the fallbacks. On a phone each section is a card list 16 px from the edges; in a

@@ -415,9 +415,11 @@ export default function Layout({ children }) {
 Then put `<AppearanceChoice />` (with `appearance/styles.css` and `choice-chips/styles.css`) on the Settings page. It offers System, Light and Dark, and keeps the choice on the device.
 
 - **With the style tag alone** the app already follows the device's light or dark mode. The script, `suppressHydrationWarning` and `<AppearanceSync />` add a person's own choice with no flash.
-- **Options:** `night` (the app's own night colours, all or some, or `false` for no night), `depth` (0 to 1), `display`, `text` and `displayWeight` (the fonts), and `roles` (any role the app sets itself).
-- **What it promises**, measured in `test/theme/app.test.ts` for five sample apps by day and by night: quiet text reads at 4.5 to 1 on the page, on a card and on a filled ground; the words on every filled button read at 4.5 to 1; the accent used as text reads at 4.5 to 1.
+- **Options:** `night` (the app's own night colours, all or some, or `false` for no night), `depth` (0 is truly flat, 1 is the full depth), `display`, `text` and `displayWeight` (the fonts), and `roles` (any role the app sets itself).
+- **Fonts.** To keep the app's own type, pass its families: `appTheme(colours, { text: GeistSans.style.fontFamily, display: 'ui-serif, Georgia, serif' })`. `--font-text` and `--font-display` are written only when given; without them the parts draw in the library's own faces.
+- **What it promises**, measured in `test/theme/app.test.ts` for five sample apps by day and by night: quiet text reads at 4.5 to 1 on the page, on a card, on a filled ground and on a selected row; an accent icon reads at 3 to 1 on its ground; a switch that is off reads at 3 to 1 against the card; the words on every filled button read at 4.5 to 1; the accent used as text reads at 4.5 to 1.
 - **The depth shows only when a theme sets it.** Every part falls back to a flat look with a hairline when the depth variables are absent.
+- **One face for one person.** Work out `faceTones(ids)` once, with everyone in the order they joined. Hand `everyone` to `People` and `Faces`, and each person's `tone` to a lone `Face`, a print, a row's `face` lead and the notice list (`tones`).
 - **See it:** `npx vite demo/app-look` draws the new parts in five sample apps, by day and by night.
 
 The eight parts that came with it (button, card, disclosure, face, home header, prints, switch row, appearance) each have a spec marked proposed, waiting for the maintainer's yes.

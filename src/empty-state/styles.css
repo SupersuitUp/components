@@ -58,4 +58,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ss-status-spin { animation-duration: 2.4s; }
+  .ss-empty-action:active { transform: none; }
 }

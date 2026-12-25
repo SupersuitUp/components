@@ -77,13 +77,35 @@ The eight new specs and the changes to the older parts are proposed and wait for
 - **home-header:** an action marked `external` now opens in a new tab as a plain link, as it does in the page header.
 - **app-shell:** `ShellBody` was written but not exported, so an app could not import it. It is exported now.
 
+**Decided by the maintainer on 2026-12-24, after the first pass**
+
+- **theme, fonts:** `appTheme` wrote `--font-display: inherit` and `--font-text: inherit`. On a variable that does not
+  mean "the page's font": it made the variable empty, and every part fell back to the library's own faces. Each is now
+  written only when the app passes `display` or `text`. **An app that wants its own type passes its families**, such as
+  `text: GeistSans.style.fontFamily`.
+- **face:** `faceTones` gives colours in the order handed in, and no longer sorts. **Hand in everyone in the order they
+  joined**, and nobody's colour changes when someone joins. `People` takes `everyone`, as `Faces` does, so a home that
+  draws the freshest person first does not recolour anyone. A photo that fails to load gives way to the initials.
+  `person.initials` draws letters the app already has. `Faces` takes `words` (`and`, `more`, `nobody`).
+- **row:** a `{ face }` lead draws an app's `<Face>` at 40 px, with the badge at its bottom right.
+- **notice-list:** each avatar is the person's `Face`, in their own colour, where every avatar was the same dark
+  circle. `avatar` may carry `id` and `name`; the list takes `tones`. **An app must now import `face/styles.css` with
+  the notice list.**
+- **prints:** `words.voiceNote` replaces "A voice note".
+- **button:** a count is read after the words with a comma ("See what is new, 3"), never joined to the last word.
+- **switch-row, theme:** the off track reads a new role, `--track-off`, then `--input`. `appTheme` sets it at 3 to 1 or
+  better against the card, with the white thumb at 3 to 1 or better on it, by day and by night.
+- **theme:** quiet text also reads at 4.5 to 1 on a selected row (`--secondary`); in one sample app it was 4.34. An
+  accent icon reads at 3 to 1 on its ground; in one sample app it was 2.83. `depth: 0` is truly flat: no sheen, no
+  shadow, no ledge under a button, and a hairline where a card or a quiet button was raised.
+- **empty-state, push-opt-in:** with reduced motion a pressed button does not move.
+- **home-header:** the name no longer balances its lines, which split "A Made-up Family" at its hyphen. The bell is
+  last here and first in the page header, on purpose; the spec says so.
+
 **Known, not fixed here** (each is an open question in its spec)
 
-- **face:** a person's colour can move when someone joins whose own colour matches theirs. A lone `Face` and the face
-  on a stack of prints may differ from the same person in `People`, unless the app hands them a `tone`.
-- **theme:** quiet text is not checked against a selected row's ground; in one sample app it reads at 4.34 to 1 there.
-- **switch-row:** by day the off switch is faint against the card (about 1.8 to 1).
-- **button:** a count is read joined to the last word.
+- **switch-row:** by night the white thumb on the on track reads at 2.2 to 2.4 to 1.
+- **prints:** a long slip shows part of a sixth line under the ellipsis.
 
 ## 0.8.3 (2026-12-18)
 

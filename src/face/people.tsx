@@ -13,6 +13,9 @@ export interface PeopleWords { list: string; fresh: (n: number) => string }
 export const defaultPeopleWords: PeopleWords = { list: 'People', fresh: (n) => `${n} new` }
 export interface PeopleProps {
   people: PeoplePerson[]
+  /** Everyone in the app, in the order they joined. A home often draws the freshest person first: with this, that
+   *  order does not recolour anyone. Without it the colours follow the order of `people`. */
+  everyone?: readonly string[]
   size?: number
   /** After the last face, such as an invite. */
   end?: { label: string; href: string; icon: ReactNode }
@@ -21,10 +24,10 @@ export interface PeopleProps {
   className?: string
 }
 
-export function People({ people, size = 60, end, linkAs, words, className }: PeopleProps) {
+export function People({ people, everyone, size = 60, end, linkAs, words, className }: PeopleProps) {
   const w = { ...defaultPeopleWords, ...words }
   const Link = linkAs ?? 'a'
-  const tones = faceTones(people.map((p) => p.id))
+  const tones = faceTones(everyone ?? people.map((p) => p.id))
   return (
     <ul className={['ss-people', className].filter(Boolean).join(' ')} aria-label={w.list}>
       {people.map((p) => {

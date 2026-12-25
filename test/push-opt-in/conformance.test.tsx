@@ -84,3 +84,7 @@ describe('Changed 2026-12-24 (proposed): a raised card and a raised button', () 
     expect(rule('.ss-optin-btn[data-quiet]')).toMatch(/box-shadow: none/)
   })
 })
+
+it('Changed 2026-12-24 (proposed): with reduced motion a pressed button does not move', () => {
+  expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{[^@]*\.ss-optin-btn:active \{ transform: none; \}/)
+})

@@ -66,6 +66,8 @@ Settings pages drew their own switches, some of them 24 px targets beside a labe
 
 `card`, `foreground`, `muted-foreground`, `muted`, `border`, `input`, `accent-fill`, `primary`, `destructive`, `ring`. Depth: `elev-1`, `sheen-surface`.
 
+The off track reads `track-off`, then `input`. `appTheme` works `track-off` out so the off switch can be seen: the track reads at 3 to 1 or better against the card, and the white thumb at 3 to 1 or better on the track, by day and by night (`test/theme/app.test.ts`).
+
 ## What it does not do
 
 - It does not save. The app saves and reports with `status`.
@@ -75,5 +77,4 @@ Settings pages drew their own switches, some of them 24 px targets beside a labe
 
 ## Open questions for the maintainer
 
-1. **The off switch is faint by day.** In the five sample apps the off track reads at about 1.8 to 1 against the card, and the white thumb at about 1.8 to 1 against the track. A shape that must be seen wants 3 to 1. Recommended: a darker off track, or a hairline round the thumb.
-2. **The thumb on the on track by night** reads at 2.2 to 2.4 to 1, because the night accent is light. Recommended: a dark thumb by night.
+1. **The thumb on the on track by night** reads at 2.2 to 2.4 to 1, because the night accent is light. Recommended: a dark thumb by night.

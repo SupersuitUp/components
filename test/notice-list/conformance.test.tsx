@@ -9,6 +9,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { NoticeList, textOf, type NoticeRow } from '../../src/notice-list/index.js'
 import { ShellContext } from '../../src/page-header/index.js'
+import { People, faceTone, faceTones } from '../../src/face/index.js'
 
 const css = readFileSync(resolve(__dirname, '../../src/notice-list/styles.css'), 'utf8')
 const rule = (sel: string) => { const i = css.indexOf(`${sel} {`); expect(i, `${sel} is in styles.css`).toBeGreaterThan(-1); return css.slice(i, css.indexOf('}', i)) }
@@ -157,5 +158,58 @@ describe('Changed 2026-12-24 (proposed): sentence-case headings', () => {
   it('"Today" and "Earlier" are 15 px semibold in sentence case, not small capitals', () => {
     expect(rule('.ss-notices-head')).toMatch(/font-size: 15px; font-weight: 600; color: var\(--muted-foreground\b/)
     expect(rule('.ss-notices-head')).not.toMatch(/text-transform|letter-spacing/)
+  })
+})
+
+describe('Changed 2026-12-24 (proposed): a notice\'s avatar is the person\'s face', () => {
+  const faceOf = (c: HTMLElement, i = 0) => c.querySelectorAll('.ss-row .ss-face')[i] as HTMLElement
+  const row = (avatar: NoticeRow['avatar'], id = 'n1'): NoticeRow => ({ id, avatar, sentence: 'Teo replied', when: '1h', unread: false })
+
+  it('it is drawn as a face at 40 px, in the row\'s face lead, with the initials the app gave', () => {
+    const { container } = render(<NoticeList {...base} groups={{ today: [ana], earlier: [] }} />)
+    const lead = container.querySelector('.ss-row-lead') as HTMLElement
+    expect(lead.dataset.lead).toBe('face')
+    expect(faceOf(container).style.getPropertyValue('--ss-face')).toBe('40px')
+    expect(faceOf(container).textContent).toBe('AN')
+  })
+
+  it('the colour comes from the actor\'s id when the notice has one', () => {
+    const { container } = render(<NoticeList {...base} groups={{ today: [row({ initials: 'TE', id: 'teo', name: 'Teo' }), row({ initials: 'MU', id: 'mum', name: 'Mum' }, 'n2')], earlier: [] }} />)
+    expect(faceOf(container, 0).dataset.tone).toBe(String(faceTone('teo')))
+    expect(faceOf(container, 1).dataset.tone).toBe(String(faceTone('mum')))
+    expect(faceOf(container, 0).dataset.tone, 'two people are no longer one black circle').not.toBe(faceOf(container, 1).dataset.tone)
+  })
+
+  it('with no id it comes from the name, and with no name from the initials', () => {
+    const { container } = render(<NoticeList {...base} groups={{ today: [row({ initials: 'AJ', name: 'Aunt June' }), row({ initials: 'SO' }, 'n2')], earlier: [] }} />)
+    expect(faceOf(container, 0).dataset.tone).toBe(String(faceTone('Aunt June')))
+    expect(faceOf(container, 0).textContent).toBe('AJ')
+    expect(faceOf(container, 1).dataset.tone).toBe(String(faceTone('SO')))
+  })
+
+  it('handed the app\'s tones, a person has the colour they have at the top of the home', () => {
+    const everyone = ['mum', 'teo', 'june', 'sol', 'ike']
+    const tones = faceTones(everyone)
+    expect(tones.sol, 'Sol is one whose group colour is not his own').not.toBe(faceTone('sol'))
+    const home = render(<People people={everyone.map((id) => ({ id, name: id }))} />)
+    const atHome = (home.container.querySelectorAll('.ss-face')[3] as HTMLElement).dataset.tone
+    home.unmount()
+    const { container } = render(<NoticeList {...base} tones={tones} groups={{ today: [row({ initials: 'SO', id: 'sol', name: 'Sol' })], earlier: [] }} />)
+    expect(faceOf(container).dataset.tone).toBe(atHome)
+  })
+
+  it('a photo is drawn in the face too, and the tile badge stays at the bottom right, outside it', () => {
+    const { container } = render(<NoticeList {...base} groups={{ today: [{ ...old, tileIcon: <svg data-testid="heart" /> }], earlier: [] }} />)
+    const lead = container.querySelector('.ss-row-lead') as HTMLElement
+    expect(lead.querySelector('.ss-face img')?.getAttribute('src')).toBe('/ana.jpg')
+    const badge = lead.querySelector('.ss-row-lead-badge') as HTMLElement
+    expect(within(badge).getByTestId('heart')).toBeTruthy()
+    expect(lead.querySelector('.ss-face')?.contains(badge)).toBe(false)
+  })
+
+  it('the face is decoration: the row is still named by its sentence', () => {
+    render(<NoticeList {...base} groups={{ today: [row({ initials: 'TE', id: 'teo', name: 'Teo' })], earlier: [] }} />)
+    expect(screen.getByRole('button')).toHaveAccessibleName('Teo replied, 1h')
+    expect(screen.queryByRole('img')).toBeNull()
   })
 })
