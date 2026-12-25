@@ -331,7 +331,7 @@ describe('Changed 2026-12-24 (proposed): a wide page, the page body, one gutter,
     expect(desktopBlock()).not.toMatch(/\.ss-shell-page \{[^}]*margin: 0 auto/)
     expect(desktopBlock()).toMatch(/\.ss-shell-page > \.ss-ph \{ width: min\(78rem, calc\(100vw - 240px\)\); \}/)
     // A page that is only an empty state shows it in the middle of the window, not of the prose column.
-    expect(desktopBlock()).toMatch(/\.ss-shell-page:has\(> \.ss-ph \+ \.ss-empty:last-child\)[^{]*\{ max-width: 78rem; \}/)
+    expect(desktopBlock()).toMatch(/\.ss-shell-page:has\(\[data-empty-page\]\),\s*\.ss-shell-page:has\(> \.ss-ph \+ \.ss-empty:last-child\)[^{]*\{ max-width: 78rem; \}/)
     expect(desktopBlock()).toMatch(/\.ss-shell-main \{[^}]*overflow-x: hidden/) // a scrollbar that takes room is not in 100vw
   })
 

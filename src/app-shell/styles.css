@@ -120,6 +120,7 @@ body:has(.ss-backdrop) .ss-shell { background: transparent; }
   .ss-shell[data-wide] .ss-shell-page { max-width: 78rem; }
   /* A page with nothing on it but an empty state (under its header, in up to two wrappers) puts it in the middle of the
    * window. In the middle of the 52rem column it hung left of everything (2026-12-25). */
+  .ss-shell-page:has([data-empty-page]),
   .ss-shell-page:has(> .ss-ph + .ss-empty:last-child),
   .ss-shell-page:has(> .ss-ph + :last-child > .ss-empty:only-child),
   .ss-shell-page:has(> .ss-ph + :last-child > :only-child > .ss-empty:only-child) { max-width: 78rem; }
