@@ -184,11 +184,12 @@ export function PageHeader(p: PageHeaderProps) {
     </span>
   )
   const cls = ['ss-ph', p.className].filter(Boolean).join(' ')
+  const rule = (attr: string) => (p.ruleWidth ? { [attr]: '', style: { '--ss-ph-rule-width': p.ruleWidth } as CSSProperties } : {})
 
   if (desktop) {
     return (
       <header className={cls} data-form="desktop" data-pane={p.pane}
-        {...(p.ruleWidth ? { 'data-rule-width': '', style: { '--ss-ph-rule-width': p.ruleWidth } as CSSProperties } : {})}>
+        {...rule('data-rule-width')}>
         <div className="ss-ph-row">
           {p.deep && p.back && (
             <Link href={p.back.href} className="ss-ph-crumb" aria-label={backName}><ChevronLeft size={18} />{p.back.label ?? w.back}</Link>
@@ -199,8 +200,11 @@ export function PageHeader(p: PageHeaderProps) {
       </header>
     )
   }
+  // The server cannot know the window's width, so inside the shell it always sends this form. `data-in-shell` lets the
+  // stylesheet draw it as the title row from 1024 px, so the first paint on a desktop is already the final one.
   return (
-    <header className={cls} data-form="phone" data-pane={p.pane} data-quiet={p.quietTitle ? '' : undefined}>
+    <header className={cls} data-form="phone" data-pane={p.pane} data-quiet={p.quietTitle ? '' : undefined}
+      {...(shell.inShell ? { 'data-in-shell': '', 'data-deep': p.deep && p.back ? '' : undefined, ...rule('data-desktop-rule') } : {})}>
       <div className="ss-ph-row">
         {p.back
           ? <Link href={p.back.href} className="ss-ph-back" aria-label={backName}><ChevronLeft />{p.back.label ?? w.back}</Link>

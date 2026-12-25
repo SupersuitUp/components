@@ -342,3 +342,29 @@ describe('Changed 2026-12-24 (proposed): one filled button in a desktop title ro
     expect(rule('.ss-ph[data-form="desktop"] .ss-ph-action[data-quiet]')).toMatch(/background: var\(--raised, var\(--card, #FAF7F2\)\); background-image: var\(--sheen-quiet, none\); box-shadow: var\(--btn-quiet, inset 0 0 0 1px var\(--border, #D9CDBB\)\); color: var\(--foreground/)
   })
 })
+
+// Added 2026-12-25 (found on the Continent app: a slow load drew the phone's back row on a desktop, then jumped).
+describe('the first paint on a desktop is already the title row', () => {
+  const media = () => { const i = css.indexOf('@media (min-width: 1024px)'); expect(i, 'a desktop rule in styles.css').toBeGreaterThan(-1); return css.slice(i) }
+  it('the server\'s header says it is in the shell, and what the title row will need', () => {
+    const { container } = render(<Phone><PageHeader title="Lunch" back={{ href: '/expenses', label: 'Expenses' }} deep ruleWidth="608px" actions={[edit, { label: 'Share', icon: <svg />, main: true }]} /></Phone>)
+    const h = container.querySelector('header.ss-ph') as HTMLElement
+    expect(h.dataset.form).toBe('phone')
+    expect(h.dataset.inShell).toBe('')
+    expect(h.dataset.deep).toBe('')
+    expect(h.style.getPropertyValue('--ss-ph-rule-width')).toBe('608px')
+  })
+  it('outside the shell nothing changes: the phone form at every width', () => {
+    const { container } = render(<PageHeader title="Lunch" back={{ href: '/', label: 'Home' }} deep />)
+    const h = container.querySelector('header.ss-ph') as HTMLElement
+    expect(h.dataset.inShell).toBeUndefined()
+    expect(h.dataset.deep).toBeUndefined()
+  })
+  it('from 1024 px the stylesheet draws that header as the title row: one row, the title first, no Back but a crumb', () => {
+    const m = media()
+    const sel = '.ss-ph[data-form="phone"][data-in-shell]'
+    for (const s of [sel, `${sel} .ss-ph-row`, `${sel} .ss-ph-title`, `${sel} .ss-ph-back`, `${sel}[data-deep] .ss-ph-back`, `${sel} .ss-ph-action`]) expect(m, s).toContain(`${s} {`)
+    expect(m).toMatch(/\[data-in-shell\] \.ss-ph-row \{[^}]*display: contents/)
+    expect(m).toMatch(/\[data-in-shell\] \.ss-ph-back \{[^}]*display: none/)
+  })
+})

@@ -92,3 +92,31 @@
   flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px 0 4px; margin-left: -12px;
   color: var(--muted-foreground, #665B4D); font-size: 15px; text-decoration: none;
 }
+
+/* ---------- the first paint on a desktop ----------
+ * The server cannot measure the window, so inside the shell it sends the phone's markup at every width. From 1024 px
+ * that markup is drawn as the title row above until the page is live, so nothing jumps (2026-12-25: a slow load showed
+ * the phone's Back and a title 40 px lower). The sizes are the desktop form's; the test holds the two together. */
+@media (min-width: 1024px) {
+  .ss-ph[data-form="phone"][data-in-shell] { box-sizing: border-box; display: flex; align-items: center; gap: 12px; height: 72px; padding: 0 20px 0 var(--ss-gutter, 32px); border-bottom: 1px solid var(--border, #D9CDBB); }
+  .ss-ph[data-form="phone"][data-in-shell][data-desktop-rule] { border-bottom: 0; background: linear-gradient(var(--border, #D9CDBB), var(--border, #D9CDBB)) bottom center / min(100%, var(--ss-ph-rule-width)) 1px no-repeat; }
+  .ss-ph[data-form="phone"][data-in-shell] .ss-ph-row { display: contents; }
+  .ss-ph[data-form="phone"][data-in-shell] .ss-ph-row > span:empty { display: none; }
+  .ss-ph[data-form="phone"][data-in-shell] .ss-ph-back { display: none; }
+  .ss-ph[data-form="phone"][data-in-shell][data-deep] .ss-ph-back { display: inline-flex; flex: none; order: -2; gap: 0; min-width: 0; padding: 0 10px 0 4px; margin-left: -12px; color: var(--muted-foreground, #665B4D); font-size: 15px; }
+  .ss-ph[data-form="phone"][data-in-shell][data-deep] .ss-ph-back svg { width: 18px; height: 18px; }
+  .ss-ph[data-form="phone"][data-in-shell] .ss-ph-title { order: -1; position: static; flex: 1 1 auto; width: auto; height: auto; min-width: 0; margin: 0; clip: auto; font-size: 32px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ss-ph[data-form="phone"][data-in-shell][data-pane="list"] { padding: 0 12px 0 20px; }
+  .ss-ph[data-form="phone"][data-in-shell][data-pane="list"] .ss-ph-title { font-size: 30px; }
+  .ss-ph[data-form="phone"][data-in-shell][data-pane="detail"] { padding-left: 36px; }
+  .ss-ph[data-form="phone"][data-in-shell][data-pane="detail"] .ss-ph-title { font-size: 28px; }
+  .ss-ph[data-form="phone"][data-in-shell] .ss-ph-action {
+    width: auto; min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 600;
+    background: var(--primary, #22324A); background-image: var(--sheen-primary, none); box-shadow: var(--btn-primary, none); color: var(--primary-foreground, #F3EDE3);
+  }
+  .ss-ph[data-form="phone"][data-in-shell] .ss-ph-action[data-quiet] { background: var(--raised, var(--card, #FAF7F2)); background-image: var(--sheen-quiet, none); box-shadow: var(--btn-quiet, inset 0 0 0 1px var(--border, #D9CDBB)); color: var(--foreground, #2A231B); }
+  .ss-ph[data-form="phone"][data-in-shell] .ss-ph-action svg { width: 18px; height: 18px; }
+  .ss-ph[data-form="phone"][data-in-shell] .ss-ph-action-word { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  .ss-ph[data-form="phone"][data-in-shell][data-pane="list"] .ss-ph-action { width: 44px; padding: 0; }
+  .ss-ph[data-form="phone"][data-in-shell][data-pane="list"] .ss-ph-action-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}

@@ -147,3 +147,14 @@ Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. T
 - **At most one filled button in a desktop title row.** With two or more actions, only the one marked `main` is filled; with none
   marked, all are raised quiet keys. A single action is filled, as before. On a phone nothing changes.
 - Test: `test/page-header/conformance.test.tsx`, "Changed 2026-12-24".
+
+## Changed 2026-12-25
+
+Status of this section: proposed 2026-12-25, waiting for the maintainer's yes. The text above stands.
+
+- **The first paint on a desktop is the title row.** The server cannot measure the window, so inside the app shell it sends
+  the phone's markup at every width. A slow load on a desktop showed the phone's Back row for a moment and then jumped.
+  From 1024 px the stylesheet now draws that markup as the title row, in the same place and at the same size, until the
+  page is live. Outside the app shell nothing changes.
+- Test: `test/page-header/conformance.test.tsx`, "the first paint on a desktop is already the title row". Demo:
+  `demo/page-header/first-paint.html`, each state as first painted and as settled, one above the other.

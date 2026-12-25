@@ -126,6 +126,9 @@ The nine new specs and the changes to the older parts are proposed and wait for 
 
 - **switch-row:** by night the white thumb on the on track reads at 2.2 to 2.4 to 1.
 - **prints:** a long slip shows part of a sixth line under the ellipsis.
+- **Page header: no jump on a desktop.** Inside the app shell the server sends the phone's header at every width, and a slow
+  load showed it on a desktop before the title row replaced it. The stylesheet now draws it as the title row from the
+  first paint. An app changes nothing. A header in the shell carries `data-in-shell` (and `data-deep` for a crumb).
 
 ## 0.8.3 (2026-12-18)
 
