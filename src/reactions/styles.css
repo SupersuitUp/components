@@ -1,0 +1,52 @@
+/* @supersuit/components/reactions: what people gave a thing, and one small way to give one (spec proposed 2026-12-24).
+ *
+ * Every colour is a theme role (--foreground, --muted-foreground, --muted, --popover, --border, --accent-ink, --ring),
+ * with the Maison Dawn values as fallbacks. Nothing has an outline at rest: the emoji are the colour. */
+.ss-react { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; min-height: 32px; font-family: var(--font-text, "DM Sans", system-ui, sans-serif); }
+.ss-react button { margin: 0; border: 0; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.ss-react button:disabled { cursor: default; opacity: 0.5; }
+.ss-react button:focus { outline: none; }
+.ss-react button:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
+
+/* Given: a soft lozenge, 32 px to the eye and 44 px to a finger. */
+.ss-react .ss-react-chip {
+  position: relative; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 32px; min-width: 44px; padding: 0 10px;
+  border-radius: 999px; background: color-mix(in srgb, var(--foreground, #2A231B) 7%, transparent); color: var(--foreground, #2A231B); font-size: 17px; line-height: 1;
+  animation: ss-react-pop 200ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.ss-react .ss-react-chip::after, .ss-react .ss-react-add::after { content: ""; position: absolute; inset: -6px 0; }
+.ss-react .ss-react-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--accent-ink, #2B3B50) 18%, transparent); }
+.ss-react-n { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* The way to give one: a smiley in the quiet colour, hung so its line meets the page's edge. */
+.ss-react .ss-react-add {
+  position: relative; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; min-width: 44px; padding: 0 10px;
+  border-radius: 999px; background: none; color: var(--muted-foreground, #665B4D); font-size: 14px; font-weight: 500;
+}
+.ss-react .ss-react-add:first-child { justify-content: flex-start; margin-left: -10px; }
+.ss-react .ss-react-add[aria-expanded="true"] { color: var(--foreground, #2A231B); }
+
+/* The picks: a tray that floats over the page. */
+.ss-react-tray {
+  position: absolute; z-index: 40; left: 0; bottom: calc(100% + 8px); box-sizing: border-box; display: flex; align-items: center; width: max-content; max-width: calc(100vw - 24px); padding: 4px;
+  border-radius: 999px; background: var(--popover, var(--card, #FAF7F2)); color: var(--foreground, #2A231B);
+  box-shadow: var(--elev-3, 0 0 0 1px var(--border, #D9CDBB), 0 14px 30px -14px rgb(0 0 0 / 0.4)); transform-origin: 24px 100%; animation: ss-react-open 160ms cubic-bezier(0.2, 1.1, 0.4, 1);
+}
+.ss-react-tray[data-below] { bottom: auto; top: calc(100% + 8px); transform-origin: 24px 0; }
+.ss-react-tray[data-inline] { position: static; background: color-mix(in srgb, var(--foreground, #2A231B) 7%, transparent); box-shadow: none; animation: none; }
+.ss-react .ss-react-pick {
+  flex: 0 1 auto; width: 44px; min-width: 38px; height: 44px; padding: 0; border-radius: 999px; background: none; color: inherit; font-size: 25px; line-height: 1; transition: transform 120ms ease;
+}
+.ss-react .ss-react-pick[data-any] { display: inline-flex; align-items: center; justify-content: center; color: var(--muted-foreground, #665B4D); }
+.ss-react .ss-react-pick[aria-pressed="true"] { background: color-mix(in srgb, var(--accent-ink, #2B3B50) 18%, transparent); }
+.ss-react .ss-react-pick:active { transform: scale(0.88); }
+@media (hover: hover) {
+  .ss-react .ss-react-pick:hover:not(:disabled) { transform: scale(1.16); }
+  .ss-react .ss-react-add:hover:not(:disabled) { color: var(--foreground, #2A231B); }
+}
+.ss-react-field { box-sizing: border-box; width: 190px; height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--foreground, #2A231B); font: inherit; font-size: 17px; outline: none; }
+.ss-react-field::placeholder { color: var(--muted-foreground, #665B4D); opacity: 1; }
+.ss-react-tray:focus-within:has(.ss-react-field) { outline: 2px solid var(--ring, #2B3B50); outline-offset: 1px; }
+@keyframes ss-react-open { from { opacity: 0; transform: scale(0.86) translateY(4px); } }
+@keyframes ss-react-pop { from { transform: scale(0.6); } }
+@media (prefers-reduced-motion: reduce) { .ss-react .ss-react-chip, .ss-react-tray { animation: none; } .ss-react .ss-react-pick { transition: none; } }

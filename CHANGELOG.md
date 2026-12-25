@@ -2,8 +2,8 @@
 
 ## 0.9.0 (2026-12-24)
 
-The app look: day and night worked out from an app's own five colours, eight new parts, and depth in the existing ones.
-The eight new specs and the changes to the older parts are proposed and wait for the maintainer's yes
+The app look: day and night worked out from an app's own five colours, nine new parts, and depth in the existing ones.
+The nine new specs and the changes to the older parts are proposed and wait for the maintainer's yes
 (`specs/<name>/SPEC.md`, each with `proposed-2026-12-24.png`).
 
 **What an app must know**
@@ -15,7 +15,7 @@ The eight new specs and the changes to the older parts are proposed and wait for
 - **Two headings changed.** The small headings in the notice list ("Today", "Earlier") and the notice settings are
   15 px semibold in sentence case. They were 12 px capitals.
 - **New subpaths**, each with its own `styles.css`: `appearance` (and `appearance/script`, safe on a server), `button`,
-  `card`, `disclosure`, `face`, `home-header`, `prints`, `switch-row`. `appTheme` is in `@supersuit/components/theme`.
+  `card`, `disclosure`, `face`, `home-header`, `prints`, `reactions`, `switch-row`. `appTheme` is in `@supersuit/components/theme`.
 - **How an app adds dark mode:**
   1. In `<head>`, first: `<style dangerouslySetInnerHTML={{ __html: appTheme(colours) }} />`, with the app's five
      colours (`bg`, `ink`, `muted`, `accent`, `hairline`).
@@ -49,6 +49,8 @@ The eight new specs and the changes to the older parts are proposed and wait for
 - **choice-chips:** `ChipLinks`, a filter whose choice is in the address: links that look like chips, with a count or a flag.
 - **home-header:** `HomeHeader`, the top of an app's home: the name in three sizes, a line, round buttons and the bell.
 - **prints:** `Prints`, up to three photo prints in a stack with the face of who shared on the corner.
+- **reactions:** `Reactions`, what people gave a thing. At rest it is the given ones as small chips and one smiley; the
+  picks wait in a tray that floats over the page. The app owns the picks and the rule for any other emoji (`readEmoji`).
 - **switch-row:** `SwitchRow` and `SwitchList`. The whole row is the switch, and a failed save is said in place.
 - **app-shell:** `person.face` draws the signed-in person in the side menu as their face. `wide` lets a desktop page grow to 78rem. `ShellBody` holds what is under a header. The shell sets
   `--ss-gutter` (16 px, 32 px from 1024 px), which the page header and the home header read.

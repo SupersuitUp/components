@@ -33,6 +33,7 @@ import '@supersuit/components/voice-field/styles.css'
 | Face: a person in a colour that is theirs, a few faces, and the people at the top of a home | `@supersuit/components/face` | [specs/face](specs/face/SPEC.md) (proposed) |
 | Home header: the app's name, a line, and the round buttons | `@supersuit/components/home-header` | [specs/home-header](specs/home-header/SPEC.md) (proposed) |
 | Prints: new moments as a stack of photo prints | `@supersuit/components/prints` | [specs/prints](specs/prints/SPEC.md) (proposed) |
+| Reactions: what people gave a thing, and one small way to give one | `@supersuit/components/reactions` | [specs/reactions](specs/reactions/SPEC.md) (proposed) |
 | Switch row: one setting, on or off | `@supersuit/components/switch-row` | [specs/switch-row](specs/switch-row/SPEC.md) (proposed) |
 | Appearance: System, Light or Dark | `@supersuit/components/appearance` | [specs/appearance](specs/appearance/SPEC.md) (proposed) |
 

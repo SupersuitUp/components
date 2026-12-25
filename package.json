@@ -13,6 +13,11 @@
       "import": "./dist/voice-field/index.js"
     },
     "./voice-field/styles.css": "./dist/voice-field/styles.css",
+    "./reactions": {
+      "types": "./dist/reactions/index.d.ts",
+      "import": "./dist/reactions/index.js"
+    },
+    "./reactions/styles.css": "./dist/reactions/styles.css",
     "./row": {
       "types": "./dist/row/index.d.ts",
       "import": "./dist/row/index.js"

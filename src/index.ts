@@ -3,7 +3,7 @@
 //   import { VoiceField } from '@supersuit/components/voice-field'
 //   import '@supersuit/components/voice-field/styles.css'
 // The root imports no component on purpose. It names the components this version ships.
-export const components = ['app-shell', 'appearance', 'bell', 'button', 'card', 'choice-chips', 'disclosure', 'empty-state', 'face', 'home-header', 'loading', 'notice-list', 'notice-settings', 'page-header', 'photo-picker', 'prints', 'push-opt-in', 'row', 'switch-row', 'tile-grid', 'voice-field'] as const
+export const components = ['app-shell', 'appearance', 'bell', 'button', 'card', 'choice-chips', 'disclosure', 'empty-state', 'face', 'home-header', 'loading', 'notice-list', 'notice-settings', 'page-header', 'photo-picker', 'prints', 'push-opt-in', 'reactions', 'row', 'switch-row', 'tile-grid', 'voice-field'] as const
 export type ComponentName = (typeof components)[number]
 // The modules: shared behaviour with no part of its own (no spec, no mockup), each its own subpath too.
 //   import { sound } from '@supersuit/components/sound'

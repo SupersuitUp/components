@@ -15,6 +15,7 @@ import { NoticeList } from '../../src/notice-list/index.js'
 import '../../src/notice-list/styles.css'
 import '../../src/empty-state/styles.css'
 import { SwitchList, SwitchRow } from '../../src/switch-row/index.js'
+import { Reactions } from '../../src/reactions/index.js'
 import { ChoiceChips } from '../../src/choice-chips/index.js'
 import '../../src/appearance/styles.css'
 import '../../src/button/styles.css'
@@ -25,6 +26,7 @@ import '../../src/home-header/styles.css'
 import '../../src/prints/styles.css'
 import '../../src/row/styles.css'
 import '../../src/switch-row/styles.css'
+import '../../src/reactions/styles.css'
 import '../../src/choice-chips/styles.css'
 
 const apps: { id: string; name: string; c: AppColors; serif?: string }[] = [
@@ -75,6 +77,7 @@ const parts: Record<string, () => ReactNode> = {
   face: () => <div style={{ display: 'grid', gap: 22, padding: 20 }}><People people={who} everyone={joined} end={{ label: 'Invite', href: '#', icon: <I d={plus} /> }} /><div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>{[72, 56, 40, 28].map((s, i) => <Face key={s} person={who[i]} tone={tones[who[i].id]} size={s} />)}<Face person={{ id: 'x', name: 'Photo Person', src: pics[0] }} size={56} /></div><Faces label="Seen by" people={who} everyone={joined} size={32} /></div>,
   prints: () => <div style={{ display: 'flex', flexWrap: 'wrap', gap: 30, padding: 24 }}>{[1, 2, 3].map((n) => <Prints key={n} prints={pics.slice(0, n).map((src, i) => ({ id: String(i), src, by: who[i], tone: tones[who[i].id] }))} />)}<Prints prints={[{ id: 'v', words: 'We got the last table by the window and the soup was better than mine', by: who[2], tone: tones[who[2].id] }]} /></div>,
   card: () => <div style={{ display: 'grid', gap: 18, padding: 20 }}><Card lead={<Prints prints={pics.map((src, i) => ({ id: String(i), src, by: who[i], tone: tones[who[i].id] }))} />} title="3 new moments" line="From Mum and Teo" actions={<Button look="accent">See them</Button>} /><Card title="Ask Aunt June about 1974" line="She has not answered a question this week." actions={<><Button look="main">Ask her</Button><Button look="quiet">Later</Button></>} /><Card look="well" title="You are all caught up" line="Sol saw your last photo at 4:10 pm." /></div>,
+  reactions: () => <ReactionsPart />,
   'switch-row': () => <div style={{ padding: 20 }}><SwitchList label="Alerts"><SwitchRow label="Someone shares a moment" help="Your phone buzzes" checked onChange={() => {}} /><SwitchRow label="Quiet at night" help="From 10 pm to 7 am" checked={false} onChange={() => {}} /><SwitchRow label="Weekly letter" help="Every Sunday" checked onChange={() => {}} status={{ state: 'failed', words: 'That did not save. Tap to try again.' }} /><SwitchRow label="Large text" checked={false} disabled reason="Your phone sets this" onChange={() => {}} /></SwitchList></div>,
   disclosure: () => <div style={{ display: 'grid', gap: 16, padding: 20 }}><Disclosure look="card" label="Earlier" count={14}>Moments from before this week.</Disclosure><Disclosure look="card" label="How this works" startOpen>Anyone here can add a photo, a video or a voice note. Everyone sees it once.</Disclosure><Disclosure label="More settings">Hidden</Disclosure></div>,
   'home-header': () => <div style={{ paddingBottom: 20 }}>{['Us', 'The Marlow family', 'Bartholomew and Seraphina Oyelaran'].map((n) => <HomeHeader key={n} name={n} line="Thursday, December 24" actions={[{ label: 'Search', icon: <I d={search} />, href: '#' }, { label: 'Settings', icon: <I d={gear} />, href: '#' }]} />)}</div>,
@@ -96,3 +99,24 @@ createRoot(document.getElementById('root')!).render(
   <div style={{ display: 'flex', flexWrap: 'wrap' }}>
     {looks.map(([a, c, m]) => <div key={a.id + m} data-scope={`${a.id}-${m}`} style={{ width: 390, ...(appThemeVars(c, { display: a.serif }) as CSSProperties) }}>{one ? parts[one]?.() : <Home name={a.name} />}</div>)}
   </div>)
+
+/** At rest, with some given, under a message, opened, and on a screen that is there to react. */
+function ReactionsPart() {
+  const quick = ['❤️', '😂', '🥹', '😮', '🔥', '🙏']
+  const names = { ana: 'Ana', ben: 'Ben', cy: 'Cy' }
+  const [marks, setMarks] = useState<{ by: string; emoji: string }[]>([{ by: 'ben', emoji: '❤️' }, { by: 'cy', emoji: '❤️' }, { by: 'ana', emoji: '🔥' }, { by: 'cy', emoji: '🎉' }])
+  const [none, setNone] = useState<{ by: string; emoji: string }[]>([])
+  const on = (set: typeof setMarks) => (emoji: string, value: boolean) => set((m) => (value ? [...m, { by: 'ana', emoji }] : m.filter((x) => !(x.by === 'ana' && x.emoji === emoji))))
+  const read = (t: string) => (/\p{Extended_Pictographic}/u.test(t) ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(t.trim())].at(-1)!.segment : null)
+  const all = { me: 'ana', names, quick, readEmoji: read }
+  const p = { margin: '0 0 6px', fontSize: 16, lineHeight: 1.5 }
+  return (
+    <div style={{ padding: 20, display: 'grid', gap: 30 }}>
+      <div><p style={p}>Nobody has reacted yet.</p><Reactions {...all} marks={none} onToggle={on(setNone)} /></div>
+      <div><p style={p}>Three people have.</p><Reactions {...all} marks={marks} onToggle={on(setMarks)} /></div>
+      <div><p style={p}><b>Ben</b> Keep this one for the wall by the door.</p><Reactions {...all} quiet marks={[]} onToggle={() => {}} /></div>
+      <div id="opened"><p style={{ ...p, marginBottom: 64 }}>Opened.</p><Reactions {...all} marks={marks} onToggle={on(setMarks)} /></div>
+      <div><p style={p}>A screen that is there to react.</p><Reactions {...all} picksShown marks={[]} onToggle={() => {}} /></div>
+    </div>
+  )
+}
