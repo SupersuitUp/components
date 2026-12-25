@@ -152,6 +152,7 @@ The nine new specs and the changes to the older parts are proposed and wait for 
 - **A switch that is on has a white dot at night too**, on a track deep enough to show it.
 - **A main button that is not ready is its own colour, faded.** It was a grey block.
 - **A row of chips that scrolls fades at the edge.**
+- **A row of buttons** never breaks a word: a button gets no narrower than its longest one.
 - **App shell:** a page with nothing on it but an empty state shows it in the middle of the window on a desktop.
 - **Home header:** an action with `inMenu` leaves on a desktop, where the side menu holds it.
 

@@ -162,5 +162,5 @@ it('a button row holds two or three buttons on one line, sharing its width', () 
   const row = container.querySelector('.ss-btn-row') as HTMLElement
   expect(row.querySelectorAll('.ss-btn')).toHaveLength(3)
   expect(rule('.ss-btn-row')).toMatch(/display: flex/)
-  expect(rule('.ss-btn-row > .ss-btn')).toMatch(/flex: 1 1 auto; min-width: 0/)
+  expect(rule('.ss-btn-row > .ss-btn')).toMatch(/flex: 1 1 auto; min-width: min-content/)
 })

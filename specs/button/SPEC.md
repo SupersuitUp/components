@@ -93,3 +93,5 @@ No size is shorter than 44 px. Long words wrap inside the button; they are never
 ## Changed 2026-12-25 (proposed)
 
 - **Not yet, for a main or an accent button: its own colour, faded, was the `muted` fill.** A grey one looked like a second button that works. The other looks keep a hairline and quiet words, with no fill.
+- **In a row, a button is never narrower than its longest word** (was: as narrow as the row made it). Three in a 320 px
+  column read "Camer" over "a". From three buttons, the room at each side is 10 px.

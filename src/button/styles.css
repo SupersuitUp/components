@@ -36,7 +36,9 @@
 .ss-btn[data-busy] { cursor: progress; }
 
 .ss-btn-row { display: flex; gap: 8px; min-width: 0; }
-.ss-btn-row > .ss-btn { flex: 1 1 auto; min-width: 0; padding-left: 12px; padding-right: 12px; }
+/* A button in a row never gets narrower than its longest word: "Camera" once read "Camer" over "a" (2026-12-25). */
+.ss-btn-row > .ss-btn { flex: 1 1 auto; min-width: min-content; padding-left: 12px; padding-right: 12px; }
+.ss-btn-row:has(> .ss-btn:nth-child(3)) > .ss-btn { padding-left: 10px; padding-right: 10px; }
 
 .ss-btn-icon { flex: none; display: inline-flex; }
 .ss-btn-icon svg { width: 20px; height: 20px; }
