@@ -1,7 +1,7 @@
 'use client'
 // REACTIONS (specs/reactions/SPEC.md, proposed 2026-12-24). Gary, 2026-12-24: "the emoji reaction component can be ... much
 // more cleaner and less obtrusive". So at rest a thing shows only what people gave it and one small smiley. The picks
-// wait in a tray that floats over the page: opening it moves nothing, and a pick closes it.
+// wait in a tray that opens on the row itself: opening it moves nothing and covers no words, and a pick closes it.
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 
 export interface ReactionMark { by: string; emoji: string }
@@ -57,16 +57,14 @@ const Plus = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13" /></svg>
 )
 
-/** Where the tray may go: inside the window over a bottom bar, and inside every pane around it that would cut it off. */
-function roomFor(el: HTMLElement) {
-  let bottom = window.innerHeight - 72, right = document.documentElement.clientWidth || window.innerWidth
+/** The right edge the tray may reach: the window's, or that of a pane around it that would cut it off. */
+function rightEdge(el: HTMLElement) {
+  let right = document.documentElement.clientWidth || window.innerWidth
   for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
     const { overflowX, overflowY } = getComputedStyle(n)
-    if (![overflowX, overflowY].some((o) => o && o !== 'visible')) continue
-    const r = n.getBoundingClientRect()
-    bottom = Math.min(bottom, r.bottom); right = Math.min(right, r.right)
+    if ([overflowX, overflowY].some((o) => o && o !== 'visible')) right = Math.min(right, n.getBoundingClientRect().right)
   }
-  return { bottom, right: right - 12 }
+  return right - 12
 }
 
 export function Reactions(p: ReactionsProps) {
@@ -84,13 +82,11 @@ export function Reactions(p: ReactionsProps) {
   const chips = p.picksShown ? given.filter((e) => !p.quick.includes(e) || peopleOf(e).some((x) => x !== p.me)) : given
   const close = (refocus: boolean) => { setOpen(false); setTyping(false); setTyped(''); if (refocus) smiley.current?.focus() }
 
-  // Under the smiley, so what is being reacted to stays in view; over it when the foot is near, and pulled back from the right edge.
+  // On the row itself, so what is being reacted to and what comes next both stay in view; pulled back from the right edge.
   useLayoutEffect(() => {
     const t = tray.current
     if (!open || !t) return
-    const r = t.getBoundingClientRect(), room = roomFor(t)
-    if (r.bottom > room.bottom) t.dataset.above = ''
-    const over = r.right - room.right
+    const over = t.getBoundingClientRect().right - rightEdge(t)
     if (over > 0) t.style.marginLeft = `${-over}px`
     t.querySelector<HTMLElement>('button')?.focus({ preventScroll: true })
   }, [open])
@@ -120,6 +116,7 @@ export function Reactions(p: ReactionsProps) {
     all[(i + (e.key === 'ArrowRight' ? 1 : -1) + all.length) % all.length]?.focus()
   }
 
+  // The tray opens under the finger, so the second tap of a double tap lands on a pick: it gives nothing (`detail`).
   const picks = (open || p.picksShown) && !p.givenOnly && (
     <div ref={tray} role="group" aria-label={w.choose} className="ss-react-tray" data-inline={p.picksShown ? '' : undefined} onKeyDown={keys}>
       {typing ? (
@@ -128,7 +125,7 @@ export function Reactions(p: ReactionsProps) {
       ) : <>
         {p.quick.map((emoji) => {
           const mine = peopleOf(emoji).includes(p.me)
-          return <button key={emoji} type="button" className="ss-react-pick" disabled={p.busy} aria-pressed={mine} aria-label={mine ? w.remove(emoji) : w.add(emoji)} onClick={() => pick(emoji, !mine)}>{emoji}</button>
+          return <button key={emoji} type="button" className="ss-react-pick" disabled={p.busy} aria-pressed={mine} aria-label={mine ? w.remove(emoji) : w.add(emoji)} onClick={(e) => { if (e.detail < 2) pick(emoji, !mine) }}>{emoji}</button>
         })}
         {p.readEmoji && <button type="button" className="ss-react-pick" data-any="" disabled={p.busy} aria-label={w.any} onClick={() => setTyping(true)}><Plus /></button>}
       </>}

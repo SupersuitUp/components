@@ -28,7 +28,7 @@ louder than the words above them. This part shows what happened, and keeps the p
 | 2 | Nothing given, quiet | The smiley alone. For messages, where the row repeats. |
 | 3 | Given | The chips, then the smiley. |
 | 4 | Yours | Your chip is tinted with the accent. |
-| 5 | Open | The tray, under the smiley. Over it when the foot of the window, or of a pane that scrolls, is near. It is pulled back from the right edge. |
+| 5 | Open | The tray, on the row itself, over the chips and the smiley. It covers no words above or below. It is pulled back from the right edge. |
 | 6 | Any emoji | The tray is a field. What is not one emoji is ignored. |
 | 7 | Picks shown | The tray sits on the page, with no shadow. For a screen that is there to react. A pick that only you gave is marked in the tray and has no chip. |
 | 8 | Given only | The chips, and no smiley. Nothing at all when nothing was given. |
@@ -42,7 +42,7 @@ louder than the words above them. This part shows what happened, and keeps the p
 | Smiley | a 20 px drawing in a button 32 px tall and at least 44 px wide; no ground, no outline |
 | Target of a chip and of the smiley | 44 px tall |
 | Gap | 6 px |
-| Tray | 52 px tall, 4 px inside, round ends; each pick 44 px round, emoji 25 px; 6 px from the smiley |
+| Tray | 52 px tall, 4 px inside, round ends; each pick 44 px round, emoji 25 px; 10 px past the row above and below |
 | Tray's width | never more than the window less 24 px; the picks shrink to 38 px before that |
 
 ## Rules a screen reader and a finger meet
@@ -53,6 +53,7 @@ louder than the words above them. This part shows what happened, and keeps the p
 - Opening puts focus on the first pick. The left and right arrow keys move along the picks.
 - A pick closes the tray and gives focus back to the smiley. Escape does too. A tap outside closes it.
 - Opening moves nothing on the page.
+- The tray opens under the finger. The second tap of a double tap gives nothing.
 - A typed emoji only ever gives. It never takes back one you already gave.
 - With reduced motion nothing grows or fades.
 

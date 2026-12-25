@@ -178,9 +178,10 @@ export function PageHeader(p: PageHeaderProps) {
   const title = <H className="ss-ph-title" title={p.title}>{p.title}</H>
   const end = (
     <span className="ss-ph-end">
-      {p.bell}
+      {p.pane !== 'list' && p.bell}
       {p.actions?.map((a, i) => <Action key={i} a={a} Link={Link} quiet={p.actions!.length > 1 && !a.main} />)}
-      {signedIn && <More w={w} items={items} />}
+      {/* Two panes on a desktop need one bell and one More, so the list's are kept together for the stylesheet to place. */}
+      {p.pane === 'list' ? <span className="ss-ph-tools">{p.bell}{signedIn && <More w={w} items={items} />}</span> : signedIn && <More w={w} items={items} />}
     </span>
   )
   const cls = ['ss-ph', p.className].filter(Boolean).join(' ')

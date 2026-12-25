@@ -22,6 +22,14 @@ const apps: Record<string, AppColors> = {
 const looks = Object.entries(apps).flatMap(([id, c]) => [[`${id} by day`, c], [`${id} by night`, nightOf(c)]] as [string, AppColors][])
 const LIGHTS = ['--light-1', '--light-2', '--light-3']
 
+it('by night the light can be seen: a brown page is not one flat brown', () => {
+  for (const [name, c] of looks.filter(([n]) => n.endsWith('by night'))) {
+    const v = appThemeVars(c)
+    expect(contrast(v['--light-1'], v['--background']), name).toBeGreaterThanOrEqual(1.3)
+    expect(contrast(v['--light-2'], v['--background']), name).toBeGreaterThanOrEqual(1.2)
+  }
+})
+
 describe('it is never in the way', () => {
   it('is not read out, holds nothing, and can be drawn by a server', () => {
     const { container } = render(<Backdrop />)

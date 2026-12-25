@@ -22,7 +22,7 @@ An app's page was one solid colour from edge to edge, so a wide screen felt empt
 | # | State | What shows |
 | --- | --- | --- |
 | 1 | Day | The lights are a little deeper than the page. |
-| 2 | Night | The lights are embers, a little brighter than the dark page. |
+| 2 | Night | The lights are embers, brighter than the dark page: the accent's at least 1.3 to 1 with it, its neighbour's 1.2 to 1. |
 | 3 | Less motion asked for | The same light, standing still. |
 | 4 | A flat theme (`depth: 0`), or one that sets no lights | The page's own colour alone. |
 | 5 | Printed | Nothing. |

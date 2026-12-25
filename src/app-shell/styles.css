@@ -110,18 +110,22 @@ body:has(.ss-backdrop) .ss-shell { background: transparent; }
     display: flex; flex-direction: column; gap: 2px; box-sizing: border-box; min-height: 0; overflow-y: auto; padding: 20px 12px;
     background: var(--card, #FAF7F2); border-right: 1px solid var(--border, #D9CDBB);
   }
-  .ss-shell-main { max-width: none; margin: 0; padding: 0; min-height: 0; overflow-y: auto; }
+  .ss-shell-main { max-width: none; margin: 0; padding: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; }
   .ss-shell-main[data-layout="list-detail"] { overflow: hidden; }
-  .ss-shell-page { max-width: 52rem; margin: 0 auto; padding-bottom: 32px; }
+  /* Every page starts at the same left edge, and its header is as wide on a page of prose as on a wide one, so the title
+   * and the bell never move from screen to screen (2026-12-25). */
+  .ss-shell-page { max-width: 52rem; margin: 0; padding-bottom: 32px; }
+  .ss-shell-page > .ss-ph { width: min(78rem, calc(100vw - 240px)); }
   /* Pictures and boards use the window: a page of prose keeps 52rem (2026-12-24). */
   .ss-shell[data-wide] .ss-shell-page { max-width: 78rem; }
   .ss-shell-body { gap: 24px; padding-top: 24px; }
-  .ss-shell-ld { display: grid; grid-template-columns: 360px minmax(0, 1fr); height: 100%; }
+  .ss-shell-ld { position: relative; display: grid; grid-template-columns: 360px minmax(0, 1fr); height: 100%; }
   .ss-shell-ld .ss-shell-list, .ss-shell-ld[data-open] .ss-shell-list,
   .ss-shell-ld .ss-shell-detail, .ss-shell-ld:not([data-open]) .ss-shell-detail { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
   .ss-shell-list { border-right: 1px solid var(--border, #D9CDBB); }
   .ss-shell-list-body, .ss-shell-detail { overflow-y: auto; }
   .ss-shell-list-body { flex: 1; min-height: 0; }
-  .ss-shell-detail-body { max-width: 44rem; padding: 24px 36px; font-size: 16px; line-height: 1.6; }
+  /* The pane has its own edge, so what is written for a page (its gutter) does not step in a second time. */
+  .ss-shell-detail-body { --ss-gutter: 0px; max-width: 44rem; padding: 24px 36px; font-size: 16px; line-height: 1.6; }
   .ss-shell-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 24px 32px; }
 }

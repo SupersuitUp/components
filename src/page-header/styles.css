@@ -93,6 +93,17 @@
   color: var(--muted-foreground, #665B4D); font-size: 15px; text-decoration: none;
 }
 
+/* ---------- one bell and one More for two panes ----------
+ * A phone shows one pane, and its header draws the bell first and More last. A desktop shows both panes: with an item
+ * open its own header has them, at the right; with none open the list's stand in that same corner. */
+.ss-ph-tools { display: contents; }
+.ss-ph-tools > :not(.ss-ph-more-wrap) { order: -1; }
+@media (min-width: 1024px) {
+  .ss-shell-ld:has(.ss-ph[data-pane="detail"]) .ss-ph[data-pane="list"] .ss-ph-tools { display: none; }
+  .ss-shell-ld:not([data-open]) .ss-ph[data-pane="list"] { position: static; }
+  .ss-shell-ld:not([data-open]) .ss-ph[data-pane="list"] .ss-ph-tools { position: absolute; z-index: 1; top: 14px; right: 20px; display: flex; align-items: center; gap: 2px; }
+}
+
 /* ---------- the first paint on a desktop ----------
  * The server cannot measure the window, so inside the shell it sends the phone's markup at every width. From 1024 px
  * that markup is drawn as the title row above until the page is live, so nothing jumps (2026-12-25: a slow load showed

@@ -322,8 +322,19 @@ describe('Changed 2026-12-24 (proposed): a wide page, the page body, one gutter,
     expect(frame.dataset.wide).toBe('')
     rerender(<AppShell {...shell}><h1>Photos</h1></AppShell>)
     expect(frame.dataset.wide).toBeUndefined()
-    expect(desktopBlock()).toMatch(/\.ss-shell-page \{ max-width: 52rem;/)
+    expect(desktopBlock()).toMatch(/\.ss-shell-page \{ max-width: 52rem; margin: 0;/)
     expect(desktopBlock()).toMatch(/\.ss-shell\[data-wide\] \.ss-shell-page \{ max-width: 78rem; \}/)
+  })
+
+  it('every page starts at the same left edge, and its header is as wide on a narrow page as on a wide one', () => {
+    // A page of prose used to sit in the middle, so a title and the bell moved sideways from screen to screen.
+    expect(desktopBlock()).not.toMatch(/\.ss-shell-page \{[^}]*margin: 0 auto/)
+    expect(desktopBlock()).toMatch(/\.ss-shell-page > \.ss-ph \{ width: min\(78rem, calc\(100vw - 240px\)\); \}/)
+    expect(desktopBlock()).toMatch(/\.ss-shell-main \{[^}]*overflow-x: hidden/) // a scrollbar that takes room is not in 100vw
+  })
+
+  it('what a page draws inside the detail pane starts at the pane\'s own edge, under its title', () => {
+    expect(desktopBlock()).toMatch(/\.ss-shell-detail-body \{ --ss-gutter: 0px;/)
   })
 
   it('ShellBody holds what is under a header: the page\'s gutter, and one distance between things', () => {

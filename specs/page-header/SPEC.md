@@ -158,3 +158,7 @@ Status of this section: proposed 2026-12-25, waiting for the maintainer's yes. T
   page is live. Outside the app shell nothing changes.
 - Test: `test/page-header/conformance.test.tsx`, "the first paint on a desktop is already the title row". Demo:
   `demo/page-header/first-paint.html`, each state as first painted and as settled, one above the other.
+- **One bell and one More for two panes.** On a desktop a list and its detail stand side by side, and both headers drew the
+  bell and More. With an item open its header has them, at the right; with none open the list's stand in that same corner,
+  so they never move. The list pane keeps its own buttons. On a phone nothing changes.
+- Test: `test/page-header/conformance.test.tsx`, "one bell and one More on a desktop's two panes".

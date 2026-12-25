@@ -7,7 +7,7 @@
 // width; the breakpoint is 1024 px.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PageHeader, ShellContext, DESKTOP_QUERY, useDesktop, type BackRevealRule } from '../../src/page-header/index.js'
 
@@ -366,5 +366,26 @@ describe('the first paint on a desktop is already the title row', () => {
     for (const s of [sel, `${sel} .ss-ph-row`, `${sel} .ss-ph-title`, `${sel} .ss-ph-back`, `${sel}[data-deep] .ss-ph-back`, `${sel} .ss-ph-action`]) expect(m, s).toContain(`${s} {`)
     expect(m).toMatch(/\[data-in-shell\] \.ss-ph-row \{[^}]*display: contents/)
     expect(m).toMatch(/\[data-in-shell\] \.ss-ph-back \{[^}]*display: none/)
+  })
+})
+
+describe('one bell and one More on a desktop\'s two panes', () => {
+  const css = readFileSync(resolve(__dirname, '../../src/page-header/styles.css'), 'utf8')
+  it('the list pane holds them together, apart from the screen\'s own buttons, in the order a phone draws them', () => {
+    const { container } = render(<PageHeader title="Meetings" pane="list" bell={<a href="/n">Bell</a>} actions={[{ label: 'New', icon: <i />, onClick: () => {} }]} />)
+    const tools = container.querySelector('.ss-ph-tools')!
+    expect(tools.querySelector('a')).toHaveTextContent('Bell'); expect(tools.querySelector('.ss-ph-more')).not.toBeNull()
+    expect(tools.contains(screen.getByRole('button', { name: 'New' }))).toBe(false)
+    expect(css).toMatch(/\.ss-ph-tools \{ display: contents; \}/)
+    expect(css).toMatch(/\.ss-ph-tools > :not\(\.ss-ph-more-wrap\) \{ order: -1; \}/)
+    cleanup()
+    const other = render(<PageHeader title="Photos" bell={<a href="/n">Bell</a>} />)
+    expect(other.container.querySelector('.ss-ph-tools')).toBeNull()
+  })
+  it('with an item open the item\'s header has them, and with none open the list\'s stand in that same corner', () => {
+    const desktop = css.slice(css.indexOf('one bell and one More'))
+    expect(desktop).toMatch(/@media \(min-width: 1024px\)/)
+    expect(desktop).toMatch(/\.ss-shell-ld:has\(\.ss-ph\[data-pane="detail"\]\) \.ss-ph\[data-pane="list"\] \.ss-ph-tools \{ display: none; \}/)
+    expect(desktop).toMatch(/\.ss-shell-ld:not\(\[data-open\]\) \.ss-ph\[data-pane="list"\] \.ss-ph-tools \{[^}]*position: absolute;[^}]*right: 20px/)
   })
 })

@@ -117,14 +117,20 @@ describe('where the tray opens', () => {
     spy.mockRestore()
     return screen.getByRole('group', { name: 'Choose a reaction' })
   }
-  // The window here is 1024 by 768.
-  it('under the smiley, so what is being reacted to stays in view; over it when the foot of the window is near', () => {
-    expect(place({ top: 300, bottom: 352, left: 20, right: 336 })).not.toHaveAttribute('data-above')
-    cleanup()
-    expect(place({ top: 700, bottom: 752, left: 20, right: 336 })).toHaveAttribute('data-above')
+  it('on its own row, over the chips and the smiley alone: no words above or below it are covered', () => {
+    const css = readFileSync(resolve(__dirname, '../../src/reactions/styles.css'), 'utf8')
+    const tray = /\.ss-react-tray \{([^}]*)\}/.exec(css)![1]
+    // The row is 32 px and the tray 52: ten past it on each side, which is the space the row has around it.
+    expect(tray).toMatch(/bottom: -10px/); expect(tray).not.toMatch(/top:/)
+    expect(css).not.toMatch(/data-above/)
   })
-  it('over it near the foot of a pane that scrolls, which would cut it off', () => {
-    expect(place({ top: 460, bottom: 512, left: 20, right: 336 }, { top: 0, bottom: 500, left: 0, right: 900 })).toHaveAttribute('data-above')
+  it('the second tap of a double tap on the smiley, which lands on the tray, gives nothing', () => {
+    const onToggle = vi.fn()
+    render(<Reactions me="ana" names={names} marks={[]} quick={quick} onToggle={onToggle} />)
+    open()
+    const first = screen.getByRole('group', { name: 'Choose a reaction' }).querySelector('button')!
+    fireEvent.click(first, { detail: 2 }); expect(onToggle).not.toHaveBeenCalled()
+    fireEvent.click(first, { detail: 1 }); expect(onToggle).toHaveBeenCalledTimes(1)
   })
   it('pulled back from the right edge of the pane it is in', () => {
     expect(place({ top: 300, bottom: 352, left: 300, right: 616 }, { top: 0, bottom: 700, left: 0, right: 600 }).style.marginLeft).toBe('-28px')

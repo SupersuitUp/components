@@ -28,6 +28,14 @@ The nine new specs and the changes to the older parts are proposed and wait for 
   With step 1 alone, the app already follows the device's light or dark mode. `appTheme(colours, { night: false })`
   gives the day alone.
 
+- **On a desktop every page starts at the same left edge.** A page without `wide` sat in the middle. Its header now runs as
+  wide as on a wide page, so the title, the bell and More never move. An app that set `ruleWidth` for a centred column
+  can drop it.
+- **A list beside its detail shows one bell and one More**, in the top right corner. Nothing to do: `pane="list"` and
+  `pane="detail"` say which header is which.
+- **Inside the detail pane `--ss-gutter` is 0**, on a desktop. The pane has its own edge. Remove any class that undid the
+  second step in.
+
 **New**
 
 - **theme:** `appTheme(colours, options)` returns one stylesheet: the day on `:root`, the night for a device in dark
@@ -50,7 +58,7 @@ The nine new specs and the changes to the older parts are proposed and wait for 
 - **home-header:** `HomeHeader`, the top of an app's home: the name in three sizes, a line, round buttons and the bell.
 - **prints:** `Prints`, up to three photo prints in a stack with the face of who shared on the corner.
 - **reactions:** `Reactions`, what people gave a thing. At rest it is the given ones as small chips and one smiley; the
-  picks wait in a tray that floats over the page. The app owns the picks and the rule for any other emoji (`readEmoji`).
+  picks wait in a tray that opens on that same row, so it covers no words. The app owns the picks and the rule for any other emoji (`readEmoji`).
 - **switch-row:** `SwitchRow` and `SwitchList`. The whole row is the switch, and a failed save is said in place. A switch
   that is on takes `--switch-on` and `--switch-dot-on` from `appTheme`: a white dot by day, a dark one on a glowing track
   at night, 3 to 1 at least.
