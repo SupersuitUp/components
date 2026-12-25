@@ -222,7 +222,7 @@ describe('the floating Back never covers the screen (found 2026-12-04 on a phone
 describe('the list pane keeps its title readable (screenshot 2026-12-02: "Meetin…" beside "New meeting")', () => {
   it('draws the list pane action as a round icon with its word hidden but read', () => {
     const css = readFileSync(resolve(__dirname, '../../src/page-header/styles.css'), 'utf8')
-    expect(css).toMatch(/\[data-pane="list"\] \.ss-ph-action \{ width: 44px; padding: 0; \}/)
+    expect(css).toMatch(/\[data-pane="list"\] \.ss-ph-action \{ width: 44px; padding: 0; margin-left: 0; \}/)
     expect(css).toMatch(/\[data-pane="list"\] \.ss-ph-action-word \{ position: absolute;[^}]*clip: rect\(0 0 0 0\)/)
   })
 })
