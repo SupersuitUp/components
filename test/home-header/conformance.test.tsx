@@ -108,4 +108,10 @@ describe('under the name, and the edge', () => {
     expect(rule('.ss-home')).toMatch(/padding: 14px var\(--ss-gutter, 16px\) 0/)
     expect(css).toMatch(/@media \(min-width: 1024px\) \{ \.ss-shell \.ss-home \{ padding-top: 32px; \} \.ss-shell \.ss-home-name \{ font-size: 44px; \}/)
   })
+
+  it('a button the side menu already holds leaves the header on a desktop, inside the app shell only (2026-12-25)', () => {
+    const { container } = render(<HomeHeader name="Us" actions={[{ label: 'Settings', icon, href: '/settings', inMenu: true }, { label: 'Help', icon, href: '/help' }]} />)
+    expect([...container.querySelectorAll('.ss-home-action')].map((a) => a.hasAttribute('data-in-menu'))).toEqual([true, false])
+    expect(css).toMatch(/@media \(min-width: 1024px\) \{.*\.ss-shell \.ss-home-action\[data-in-menu\] \{ display: none; \} \}/)
+  })
 })

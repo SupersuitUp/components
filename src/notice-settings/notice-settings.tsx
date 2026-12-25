@@ -12,6 +12,9 @@ export interface NoticeKindSetting {
   name: string
   detail: string
   value: NoticeChannel
+  /** The tile it is news from ("Cowitness"). Kinds with the same group fold into one row that says how they are set, so
+   *  forty kinds are ten rows. A kind alone in its group stays a row of its own. Added 2026-12-25. */
+  group?: string
 }
 
 export interface NoticeSettingsWords {
@@ -20,6 +23,8 @@ export interface NoticeSettingsWords {
   quiet: string
   note: string
   channel: Record<NoticeChannel, string>
+  /** How a closed group is set, from how many of its kinds take each channel. */
+  groupLine: (count: Record<NoticeChannel, number>) => string
   quietName: string
   quietLine: string
   from: string
@@ -43,6 +48,10 @@ export const defaultNoticeSettingsWords: NoticeSettingsWords = {
   quiet: 'Quiet hours',
   note: 'Everything still shows in the bell. "Off" hides it from the bell too.',
   channel: { buzz: 'Buzz', bell: 'Bell only', off: 'Off' },
+  groupLine: (c) => {
+    const said = ([['buzz', 'buzz'], ['bell', 'bell only'], ['off', 'off']] as const).filter(([k]) => c[k] > 0)
+    return said.length === 1 ? `All ${said[0][1]}` : said.map(([k, word]) => `${c[k]} ${word}`).join(', ')
+  },
   quietName: 'Hold buzzes at night',
   quietLine: 'Nothing buzzes then. It waits in the bell.',
   from: 'From',
@@ -113,6 +122,45 @@ function Channel({ kind, onKind, w }: { kind: NoticeKindSetting; onKind: NoticeS
   )
 }
 
+function KindRow({ kind, group, onKind, w }: { kind: NoticeKindSetting; group?: string; onKind: NoticeSettingsProps['onKind']; w: NoticeSettingsWords }) {
+  return (
+    <div className="ss-nset-row" data-kind="">
+      <div className="ss-nset-text">
+        <div className="ss-nset-name">{kind.name}</div>
+        <div className="ss-nset-detail">{group && group !== kind.name ? `${group}. ` : ''}{kind.detail}</div>
+      </div>
+      <Channel kind={kind} onKind={onKind} w={w} />
+    </div>
+  )
+}
+
+function Group({ name, kinds, onKind, w }: { name: string; kinds: NoticeKindSetting[]; onKind: NoticeSettingsProps['onKind']; w: NoticeSettingsWords }) {
+  const [open, setOpen] = useState(false)
+  const id = `ss-nset-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}-group`
+  const count = { buzz: 0, bell: 0, off: 0 }
+  for (const k of kinds) count[k.value]++
+  return (
+    <div className="ss-nset-group" data-open={open ? '' : undefined}>
+      <button type="button" className="ss-nset-door" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
+        <span className="ss-nset-text"><span className="ss-nset-name">{name}</span><span className="ss-nset-detail">{w.groupLine(count)}</span></span>
+        <svg className="ss-nset-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </button>
+      {open && <div id={id} className="ss-nset-inside">{kinds.map((k) => <KindRow key={k.id} kind={k} onKind={onKind} w={w} />)}</div>}
+    </div>
+  )
+}
+
+/** Kinds in the order given, those of one group together where the first of them stands. */
+function grouped(kinds: NoticeKindSetting[]): { group?: string; kinds: NoticeKindSetting[] }[] {
+  const out: { group?: string; kinds: NoticeKindSetting[] }[] = []
+  for (const k of kinds) {
+    const at = k.group ? out.find((g) => g.group === k.group) : undefined
+    if (at) at.kinds.push(k)
+    else out.push({ group: k.group, kinds: [k] })
+  }
+  return out
+}
+
 export function NoticeSettings(p: NoticeSettingsProps) {
   const w = { ...defaultNoticeSettingsWords, ...p.words }
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
@@ -149,15 +197,9 @@ export function NoticeSettings(p: NoticeSettingsProps) {
       <section className="ss-nset-section" {...labelled('kinds')}>
         {head('kinds', w.kinds)}
         <div className="ss-nset-card">
-          {p.kinds.map((k) => (
-            <div key={k.id} className="ss-nset-row" data-kind="">
-              <div className="ss-nset-text">
-                <div className="ss-nset-name">{k.name}</div>
-                <div className="ss-nset-detail">{k.detail}</div>
-              </div>
-              <Channel kind={k} onKind={p.onKind} w={w} />
-            </div>
-          ))}
+          {grouped(p.kinds).map((g) => (g.group && g.kinds.length > 1
+            ? <Group key={g.group} name={g.group} kinds={g.kinds} onKind={p.onKind} w={w} />
+            : <KindRow key={g.kinds[0].id} kind={g.kinds[0]} group={g.group} onKind={p.onKind} w={w} />))}
         </div>
         <p className="ss-nset-note">{w.note}</p>
       </section>

@@ -46,6 +46,23 @@ describe('Changed 2026-12-24 (proposed)', () => {
     expect(kids[0]).toBe('ua-windows')
     expect(kids.at(-1)).toBe('ua-notice')
   })
+  test('a day, a screen and a button are said the way a person says them (2026-12-25)', () => {
+    const s = summarizeUsage([
+      e({ path: '/' }), e({ path: '/cowitness', tile: 'cowitness' }), e({ path: '/cowitness/demo-snap-3', tile: 'cowitness' }), e({ path: '/cowitness/demo-snap-4', tile: 'cowitness', member: 'bo' }),
+      e({ path: '/notification-settings' }), e({ path: '/settings/apps' }),
+      e({ kind: 'action', action: 'button: New note', path: '/cowitness/demo-snap-3', tile: 'cowitness' }), e({ kind: 'action', action: 'form: reply', path: '/' }),
+    ], { now, tiles: [{ id: 'cowitness', label: 'Cowitness' }] })
+    const { container } = render(<UsageReport summary={s} />)
+    expect(container.querySelector('.ua-day-label')!.textContent).toBe('Dec 4')
+    expect(container.querySelector('.ua-day-n')!.textContent).toBe('2 people, 6 screens')
+    const names = (title: string) => [...screen.getByRole('region', { name: title }).querySelectorAll('.ua-name')].map((x) => x.textContent)
+    // Every page inside a tile is one line: a person's own page has no name to give, and its address is not one.
+    expect(names('Busiest screens')).toEqual(['Inside Cowitness', 'Home', 'Cowitness', 'Notification settings', 'Settings, apps'])
+    expect(screen.getByRole('region', { name: 'Busiest screens' }).textContent).toContain('2 members')
+    expect(names('Most used buttons and forms')).toEqual(['New note', 'Reply'])
+    expect(screen.getByRole('region', { name: 'Most used buttons and forms' }).textContent).toContain('Inside Cowitness, 1 member')
+    expect(container.textContent).not.toMatch(/\/cowitness|button:|form:/)
+  })
   test('facts about one thing are joined by commas, never middle dots', () => {
     const { container } = render(<UsageReport summary={summary} />)
     expect(container.textContent).not.toContain('·')

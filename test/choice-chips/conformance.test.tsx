@@ -228,6 +228,7 @@ describe('ChipLinks (proposed 2026-12-24): a filter whose choice is in the addre
   it('scroll keeps one line that runs to both edges of the page, with room for the focus ring and the shadow', () => {
     const { container } = render(<ChipLinks label="Whose" links={links} scroll />)
     expect(container.querySelector('.ss-chip-links')).toHaveAttribute('data-scroll')
-    expect(rule('.ss-chip-links[data-scroll]')).toMatch(/margin-inline: calc\(-1 \* var\(--ss-gutter, 16px\)\); padding: 4px var\(--ss-gutter, 16px\) 10px; overflow-x: auto/)
+    expect(rule('.ss-chip-links[data-scroll]')).toMatch(/margin-inline: calc\(-1 \* var\(--ss-gutter, 16px\)\); padding: 4px 36px 10px var\(--ss-gutter, 16px\); overflow-x: auto/)
+    expect(rule('.ss-chip-links[data-scroll]'), 'a cut chip fades into the edge').toMatch(/mask-image: linear-gradient\(90deg, transparent, #000 var\(--ss-gutter, 16px\), #000 calc\(100% - 36px\), transparent\)/)
   })
 })

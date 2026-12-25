@@ -71,3 +71,4 @@ The name takes the room it needs. The buttons never shrink.
 - No Back and no More menu. Those are the page header's.
 - It does not stick to the top while the page scrolls.
 - It does not measure the name. It steps down by counting letters, so a very wide face may still wrap.
+- **`inMenu` on an action** (2026-12-25): the side menu holds the same button, so on a desktop inside the app shell it leaves the header. On a phone it stays.

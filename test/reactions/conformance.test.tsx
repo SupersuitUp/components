@@ -53,6 +53,39 @@ describe('at rest', () => {
   })
 })
 
+describe('who gave it, without a list (changed 2026-12-25)', () => {
+  const face = (id: string) => <i data-face={id} />
+  it('a chip carries the faces of the others who gave it; yours is the tint, so no face says it again', () => {
+    const { container } = draw({ face, marks: [{ by: 'ana', emoji: '❤️' }, { by: 'ben', emoji: '❤️' }, { by: 'ana', emoji: '🔥' }] })
+    const chips = [...container.querySelectorAll('.ss-react-chip')]
+    expect(chips.map((c) => [...c.querySelectorAll('[data-face]')].map((f) => f.getAttribute('data-face')))).toEqual([['ben'], []])
+    expect(chips.map((c) => c.querySelector('.ss-react-n'))).toEqual([null, null])
+    expect(chips.map((c) => c.getAttribute('aria-label'))).toEqual(['❤️ from you and Ben', '🔥 from you'])
+    expect(chips[0].querySelector('.ss-react-faces')!.getAttribute('aria-hidden')).toBe('true')
+  })
+  it('three faces at most, then how many more', () => {
+    const many = Object.fromEntries('abcdef'.split('').map((x) => [x, x.toUpperCase()]))
+    const { container } = draw({ face, names: many, marks: 'abcdef'.split('').map((by) => ({ by, emoji: '🔥' })) })
+    expect(container.querySelectorAll('[data-face]')).toHaveLength(3)
+    expect(container.querySelector('.ss-react-n')!.textContent).toBe('+3')
+  })
+})
+
+describe('the smiley alone, for the end of a line that is already there (changed 2026-12-25)', () => {
+  it('draws no chip and takes no room of its own; its tray opens inwards from the right', () => {
+    const { container, onToggle } = draw({ addOnly: true, marks: [{ by: 'ben', emoji: '🔥' }] })
+    expect(container.querySelector('.ss-react-chip')).toBeNull()
+    expect(container.querySelector('.ss-react')!.hasAttribute('data-add')).toBe(true)
+    expect(container.querySelector('.ss-react-word')).toBeNull()
+    expect(rule('.ss-react[data-add]')).toMatch(/min-height: 0/)
+    expect(rule('.ss-react[data-add] .ss-react-add')).toMatch(/margin: -6px -10px -6px 0/)
+    expect(rule('.ss-react[data-add] .ss-react-tray')).toMatch(/left: auto; right: 0/)
+    open()
+    fireEvent.click(screen.getByRole('button', { name: 'Add 🔥' }))
+    expect(onToggle).toHaveBeenCalledWith('🔥', true)
+  })
+})
+
 describe('giving one and taking it back', () => {
   it('a tap on a given one adds yours, and a tap on yours takes it back', () => {
     const { onToggle } = draw({ marks: [{ by: 'ben', emoji: '🔥' }, { by: 'ana', emoji: '❤️' }] })

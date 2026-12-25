@@ -30,6 +30,26 @@ it('by day every app\'s switch keeps a white dot: a track too pale for it is dee
   expect(vars(apps.fern)['--switch-on']).toBe(vars(apps.fern)['--accent-fill'])
 })
 
+it('at night a switch that is on keeps its white dot too: a dark dot on a pale track reads as off', () => {
+  for (const [name, c] of Object.entries(apps)) {
+    const night = appThemeVars(nightOf(c)) as Record<string, string>
+    expect(night['--switch-dot-on'], name).toBe('#FFFFFF')
+    expect(contrast(night['--switch-on'], '#FFFFFF'), name).toBeGreaterThanOrEqual(3)
+    expect(contrast(night['--switch-on'], night['--card']), `${name}: the track on a card`).toBeGreaterThanOrEqual(2.5)
+  }
+})
+
+it('Georgia has only old figures, where 0 reads as the letter o: its digits come from a serif with full-height ones', () => {
+  const css = appTheme(apps.fern, { display: 'ui-serif, Georgia, serif' })
+  expect(css).toContain('--font-display:ui-serif, "App Figures", Georgia, serif')
+  expect(css.match(/@font-face/g)).toHaveLength(1)
+  expect(css).toMatch(/@font-face\{font-family:"App Figures";src:local\("Charter Roman"\)[^}]*unicode-range:U\+30-39/)
+  // An app that names its own face first keeps it whole, and one without Georgia pays nothing.
+  expect(appTheme(apps.fern, { display: 'Fraunces, serif' })).not.toContain('App Figures')
+  expect(appTheme(apps.fern)).not.toContain('@font-face')
+  expect(appThemeVars(apps.fern, { display: '"App Figures", Georgia' })['--font-display']).toBe('"App Figures", Georgia')
+})
+
 it('the demo still draws these five apps, so the pictures and this test measure the same colours', () => {
   const demo = readFileSync(resolve(__dirname, '../../demo/app-look/main.tsx'), 'utf8')
   for (const [id, c] of Object.entries(apps)) {
@@ -204,7 +224,7 @@ describe('appTheme, the stylesheet', () => {
     expect(none).not.toContain('--font-text')
     expect(none).not.toMatch(/--font-[a-z]+:inherit/)
     const own = appTheme(apps.fern, { display: 'ui-serif, Georgia, serif', text: '"Geist", system-ui, sans-serif', displayWeight: 400 })
-    expect(own.match(/--font-display:ui-serif, Georgia, serif/g)).toHaveLength(3)
+    expect(own.match(/--font-display:ui-serif, "App Figures", Georgia, serif/g)).toHaveLength(3)
     expect(own.match(/--font-text:"Geist", system-ui, sans-serif/g)).toHaveLength(3)
     expect(own.match(/--display-weight:400/g)).toHaveLength(3)
     const textOnly = appThemeVars(apps.fern, { text: 'system-ui' })

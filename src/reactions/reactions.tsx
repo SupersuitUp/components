@@ -2,7 +2,7 @@
 // REACTIONS (specs/reactions/SPEC.md, proposed 2026-12-24). Gary, 2026-12-24: "the emoji reaction component can be ... much
 // more cleaner and less obtrusive". So at rest a thing shows only what people gave it and one small smiley. The picks
 // wait in a tray that opens on the row itself: opening it moves nothing and covers no words, and a pick closes it.
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
 export interface ReactionMark { by: string; emoji: string }
 export interface ReactionsWords {
@@ -40,6 +40,12 @@ export interface ReactionsProps {
   busy?: boolean
   /** Under a message, where many repeat: the smiley alone, never the word. */
   quiet?: boolean
+  /** The smiley alone and no chips, for the end of a line that is already there (a message's name and time). It takes no
+   *  height of its own; draw what was given with `givenOnly` under the words. Added 2026-12-25. */
+  addOnly?: boolean
+  /** Draws a person's face by id, about 20 px. Given, each chip carries the faces of the others who gave it, three at
+   *  most, so no list of names is needed beside it. Yours is the chip's tint. Added 2026-12-25. */
+  face?: (id: string) => ReactNode
   /** Only what was given, with no way to open the picks here. Draws nothing when nothing was given. */
   givenOnly?: boolean
   /** The picks stay on the page. For a screen that is there to react, never under a thing being read. */
@@ -56,6 +62,9 @@ const Smiley = () => (
 const Plus = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13" /></svg>
 )
+
+/** The most faces one chip carries; the rest are a number. */
+const FACES = 3
 
 /** The right edge the tray may reach: the window's, or that of a pane around it that would cut it off. */
 function rightEdge(el: HTMLElement) {
@@ -79,7 +88,7 @@ export function Reactions(p: ReactionsProps) {
   const peopleOf = (emoji: string) => [...new Set(p.marks.filter((m) => m.emoji === emoji).map((m) => m.by))]
   const given = [...new Set(p.marks.map((m) => m.emoji))]
   // With the picks on the page, one only you gave is already marked there.
-  const chips = p.picksShown ? given.filter((e) => !p.quick.includes(e) || peopleOf(e).some((x) => x !== p.me)) : given
+  const chips = p.addOnly ? [] : p.picksShown ? given.filter((e) => !p.quick.includes(e) || peopleOf(e).some((x) => x !== p.me)) : given
   const close = (refocus: boolean) => { setOpen(false); setTyping(false); setTyped(''); if (refocus) smiley.current?.focus() }
 
   // On the row itself, so what is being reacted to and what comes next both stay in view; pulled back from the right edge.
@@ -133,20 +142,25 @@ export function Reactions(p: ReactionsProps) {
   )
 
   return (
-    <div ref={host} role="group" aria-label={w.given} className={['ss-react', p.className].filter(Boolean).join(' ')}>
+    <div ref={host} {...(p.addOnly ? {} : { role: 'group', 'aria-label': w.given })} data-add={p.addOnly ? '' : undefined} className={['ss-react', p.className].filter(Boolean).join(' ')}>
       {chips.map((emoji) => {
         const people = peopleOf(emoji)
         const mine = people.includes(p.me)
-        const who = [...(mine ? [w.you] : []), ...people.filter((x) => x !== p.me).map((x) => p.names[x] ?? x)]
+        const others = people.filter((x) => x !== p.me)
+        const who = [...(mine ? [w.you] : []), ...others.map((x) => p.names[x] ?? x)]
+        const faces = p.face ? others.slice(0, FACES) : []
+        const count = p.face ? (others.length > FACES ? `+${others.length - FACES}` : '') : people.length > 1 ? String(people.length) : ''
         return (
           <button key={emoji} type="button" className="ss-react-chip" disabled={p.busy} aria-pressed={mine} aria-label={w.from(emoji, who)} title={list(who)} onClick={() => p.onToggle(emoji, !mine)}>
-            <span aria-hidden="true">{emoji}</span>{people.length > 1 && <span className="ss-react-n" aria-hidden="true">{people.length}</span>}
+            <span aria-hidden="true">{emoji}</span>
+            {faces.length > 0 && <span className="ss-react-faces" aria-hidden="true">{faces.map((x) => <span key={x}>{p.face!(x)}</span>)}</span>}
+            {count && <span className="ss-react-n" aria-hidden="true">{count}</span>}
           </button>
         )
       })}
       {!p.givenOnly && !p.picksShown && (
         <button ref={smiley} type="button" className="ss-react-add" disabled={p.busy} aria-label={w.react} aria-haspopup="true" aria-expanded={open} onClick={() => (open ? close(false) : setOpen(true))}>
-          <Smiley />{!given.length && !p.quiet && <span className="ss-react-word" aria-hidden="true">{w.react}</span>}
+          <Smiley />{!given.length && !p.quiet && !p.addOnly && <span className="ss-react-word" aria-hidden="true">{w.react}</span>}
         </button>
       )}
       {picks}

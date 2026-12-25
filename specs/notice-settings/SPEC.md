@@ -106,3 +106,13 @@ Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. T
   width. An app that padded its wrapper on a desktop to line them up takes that padding out.
 - The quiet hours switch takes `--switch-on` for its track and `--switch-dot-on` for its dot while it is on (2026-12-25), so the dot shows at night.
 - Test: `test/notice-settings/conformance.test.tsx`, "Changed 2026-12-24".
+
+## Changed 2026-12-25 (proposed)
+
+An app with forty kinds of news had a settings page 5,700 px tall.
+
+- **Kinds are grouped by their tile.** Give each kind a `group` ("Cowitness"). A tile with several kinds is one row: its name, how it is set ("All buzz", or "3 buzz, 1 bell only"), and an arrow. It opens to its kinds, each with the same three-way switch.
+- A kind alone in its tile keeps its own row, and its line names the tile.
+- With no `group` given nothing changes.
+- The words are `groupLine`.
+- Test: `test/notice-settings/conformance.test.tsx`, "Changed 2026-12-25".

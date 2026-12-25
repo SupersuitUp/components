@@ -32,6 +32,31 @@ export function whenText(iso: string | null, until: string): string {
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 }
 
+/** "Dec 4", for a day of the summary ("2026-12-04"). */
+const dayText = (day: string) => !/^\d{4}-\d{2}-\d{2}$/.test(day) ? day : new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+const sentence = (x: string) => (x ? x.charAt(0).toUpperCase() + x.slice(1) : x)
+const spaced = (x: string) => x.replace(/[-_]+/g, ' ').trim()
+
+/** What a person calls a page. A tile goes by its name. A page inside one is "Inside Cowitness": the page may be one
+ *  person's own, and an address is not a name. Any other page is its own words ("Notification settings"). */
+export function screenText(path: string, tiles: readonly { id: string; label: string }[] = []): string {
+  const parts = path.split(/[?#]/)[0].split('/').filter(Boolean)
+  if (!parts.length || (parts.length === 1 && parts[0] === 'app')) return 'Home'
+  const at = parts[0] === 'app' ? 1 : 0
+  const tile = tiles.find((t) => t.id === parts[at])
+  if (tile) return parts.length > at + 1 ? `Inside ${tile.label}` : tile.label
+  return sentence(parts.slice(at).map(spaced).join(', '))
+}
+/** "button: New note" and "form: reply" are how it is kept; "New note" and "Reply" are how it is said. */
+const actionText = (action: string) => sentence(action.replace(/^(button|form):\s*/, ''))
+
+/** Lines a person reads as one thing are one line, and a member who made two of them is still one member. */
+function merged<T extends { members: number; who?: string[] }>(rows: readonly T[], name: (row: T) => string, size: (row: T) => number, add: (into: T, row: T) => T): { name: string; row: T }[] {
+  const by = new Map<string, T>()
+  for (const row of rows) { const k = name(row), had = by.get(k); const who = [...new Set([...(had?.who ?? []), ...(row.who ?? [])])]; by.set(k, had ? { ...add(had, row), who, members: Math.max(who.length, had.members, row.members) } : row) }
+  return [...by].map(([n, row]) => ({ name: n, row })).sort((a, b) => size(b.row) - size(a.row))
+}
+
 function section(title: string, children: ReactNode, key?: string): ReactNode {
   return h('section', { className: 'ua-section', 'aria-label': title, key: key ?? title }, h('h2', { className: 'ua-h2' }, title), children)
 }
@@ -90,22 +115,25 @@ export function UsageReport({ summary: s, hrefForDays, notice = true }: UsageRep
 
   const maxDay = Math.max(1, ...s.byDay.map((d) => d.views))
   parts.push(section('Each day: people, and screens seen', s.byDay.length
-    ? h('ol', { className: 'ua-days' }, s.byDay.map((d) => h('li', { className: 'ua-day', key: d.day, title: `${d.day}: ${plural(d.members, 'member')}, ${plural(d.views, 'screen')}, ${plural(d.actions, 'action')}` },
-        h('span', { className: 'ua-day-label' }, d.day.slice(5)),
+    ? h('ol', { className: 'ua-days' }, s.byDay.map((d) => h('li', { className: 'ua-day', key: d.day, title: `${dayText(d.day)}: ${plural(d.members, 'member')}, ${plural(d.views, 'screen')}, ${plural(d.actions, 'action')}` },
+        h('span', { className: 'ua-day-label' }, dayText(d.day)),
         h('span', { className: 'ua-bar', style: { width: `${Math.max(4, Math.round((d.views / maxDay) * 100))}%` } }),
-        h('span', { className: 'ua-day-n' }, `${plural(d.members, 'person', 'people')}, ${n(d.views)}`))))
+        h('span', { className: 'ua-day-n' }, `${plural(d.members, 'person', 'people')}, ${plural(d.views, 'screen')}`))))
     : empty('No use yet.')))
 
-  parts.push(section('Busiest screens', s.pages.length
-    ? h('ul', { className: 'ua-list' }, s.pages.slice(0, 12).map((p) => h('li', { className: 'ua-item', key: p.path },
-        h('div', { className: 'ua-item-head' }, h('span', { className: 'ua-name ua-mono' }, p.path), h('span', { className: 'ua-when' }, plural(p.views, 'view'))),
+  const named = (path: string) => screenText(path, s.tiles)
+  const pages = merged(s.pages, (p) => named(p.path), (p) => p.views, (a, b) => ({ ...a, views: a.views + b.views, timeMs: a.timeMs + b.timeMs }))
+  parts.push(section('Busiest screens', pages.length
+    ? h('ul', { className: 'ua-list' }, pages.slice(0, 12).map(({ name, row: p }) => h('li', { className: 'ua-item', key: name },
+        h('div', { className: 'ua-item-head' }, h('span', { className: 'ua-name' }, name), h('span', { className: 'ua-when' }, plural(p.views, 'view'))),
         h('div', { className: 'ua-item-meta' }, `${plural(p.members, 'member')}, ${formatDuration(p.timeMs)}`))))
     : empty('No screens seen yet.')))
 
-  parts.push(section('Most used buttons and forms', s.actions.length
-    ? h('ul', { className: 'ua-list' }, s.actions.slice(0, 12).map((a) => h('li', { className: 'ua-item', key: `${a.action} ${a.path}` },
-        h('div', { className: 'ua-item-head' }, h('span', { className: 'ua-name' }, a.action), h('span', { className: 'ua-when' }, `${n(a.count)}×`)),
-        h('div', { className: 'ua-item-meta' }, `${a.path}, ${plural(a.members, 'member')}`))))
+  const actions = merged(s.actions, (a) => `${actionText(a.action)}\u0000${named(a.path)}`, (a) => a.count, (a, b) => ({ ...a, count: a.count + b.count }))
+  parts.push(section('Most used buttons and forms', actions.length
+    ? h('ul', { className: 'ua-list' }, actions.slice(0, 12).map(({ name, row: a }) => h('li', { className: 'ua-item', key: name },
+        h('div', { className: 'ua-item-head' }, h('span', { className: 'ua-name' }, name.split('\u0000')[0]), h('span', { className: 'ua-when' }, plural(a.count, 'time'))),
+        h('div', { className: 'ua-item-meta' }, `${name.split('\u0000')[1]}, ${plural(a.members, 'member')}`))))
     : empty('No buttons pressed yet.')))
 
   // What the counts are and are not, under the counts: a person comes here for the numbers.

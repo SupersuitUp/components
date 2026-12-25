@@ -118,6 +118,14 @@ body:has(.ss-backdrop) .ss-shell { background: transparent; }
   .ss-shell-page > .ss-ph { width: min(78rem, calc(100vw - 240px)); }
   /* Pictures and boards use the window: a page of prose keeps 52rem (2026-12-24). */
   .ss-shell[data-wide] .ss-shell-page { max-width: 78rem; }
+  /* A page with nothing on it but an empty state (under its header, in up to two wrappers) puts it in the middle of the
+   * window. In the middle of the 52rem column it hung left of everything (2026-12-25). */
+  .ss-shell-page:has(> .ss-ph + .ss-empty:last-child),
+  .ss-shell-page:has(> .ss-ph + :last-child > .ss-empty:only-child),
+  .ss-shell-page:has(> .ss-ph + :last-child > :only-child > .ss-empty:only-child) { max-width: 78rem; }
+  .ss-shell-page > .ss-ph + .ss-empty[data-size="full"]:last-child,
+  .ss-shell-page > .ss-ph + :last-child > .ss-empty[data-size="full"]:only-child,
+  .ss-shell-page > .ss-ph + :last-child > :only-child > .ss-empty[data-size="full"]:only-child { justify-content: center; min-height: min(60vh, 34rem); }
   .ss-shell-body { gap: 24px; padding-top: 24px; }
   .ss-shell-ld { position: relative; display: grid; grid-template-columns: 360px minmax(0, 1fr); height: 100%; }
   .ss-shell-ld .ss-shell-list, .ss-shell-ld[data-open] .ss-shell-list,

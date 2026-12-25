@@ -140,6 +140,21 @@ The nine new specs and the changes to the older parts are proposed and wait for 
   load showed it on a desktop before the title row replaced it. The stylesheet now draws it as the title row from the
   first paint. An app changes nothing. A header in the shell carries `data-in-shell` (and `data-deep` for a crumb).
 
+**Added 2026-12-25**
+
+- **Reactions** take `face`, so a chip shows who gave it, and `addOnly`, the smiley alone at the end of a line.
+- **Notice settings** take a `group` for each kind. A tile with several kinds is one row that opens.
+- **The analytics report says things the way a person does:** "Dec 12", "2 people, 6 screens", "Inside Cowitness",
+  "New note". It showed "12-12", "2 people, 6", "/cowitness/demo-snap-3" and "button: New note". An app that changed the
+  days before handing them over takes that out. `PageUsage` and `ActionUsage` carry `who`, the members they count.
+- **Digits in a Georgia heading have their full height.** Georgia's 0 reads as the letter o. `appTheme` gives the ten
+  digits to a serif already on the device wherever a display family falls back to Georgia.
+- **A switch that is on has a white dot at night too**, on a track deep enough to show it.
+- **A main button that is not ready is its own colour, faded.** It was a grey block.
+- **A row of chips that scrolls fades at the edge.**
+- **App shell:** a page with nothing on it but an empty state shows it in the middle of the window on a desktop.
+- **Home header:** an action with `inMenu` leaves on a desktop, where the side menu holds it.
+
 ## 0.8.3 (2026-12-18)
 
 - **loading:** the laptop in the quill loaders keeps a real laptop's shape, 16 wide for 10 tall; it was drawn about 2.3 wide

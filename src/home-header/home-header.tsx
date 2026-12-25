@@ -10,8 +10,9 @@ export interface HomeHeaderProps {
   line?: ReactNode
   /** The library's `Bell`. */
   bell?: ReactNode
-  /** Round 44 px icon links and buttons. */
-  actions?: HeaderAction[]
+  /** Round 44 px icon links and buttons. `inMenu`: the app shell's side menu holds the same thing (Settings, Search), so on
+   *  a desktop this one leaves; on a phone it stays. */
+  actions?: (HeaderAction & { inMenu?: boolean })[]
   /** The app's own menu ("More"). Always the last of the buttons, in the corner. */
   more?: ReactNode
   linkAs?: ElementType
@@ -39,10 +40,10 @@ export function HomeHeader({ name, line, bell, actions, more, linkAs, children, 
           {bell}
           {actions?.map((a) => a.href != null && a.external
             // A link that leaves the app: a plain <a> in a new tab, as the page header draws it.
-            ? <a key={a.label} href={a.href} target="_blank" rel="noopener noreferrer" className="ss-home-action" aria-label={a.label} title={a.label} onClick={a.onClick}>{a.icon}</a>
+            ? <a key={a.label} href={a.href} target="_blank" rel="noopener noreferrer" className="ss-home-action" data-in-menu={a.inMenu ? '' : undefined} aria-label={a.label} title={a.label} onClick={a.onClick}>{a.icon}</a>
             : a.href != null
-            ? <Link key={a.label} href={a.href} className="ss-home-action" aria-label={a.label} title={a.label} onClick={a.onClick}>{a.icon}</Link>
-            : <button key={a.label} type="button" className="ss-home-action" aria-label={a.label} title={a.label} onClick={a.onClick}>{a.icon}</button>)}
+            ? <Link key={a.label} href={a.href} className="ss-home-action" data-in-menu={a.inMenu ? '' : undefined} aria-label={a.label} title={a.label} onClick={a.onClick}>{a.icon}</Link>
+            : <button key={a.label} type="button" className="ss-home-action" data-in-menu={a.inMenu ? '' : undefined} aria-label={a.label} title={a.label} onClick={a.onClick}>{a.icon}</button>)}
           {more}
         </div>
       </div>

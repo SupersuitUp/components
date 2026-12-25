@@ -13,12 +13,26 @@
 }
 .ss-nset-card { margin: 0 var(--ss-gutter, 16px); border-radius: 16px; background: var(--card, #FAF7F2); background-image: var(--sheen-surface, none); box-shadow: var(--elev-1, 0 0 0 1px var(--border, #D9CDBB)); overflow: hidden; }
 .ss-nset-row { padding: 13px 14px; }
-.ss-nset-row + .ss-nset-row { border-top: 1px solid var(--border, #D9CDBB); }
+.ss-nset-row + .ss-nset-row, .ss-nset-group + .ss-nset-row, .ss-nset-row + .ss-nset-group, .ss-nset-group + .ss-nset-group, .ss-nset-inside { border-top: 1px solid var(--border, #D9CDBB); }
 .ss-nset-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .ss-nset-text { min-width: 0; }
 .ss-nset-name { font-size: 15px; font-weight: 500; line-height: 1.35; }
 .ss-nset-detail { margin-top: 3px; font-size: 13px; line-height: 1.35; color: var(--muted-foreground, #665B4D); }
 .ss-nset-note { margin: 8px var(--ss-gutter, 16px) 0; font-size: 14px; line-height: 1.4; color: var(--muted-foreground, #665B4D); }
+
+/* A tile with several kinds: one row that says how they are set, and opens to them. */
+.ss-nset-door {
+  box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 60px; margin: 0; padding: 10px 14px;
+  border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.ss-nset-door .ss-nset-text, .ss-nset-door .ss-nset-name, .ss-nset-door .ss-nset-detail { display: block; }
+.ss-nset-door:focus-visible { outline-offset: -3px; border-radius: 16px; }
+.ss-nset-arrow { flex: none; color: var(--muted-foreground, #665B4D); transition: transform 180ms ease; }
+.ss-nset-group[data-open] .ss-nset-arrow { transform: rotate(180deg); }
+.ss-nset-group[data-open] .ss-nset-name { font-weight: 600; }
+.ss-nset-inside { background: color-mix(in srgb, var(--foreground, #2A231B) 3%, transparent); }
+.ss-nset-inside .ss-nset-name { font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .ss-nset-arrow { transition: none; } }
 
 /* The three-way switch: Buzz, Bell only, Off. The chosen one is a raised key with ink words, never an accent block: a
  * page holds a dozen of these, and a dozen filled blocks shout louder than the names they belong to. */

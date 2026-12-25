@@ -197,3 +197,35 @@ describe('Changed 2026-12-24 (proposed): sentence-case headings and raised cards
     for (const r of ['.ss-nset-card', '.ss-nset-note', '.ss-nset-head']) expect(rule(r)).toMatch(/var\(--ss-gutter, 16px\)/)
   })
 })
+
+describe('Changed 2026-12-25: many kinds are grouped by tile', () => {
+  const many: NoticeKindSetting[] = [
+    { id: 'r', name: 'Replies to you', detail: 'When someone replies', value: 'buzz', group: 'Cowitness' },
+    { id: 'm', name: 'New moments', detail: 'When someone shares', value: 'buzz', group: 'Cowitness' },
+    { id: 'i', name: 'Saves', detail: 'Saves to the board', value: 'off', group: 'Inspo' },
+    { id: 'p', name: 'New prayers', detail: 'When someone asks', value: 'bell', group: 'Pray' },
+    { id: 'q', name: 'Prayed', detail: 'When someone prays', value: 'buzz', group: 'Pray' },
+  ]
+  it('each group is one row that says how it is set, and opens to its kinds', () => {
+    const onKind = vi.fn()
+    render(<NoticeSettings {...props({ kinds: many, onKind })} />)
+    const section = screen.getByRole('region', { name: 'What buzzes your phone' })
+    const group = (name: string) => within(section).getByRole('button', { name: new RegExp(`^${name}`) })
+    expect(group('Cowitness').textContent).toBe('CowitnessAll buzz')
+    expect(group('Pray').textContent).toBe('Pray1 buzz, 1 bell only')
+    expect(within(section).queryAllByRole('radiogroup').map((g) => g.getAttribute('aria-label')), 'one kind alone needs no door').toEqual(['Saves'])
+    fireEvent.click(group('Cowitness'))
+    expect(group('Cowitness')).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.click(within(within(section).getByRole('radiogroup', { name: 'New moments' })).getByRole('radio', { name: 'Bell only' }))
+    expect(onKind).toHaveBeenCalledWith('m', 'bell')
+  })
+  it('a kind alone in its tile says which tile it is', () => {
+    render(<NoticeSettings {...props({ kinds: many })} />)
+    expect(screen.getByRole('radiogroup', { name: 'Saves' }).closest('.ss-nset-row')!.textContent).toContain('Inspo')
+  })
+  it('no groups given: every kind is on the page, as before', () => {
+    const { container } = render(<NoticeSettings {...props()} />)
+    expect(container.querySelectorAll('[role="radiogroup"]')).toHaveLength(3)
+    expect(container.querySelector('.ss-nset-group')).toBeNull()
+  })
+})

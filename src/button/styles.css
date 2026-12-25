@@ -29,7 +29,10 @@
 .ss-btn:focus { outline: none; }
 .ss-btn:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 3px; }
 /* Not yet: the shape stays and the depth goes, so it reads as not raised rather than as broken. */
-.ss-btn:disabled { cursor: default; background: var(--muted, #EFE4D6); background-image: none; color: var(--muted-foreground, #665B4D); box-shadow: 0 0 0 1px var(--border, #D9CDBB); }
+.ss-btn:disabled { cursor: default; background: transparent; background-image: none; color: var(--muted-foreground, #665B4D); box-shadow: 0 0 0 1px var(--border, #D9CDBB); }
+/* The main button keeps its own colour, faded: a grey one looks like a second button that works. */
+.ss-btn[data-look="main"]:disabled { background: color-mix(in srgb, var(--primary, #22324A) 45%, var(--card, #FCFAF6)); color: var(--primary-foreground, #F3EDE3); box-shadow: none; }
+.ss-btn[data-look="accent"]:disabled { background: color-mix(in srgb, var(--accent-fill, var(--primary, #22324A)) 55%, var(--card, #FCFAF6)); color: var(--accent-foreground, var(--primary-foreground, #F3EDE3)); box-shadow: none; }
 .ss-btn[data-busy] { cursor: progress; }
 
 .ss-btn-row { display: flex; gap: 8px; min-width: 0; }

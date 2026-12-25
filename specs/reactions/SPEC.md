@@ -68,8 +68,19 @@ louder than the words above them. This part shows what happened, and keeps the p
 | `quiet` | The smiley alone, for messages. |
 | `picksShown` | The picks stay on the page. |
 | `givenOnly` | What was given, and no way to give one here. |
+| `addOnly` | The smiley alone, for the end of a line that is already there. It takes no height. (2026-12-25) |
+| `face(id)` | Draws a person's face, about 20 px. Each chip then carries the faces of the others who gave it. (2026-12-25) |
 | `busy`, `words`, `className` | Off while saving, the app's own words, the app's own class. |
 
 ## Theme roles used
 
 `foreground`, `muted-foreground`, `popover` (or `card`), `border`, `accent-ink`, `ring`. Depth: `elev-3`.
+
+## Changed 2026-12-25 (proposed)
+
+The conversation under a picture said each reaction twice: once as a list with names, and once as a chip. Each message had an empty row of its own for the smiley.
+
+- **A chip can carry faces.** With `face`, it shows the others who gave it, three at most, then "+2". Yours is the chip's tint, so your own face is not on it. The names are still what a screen reader says.
+- **The smiley can stand alone** (`addOnly`) at the end of a line that is already there, such as a message's name and time. It adds no height. Its tray opens inwards from the right edge.
+- Under a message, draw what was given with `givenOnly`, so a message with no reaction has no row.
+- Tests: `test/reactions/conformance.test.tsx`, the two blocks named "changed 2026-12-25".

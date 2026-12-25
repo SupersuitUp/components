@@ -130,7 +130,7 @@ export function appThemeVars(c: AppColors, o: AppThemeOptions = {}): Record<stri
   // Deepened a little, the accent takes light words; one so light that it would turn muddy keeps itself and takes the ink.
   const deep = fillOf(c.accent, '#FFFFFF')
   const accentFill = dark || (lch(c.accent)[0] - lch(deep)[0] > 0.07 && ratio(c.ink, c.accent) >= QUIET_TEXT) ? toHex(rgb(c.accent)) : deep
-  const switchOn = dark ? accentFill : fillOf(accentFill, '#FFFFFF', 3)
+  const switchOn = fillOf(accentFill, '#FFFFFF', 3)
   const sheen = dark ? c.ink : '#FFFFFF'
   const n = (v: number) => Math.round(v * depth * 1000) / 1000
   const s = (v: number) => (dark ? `rgb(0 0 0 / ${Math.min(0.85, n(v * 2.2))})` : `rgb(${channels(c.ink)} / ${n(v)})`)
@@ -149,14 +149,14 @@ export function appThemeVars(c: AppColors, o: AppThemeOptions = {}): Record<stri
     '--accent-ink': readable(c.accent, c.ink, [...grounds, iconGround], 3), '--accent-text': readable(c.accent, c.ink, grounds),
     '--primary': primary, '--primary-foreground': wordsOn(primary, c.bg, c.ink), '--ring': readable(c.accent, c.ink, grounds, 3),
     '--accent-fill': accentFill, '--accent-foreground': wordsOn(accentFill, c.bg, c.ink),
-    // A switch that is on. By day its dot is white, so a track too pale for it is deepened until the dot shows; at night the
-    // track glows as it is and the dot goes dark.
+    // A switch that is on. Its dot is white by day and by night, so a track too pale for it is deepened until the dot
+    // shows. A dark dot on a pale track, which the night once had, reads as a switch that is off.
     '--switch-on': switchOn, '--switch-dot-on': ratio('#FFFFFF', switchOn) >= 3 ? '#FFFFFF' : wordsOn(switchOn, c.bg, c.ink),
     '--destructive': readable(c.danger ?? (dark ? '#F2A49B' : '#A33327'), c.ink, grounds),
     '--scrim': dark ? 'rgb(0 0 0 / 0.6)' : `rgb(${channels(c.ink)} / 0.36)`,
     '--field': dark ? mix(c.bg, c.ink, 4) : '#FFFFFF', '--print': dark ? mix(c.ink, c.bg, 9) : '#FFFFFF',
     '--light-1': lights[0] ?? 'transparent', '--light-2': lights[1] ?? 'transparent', '--light-3': lights[2] ?? 'transparent',
-    ...(o.display ? { '--font-display': o.display } : {}), ...(o.text ? { '--font-text': o.text } : {}), '--display-weight': o.displayWeight ?? 500,
+    ...(o.display ? { '--font-display': withFigures(o.display) } : {}), ...(o.text ? { '--font-text': o.text } : {}), '--display-weight': o.displayWeight ?? 500,
     // The approved depth, in this app's own shade.
     ...(flat ? { '--elev-1': edge, '--elev-2': edge, '--elev-3': edge, '--btn-primary': 'none', '--btn-accent': 'none', '--btn-quiet': edge, '--press': edge, '--well': `inset ${edge}` } : {
     '--elev-1': `${top}, ${ring}, 0 2px 4px ${s(0.05)}, 0 14px 30px -14px ${s(0.24)}`,
@@ -176,6 +176,13 @@ export function appThemeVars(c: AppColors, o: AppThemeOptions = {}): Record<stri
   }
 }
 
+/** Georgia, the serif most screens fall back to, has only old-style figures: its 0 reads as the letter o and its 1 as a
+ *  capital I ("o of 6", "Dec Io"). So wherever a family falls back to it, the ten digits alone come from a serif with
+ *  full-height ones that is already on the device. Everything but the digits stays Georgia. */
+const FIGURES = '"App Figures"'
+const FIGURES_FACE = `@font-face{font-family:${FIGURES};src:local("Charter Roman"),local("Charter-Roman"),local("Charter"),local("Cambria"),local("Noto Serif"),local("Times New Roman");unicode-range:U+30-39}`
+const withFigures = (family: string) => (family.includes(FIGURES) ? family : family.replace(/(^|,\s*)(["']?)Georgia\2(?=\s*(,|$))/, `$1${FIGURES}, Georgia`))
+
 const rule = (vars: Record<string, string | number>, scheme: 'light' | 'dark') =>
   `${Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(';')};color-scheme:${scheme}`
 
@@ -186,7 +193,9 @@ const rule = (vars: Record<string, string | number>, scheme: 'light' | 'dark') =
  */
 export function appTheme(c: AppColors, o: AppStylesheetOptions = {}): string {
   const { night, ...rest } = o
-  const day = `:root{${rule(appThemeVars(c, rest), isDark(c.bg) ? 'dark' : 'light')}}`
+  const vars = appThemeVars(c, rest)
+  const face = String(vars['--font-display'] ?? '').includes(FIGURES) ? FIGURES_FACE : ''
+  const day = `${face}:root{${rule(vars, isDark(c.bg) ? 'dark' : 'light')}}`
   if (night === false) return day
   const dark = rule(appThemeVars(nightOf(c, night), rest), 'dark')
   return `${day}@media (prefers-color-scheme:dark){:root:not([data-appearance="light"]){${dark}}}:root[data-appearance="dark"]{${dark}}`

@@ -133,3 +133,7 @@ Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. T
   one with `aria-current="page"`. Each takes a `count`, drawn as a flag with `needsYou`. `scroll` keeps one line that runs to
   both edges of the page on a phone. No hooks, so a server component renders it. Apps drew these by hand with a copied style.
 - Test: `test/choice-chips/conformance.test.tsx`, "Changed 2026-12-24".
+
+## Changed 2026-12-25 (proposed)
+
+- **A row of links that scrolls fades at the page's edge.** A chip cut by the edge reads as more to come, never as a broken word. The row ends with 36 px of room, so the last chip is whole.

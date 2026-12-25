@@ -89,3 +89,7 @@ No size is shorter than 44 px. Long words wrap inside the button; they are never
 ## Open questions for the maintainer
 
 1. **One `main` per screen** is a rule for the app, not a check in the part. Recommended: keep it a rule.
+
+## Changed 2026-12-25 (proposed)
+
+- **Not yet, for a main or an accent button: its own colour, faded, was the `muted` fill.** A grey one looked like a second button that works. The other looks keep a hairline and quiet words, with no fill.

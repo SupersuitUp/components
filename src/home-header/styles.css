@@ -14,4 +14,4 @@
 .ss-home-action:focus { outline: none; }
 .ss-home-action:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: -2px; }
 .ss-home > .ss-people { margin: 16px -12px 0; }
-@media (min-width: 1024px) { .ss-shell .ss-home { padding-top: 32px; } .ss-shell .ss-home-name { font-size: 44px; } .ss-shell .ss-home-name[data-size="small"] { font-size: 34px; } }
+@media (min-width: 1024px) { .ss-shell .ss-home { padding-top: 32px; } .ss-shell .ss-home-name { font-size: 44px; } .ss-shell .ss-home-name[data-size="small"] { font-size: 34px; } .ss-shell .ss-home-action[data-in-menu] { display: none; } }
