@@ -38,8 +38,8 @@
   content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
   background: #FFFFFF; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); transition: left 0.15s ease;
 }
-.ss-nset-switch[aria-checked="true"] { background: var(--accent-ink, #2B3B50); box-shadow: none; }
-.ss-nset-switch[aria-checked="true"]::after { left: 22px; }
+.ss-nset-switch[aria-checked="true"] { background: var(--accent-fill, var(--accent-ink, #2B3B50)); box-shadow: none; }
+.ss-nset-switch[aria-checked="true"]::after { left: 22px; background: var(--switch-dot-on, #FFFFFF); }
 @media (prefers-reduced-motion: reduce) { .ss-nset-switch::after { transition: none; } }
 
 /* The times: a chip each, with the real time field laid over it (the phone's own picker opens on a tap). */

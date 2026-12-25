@@ -113,6 +113,10 @@ describe('sizes and the list', () => {
     expect(rule('.ss-switch-help')).toMatch(/font-size: 14px/)
   })
 
+  it('the dot takes the theme\'s own colour while the switch is on, so it is never white on a pale track at night', () => {
+    expect(rule('.ss-switch-row[data-on] .ss-switch-thumb')).toMatch(/background: var\(--switch-dot-on, #FFFFFF\)/)
+  })
+
   it('a switch list is one named group in a raised card, with a line between rows', () => {
     const { container } = render(<SwitchList label="Alerts">
       <SwitchRow label="Someone shares a moment" checked onChange={() => {}} />

@@ -162,7 +162,8 @@ it('a three-way switch has one option in the tab order, and the arrow keys move 
 it('targets are at least 44 px; the switch is the accent when on', () => {
   expect(rule('.ss-nset-option')).toMatch(/min-height: 44px/)
   expect(rule('.ss-nset-switch')).toMatch(/width: 51px/)
-  expect(rule('.ss-nset-switch[aria-checked="true"]')).toMatch(/var\(--accent-ink/)
+  expect(rule('.ss-nset-switch[aria-checked="true"]')).toMatch(/background: var\(--accent-fill, var\(--accent-ink/)
+  expect(rule('.ss-nset-switch[aria-checked="true"]::after'), 'the dot shows on its track at night').toMatch(/background: var\(--switch-dot-on, #FFFFFF\)/)
   expect(rule('.ss-nset-btn')).toMatch(/min-height: 44px/)
 })
 

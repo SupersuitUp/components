@@ -148,6 +148,8 @@ export function appThemeVars(c: AppColors, o: AppThemeOptions = {}): Record<stri
     '--accent-ink': readable(c.accent, c.ink, [...grounds, iconGround], 3), '--accent-text': readable(c.accent, c.ink, grounds),
     '--primary': primary, '--primary-foreground': wordsOn(primary, c.bg, c.ink), '--ring': readable(c.accent, c.ink, grounds, 3),
     '--accent-fill': accentFill, '--accent-foreground': wordsOn(accentFill, c.bg, c.ink),
+    // The dot of a switch that is on: white where white shows on the track, else the words' own colour (a pale track at night).
+    '--switch-dot-on': ratio('#FFFFFF', accentFill) >= 3 ? '#FFFFFF' : wordsOn(accentFill, c.bg, c.ink),
     '--destructive': readable(c.danger ?? (dark ? '#F2A49B' : '#A33327'), c.ink, grounds),
     '--scrim': dark ? 'rgb(0 0 0 / 0.6)' : `rgb(${channels(c.ink)} / 0.36)`,
     '--field': dark ? mix(c.bg, c.ink, 4) : '#FFFFFF', '--print': dark ? mix(c.ink, c.bg, 9) : '#FFFFFF',

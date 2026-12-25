@@ -56,6 +56,10 @@ describe.each(looks)('%s', (_name, c) => {
     }
   })
 
+  it('the dot of a switch that is on stands out from its track at 3 to 1, by day and by night', () => {
+    expect(contrast(v['--switch-dot-on'], v['--accent-fill'])).toBeGreaterThanOrEqual(3)
+  })
+
   it('the words on every filled button read at 4.5 to 1', () => {
     expect(contrast(v['--primary-foreground'], v['--primary']), 'the main button').toBeGreaterThanOrEqual(4.5)
     expect(contrast(v['--accent-foreground'], v['--accent-fill']), 'the accent button').toBeGreaterThanOrEqual(4.5)
