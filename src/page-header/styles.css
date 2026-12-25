@@ -78,15 +78,18 @@
 .ss-ph[data-form="desktop"][data-pane="list"] .ss-ph-title { font-size: 30px; }
 .ss-ph[data-form="desktop"][data-pane="detail"] .ss-ph-row { padding-left: 36px; }
 .ss-ph[data-form="desktop"][data-pane="detail"] .ss-ph-title { font-size: 28px; }
+/* A long title gives way to the buttons, never the other way round. The first 10 px keep a button clear of the bell's count. */
+.ss-ph[data-form="desktop"] .ss-ph-end { flex: none; }
 .ss-ph[data-form="desktop"] .ss-ph-action {
-  width: auto; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  width: auto; margin-left: 10px; min-height: 44px; padding: 0 16px; border-radius: 999px;
   background: var(--primary, #22324A); background-image: var(--sheen-primary, none); box-shadow: var(--btn-primary, none); color: var(--primary-foreground, #F3EDE3); font-size: 15px; font-weight: 600;
 }
 .ss-ph[data-form="desktop"] .ss-ph-action[data-quiet] { background: var(--raised, var(--card, #FAF7F2)); background-image: var(--sheen-quiet, none); box-shadow: var(--btn-quiet, inset 0 0 0 1px var(--border, #D9CDBB)); color: var(--foreground, #2A231B); }
 .ss-ph[data-form="desktop"] .ss-ph-action svg { width: 18px; height: 18px; }
 .ss-ph[data-form="desktop"] .ss-ph-action-word { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
 /* The list pane is narrow, so its button stays a round icon and the title keeps the room (its word is still read). */
-.ss-ph[data-form="desktop"][data-pane="list"] .ss-ph-action { width: 44px; padding: 0; }
+.ss-ph[data-form="desktop"][data-pane="list"] .ss-ph-action { width: 44px; padding: 0; margin-left: 0; }
+.ss-ph[data-form="desktop"][data-pane="list"] .ss-ph-action[data-quiet] { background: transparent; box-shadow: none; }
 .ss-ph[data-form="desktop"][data-pane="list"] .ss-ph-action-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .ss-ph-crumb {
   flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px 0 4px; margin-left: -12px;
@@ -121,13 +124,15 @@
   .ss-ph[data-form="phone"][data-in-shell][data-pane="list"] .ss-ph-title { font-size: 30px; }
   .ss-ph[data-form="phone"][data-in-shell][data-pane="detail"] { padding-left: 36px; }
   .ss-ph[data-form="phone"][data-in-shell][data-pane="detail"] .ss-ph-title { font-size: 28px; }
+  .ss-ph[data-form="phone"][data-in-shell] .ss-ph-end { flex: none; }
   .ss-ph[data-form="phone"][data-in-shell] .ss-ph-action {
-    width: auto; min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 600;
+    width: auto; margin-left: 10px; min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 600;
     background: var(--primary, #22324A); background-image: var(--sheen-primary, none); box-shadow: var(--btn-primary, none); color: var(--primary-foreground, #F3EDE3);
   }
   .ss-ph[data-form="phone"][data-in-shell] .ss-ph-action[data-quiet] { background: var(--raised, var(--card, #FAF7F2)); background-image: var(--sheen-quiet, none); box-shadow: var(--btn-quiet, inset 0 0 0 1px var(--border, #D9CDBB)); color: var(--foreground, #2A231B); }
   .ss-ph[data-form="phone"][data-in-shell] .ss-ph-action svg { width: 18px; height: 18px; }
   .ss-ph[data-form="phone"][data-in-shell] .ss-ph-action-word { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
-  .ss-ph[data-form="phone"][data-in-shell][data-pane="list"] .ss-ph-action { width: 44px; padding: 0; }
+  .ss-ph[data-form="phone"][data-in-shell][data-pane="list"] .ss-ph-action { width: 44px; padding: 0; margin-left: 0; }
+  .ss-ph[data-form="phone"][data-in-shell][data-pane="list"] .ss-ph-action[data-quiet] { background: transparent; box-shadow: none; }
   .ss-ph[data-form="phone"][data-in-shell][data-pane="list"] .ss-ph-action-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }

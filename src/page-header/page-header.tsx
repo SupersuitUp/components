@@ -35,7 +35,8 @@ export interface HeaderAction {
   /** The link leaves the app: a plain `<a>` that opens in a new tab, with `rel="noopener noreferrer"`. */
   external?: boolean
   onClick?: () => void
-  /** On a desktop, the filled one of two or more. With none marked, all are quiet. A single action is always the main one. */
+  /** On a desktop, the filled one of two or more. With none marked, all are quiet. A single action is the main one, unless
+   *  the screen says `main: false`: Share on a page of prose must not be its loudest thing. */
   main?: boolean
 }
 export interface MenuItem {
@@ -179,7 +180,7 @@ export function PageHeader(p: PageHeaderProps) {
   const end = (
     <span className="ss-ph-end">
       {p.pane !== 'list' && p.bell}
-      {p.actions?.map((a, i) => <Action key={i} a={a} Link={Link} quiet={p.actions!.length > 1 && !a.main} />)}
+      {p.actions?.map((a, i) => <Action key={i} a={a} Link={Link} quiet={a.main === undefined ? p.actions!.length > 1 : !a.main} />)}
       {/* Two panes on a desktop need one bell and one More, so the list's are kept together for the stylesheet to place. */}
       {p.pane === 'list' ? <span className="ss-ph-tools">{p.bell}{signedIn && <More w={w} items={items} />}</span> : signedIn && <More w={w} items={items} />}
     </span>

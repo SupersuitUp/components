@@ -327,6 +327,17 @@ describe('Changed 2026-12-24 (proposed): one filled button in a desktop title ro
   const how = { label: 'How to update', icon: <i />, href: '/how' }
   const log = { label: 'Activity', icon: <i />, href: '/log' }
   const looks = () => screen.getAllByRole('link').filter((a) => a.classList.contains('ss-ph-action')).map((a) => [a.textContent, a.hasAttribute('data-quiet')])
+  it('one action is quiet when the screen says it is not the main one, and in a list pane it is a plain icon', () => {
+    render(<Desk><PageHeader title="A poem" actions={[{ label: 'Share a private link', icon: <svg />, href: '/share', main: false }]} /></Desk>)
+    expect(looks()).toEqual([['Share a private link', true]])
+    expect(rule('.ss-ph[data-form="desktop"][data-pane="list"] .ss-ph-action[data-quiet]')).toMatch(/background: transparent; box-shadow: none/)
+    expect(rule('.ss-ph[data-form="phone"][data-in-shell][data-pane="list"] .ss-ph-action[data-quiet]')).toMatch(/background: transparent; box-shadow: none/)
+  })
+  it('a long title gives way to the buttons, and a button keeps clear of the bell\'s count', () => {
+    expect(rule('.ss-ph[data-form="desktop"] .ss-ph-end')).toMatch(/flex: none/)
+    expect(rule('.ss-ph[data-form="desktop"] .ss-ph-action')).toMatch(/margin-left: 10px/)
+    expect(rule('.ss-ph[data-form="desktop"][data-pane="list"] .ss-ph-action')).toMatch(/margin-left: 0/)
+  })
   it('one action is the main one, as before', () => {
     render(<Desk><PageHeader title="Projects" actions={[how]} /></Desk>)
     expect(looks()).toEqual([['How to update', false]])

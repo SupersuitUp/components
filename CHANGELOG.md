@@ -33,6 +33,8 @@ The nine new specs and the changes to the older parts are proposed and wait for 
   can drop it.
 - **A list beside its detail shows one bell and one More**, in the top right corner. Nothing to do: `pane="list"` and
   `pane="detail"` say which header is which.
+- **A screen's one button may be quiet**: `actions={[{ ..., main: false }]}`. In a list pane that is a plain icon. A long
+  desktop title now gives way to the buttons, and a button stands clear of the bell's count.
 - **Inside the detail pane `--ss-gutter` is 0**, on a desktop. The pane has its own edge. Remove any class that undid the
   second step in.
 

@@ -162,3 +162,7 @@ Status of this section: proposed 2026-12-25, waiting for the maintainer's yes. T
   bell and More. With an item open its header has them, at the right; with none open the list's stand in that same corner,
   so they never move. The list pane keeps its own buttons. On a phone nothing changes.
 - Test: `test/page-header/conformance.test.tsx`, "one bell and one More on a desktop's two panes".
+- **A single action may be quiet.** `main: false` on it gives the raised quiet key, or a plain icon in a list pane. Left out, a
+  single action is filled, as before.
+- **A long title gives way to the buttons.** On a desktop the buttons never shrink, and a button stands 10 px clear of the
+  bell's count.
