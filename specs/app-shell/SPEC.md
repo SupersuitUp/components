@@ -38,7 +38,7 @@ Each template sets its own frame today: a 30rem column, centred, with safe-area 
 | 5 | Desktop, list and detail, nothing open | The list pane, and an empty detail pane that says "Nothing open" and "Pick a {thing} on the left to see it here." |
 | 6 | Desktop, list and detail, an item open | The open item's row is selected. The detail pane shows the item under its own header. |
 | 7 | Desktop, a sheet becomes a dialog | The same content as state 3, 560 px wide, centred, with a close button. |
-| 8 | Side menu with counts | A long tile name wraps onto a second line, never cut off. Filled count: something waits on this person. Outlined count: a plain total. Hover, selected and focus shown. |
+| 8 | Side menu with counts | A long tile name, and the app's own name (2026-12-25), wraps onto a second line, never cut off. Filled count: something waits on this person. Outlined count: a plain total. Hover, selected and focus shown. |
 
 ## Sizes and breakpoints
 

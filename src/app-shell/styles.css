@@ -50,7 +50,8 @@ body:has(.ss-backdrop) .ss-shell { background: transparent; }
 /* ---------- the side menu ---------- */
 .ss-shell-app { display: flex; align-items: center; gap: 10px; padding: 4px 12px 18px; font-family: var(--font-display, "Instrument Serif", Georgia, serif); font-size: 26px; letter-spacing: var(--display-tracking, -0.01em); }
 .ss-shell-mark { flex: none; width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: var(--primary, #22324A); color: var(--primary-foreground, #F3EDE3); font-family: var(--font-text, "DM Sans", system-ui, sans-serif); font-size: 14px; font-weight: 600; }
-.ss-shell-app-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The app's own name wraps, as a tile's does. It was cut off at "Liberty Isla..." (2026-12-25). */
+.ss-shell-app-name { min-width: 0; line-height: 1.12; overflow-wrap: anywhere; text-wrap: balance; }
 .ss-shell-nav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .ss-shell-nav-link {
   position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 10px 0 12px;
