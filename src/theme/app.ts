@@ -108,7 +108,7 @@ function lightsOf(c: AppColors, dark: boolean): string[] {
   const [L] = lch(c.bg), [, aC, aH] = lch(c.accent)
   const near = aH + (Math.cos(aH) >= 0 ? 1 : -1) * (Math.PI / 3.4)
   const at = (step: number, chroma: number, hue: number) => ofLch(L + (dark ? step : -step), Math.min(aC * 0.42, chroma), hue)
-  return [at(dark ? 0.06 : 0.036, dark ? 0.036 : 0.044, aH), at(dark ? 0.045 : 0.026, dark ? 0.022 : 0.038, near), dark ? mix(c.bg, c.ink, 6) : mix(c.bg, '#FFFFFF', 85)]
+  return [at(dark ? 0.06 : 0.036, dark ? 0.036 : 0.044, aH), at(dark ? 0.045 : 0.024, dark ? 0.022 : 0.032, near), dark ? mix(c.bg, c.ink, 6) : mix(c.bg, '#FFFFFF', 85)]
 }
 
 /** Every variable the library reads, for one look. Day or night is read from the page's own colour. */
