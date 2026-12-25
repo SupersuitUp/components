@@ -533,6 +533,11 @@ A change to an approved component changes its spec and mockup first, with the ma
 
 Bump the version in `package.json`, add the CHANGELOG entry, commit, then push a tag: `git tag vX.Y.Z && git push origin vX.Y.Z`. GitHub Actions publishes through npm trusted publishing (OIDC). No token is stored anywhere. See `.github/workflows/publish.yml`.
 
+
+### Before a release: try it in an app
+
+`node scripts/try-in-app.mjs <app folder> <built package folder>` puts an unreleased build over the app's installed copy, with no change to its lock file. `node scripts/home-size.mjs <built app folder> [route]` prints the JavaScript and CSS a screen sends on its first load; run it on a build of the old code and of the new, and compare.
+
 ## License
 
 MIT
