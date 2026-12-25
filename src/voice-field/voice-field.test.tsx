@@ -22,6 +22,16 @@ it('a voice field is a text field with the voice control inside it, in one conta
   expect(v).toBe('hi')
 })
 
+it('tools: an app\'s own small button (a picture) stands inside the box, beside the mic, and nothing is drawn without one', () => {
+  const { container, rerender } = render(<VoiceField store={memoryStore()} id="t" label="Your reply" value="" onChange={() => {}} Mic={FakeMic} onSend={() => {}} multiline tools={<button type="button" aria-label="Add a picture" />} />)
+  const box = container.querySelector('[data-voice-field]')!
+  const tools = screen.getByRole('button', { name: 'Add a picture' }).parentElement!
+  expect(tools.className).toBe('vf-tools'); expect(tools.parentElement).toBe(box)
+  expect(tools.nextElementSibling!.matches('[data-voice-control]')).toBe(true)
+  rerender(<VoiceField store={memoryStore()} id="t" label="Your reply" value="" onChange={() => {}} Mic={FakeMic} onSend={() => {}} multiline />)
+  expect(container.querySelector('.vf-tools')).toBeNull()
+})
+
 it('the label is visually hidden with no stylesheet, and carries the app\'s own class when given one', () => {
   render(<VoiceField store={memoryStore()} id="l" label="Your note" value="" onChange={() => {}} Mic={FakeMic} labelClassName="sr-only" />)
   const label = screen.getByText('Your note')

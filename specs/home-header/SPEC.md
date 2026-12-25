@@ -15,7 +15,7 @@ The [page header](../page-header/SPEC.md) is for a screen below the home: it has
 
 1. **Name**, the page's one `h1`, in the display face, at the left edge everything else hangs from.
 2. **Line** (optional): one quiet line under the name, such as the day.
-3. **End**, at the right: round icon buttons (search, settings), then the bell.
+3. **End**, at the right: the bell, then round icon buttons (search, settings).
 4. **Children** (optional), under the name: the [people](../face/SPEC.md).
 
 ## States
@@ -55,7 +55,7 @@ The name takes the room it needs. The buttons never shrink.
 | `name` | The app's name. |
 | `line` | One quiet line. |
 | `actions` | The round buttons: `label`, `icon`, and `href` (with `external`) or `onClick`. The same shape the page header takes. |
-| `bell` | The library's [bell](../bell/SPEC.md). It is drawn last, at the far right, after the header's own buttons. In the [page header](../page-header/SPEC.md) the bell is first among the buttons. The two orders are on purpose (the maintainer, 2026-12-24). |
+| `bell` | The library's [bell](../bell/SPEC.md). It is drawn first among the header's buttons, as in the [page header](../page-header/SPEC.md), so the row reads the same on every screen. |
 | `linkAs` | The app's own link component. |
 | `children`, `className` | What goes under the name, and the app's own class. |
 

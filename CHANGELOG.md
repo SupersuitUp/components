@@ -64,7 +64,7 @@ The nine new specs and the changes to the older parts are proposed and wait for 
   at night, 3 to 1 at least.
 - **app-shell:** `person.face` draws the signed-in person in the side menu as their face. `wide` lets a desktop page grow to 78rem. `ShellBody` holds what is under a header. The shell sets
   `--ss-gutter` (16 px, 32 px from 1024 px), which the page header and the home header read.
-- **voice-field:** its recorder comes from `@supersuit/suggest-a-change` 0.6, 0.7 or 0.8, so an app that uses 0.8 installs
+- **voice-field:** `tools` puts an app's own small buttons inside the box, beside the mic (add a picture). Its recorder comes from `@supersuit/suggest-a-change` 0.6, 0.7 or 0.8, so an app that uses 0.8 installs
   one copy of it, never two.
 - **backdrop:** `<Backdrop />`, first in `<body>`, puts soft light behind a whole app in its own colours, by day and by
   night. It drifts by `transform` alone, stands still under reduced motion, and no text reads worse on it. `appTheme` now
@@ -107,7 +107,7 @@ The nine new specs and the changes to the older parts are proposed and wait for 
 - **home-header:** an action marked `external` now opens in a new tab as a plain link, as it does in the page header.
 - **app-shell:** `ShellBody` was written but not exported, so an app could not import it. It is exported now.
 
-**Decided by the maintainer on 2026-12-24, after the first pass**
+**Settled on 2026-12-24 after the first pass, and proposed with the rest**
 
 - **theme, fonts:** `appTheme` wrote `--font-display: inherit` and `--font-text: inherit`. On a variable that does not
   mean "the page's font": it made the variable empty, and every part fell back to the library's own faces. Each is now
@@ -130,11 +130,10 @@ The nine new specs and the changes to the older parts are proposed and wait for 
   shadow, no ledge under a button, and a hairline where a card or a quiet button was raised.
 - **empty-state, push-opt-in:** with reduced motion a pressed button does not move.
 - **home-header:** the name no longer balances its lines, which split "A Made-up Family" at its hyphen. The bell is
-  last here and first in the page header, on purpose; the spec says so.
+  first among its buttons, as in the page header.
 
 **Known, not fixed here** (each is an open question in its spec)
 
-- **switch-row:** by night the white thumb on the on track reads at 2.2 to 2.4 to 1.
 - **prints:** a long slip shows part of a sixth line under the ellipsis.
 - **Page header: no jump on a desktop.** Inside the app shell the server sends the phone's header at every width, and a slow
   load showed it on a desktop before the title row replaced it. The stylesheet now draws it as the title row from the

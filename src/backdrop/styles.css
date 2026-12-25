@@ -4,7 +4,6 @@
  * nothing is painted again while they drift and the page's own work is not touched: no blur, no blending, no script.
  * The browser stops them itself while the app is out of sight.
  */
-@layer components {
 body:has(.ss-backdrop) { background: transparent; }
 .ss-backdrop { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; background: var(--background, #F3E5D5); }
 .ss-backdrop > i { position: absolute; inset: -22%; will-change: transform; }
@@ -25,4 +24,3 @@ body:has(.ss-backdrop) { background: transparent; }
 @keyframes ss-light-b { from { transform: translate3d(7%, 7%, 0) scale(1.12); } to { transform: translate3d(-13%, -10%, 0) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .ss-backdrop > i, .ss-backdrop > i:first-child, .ss-backdrop > i:last-child { animation: none; } }
 @media print { .ss-backdrop { display: none; } }
-}

@@ -84,10 +84,11 @@ describe('the round buttons', () => {
     expect(help.getAttribute('rel')).toBe('noopener noreferrer')
   })
 
-  it('the bell sits with them, after the actions', () => {
-    const { container } = render(<HomeHeader name="Us" bell={<button type="button" aria-label="Notifications, 2 unread">B</button>} actions={[{ label: 'Search', icon, href: '/search' }]} />)
-    const end = container.querySelector('.ss-home-end') as HTMLElement
-    expect([...end.children].map((c) => c.getAttribute('aria-label'))).toEqual(['Search', 'Notifications, 2 unread'])
+  it('the bell stands first among them, as in the page header, so it is in one place in the row on every screen', () => {
+    render(<HomeHeader name="Us" bell={<button type="button" aria-label="Notifications, 2 unread">B</button>} actions={[{ label: 'Search', icon, href: '/search' }]} />)
+    const bell = screen.getByRole('button', { name: 'Notifications, 2 unread' })
+    expect(bell.parentElement!.firstElementChild).toBe(bell)
+    expect(bell.compareDocumentPosition(screen.getByRole('link', { name: 'Search' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })
 

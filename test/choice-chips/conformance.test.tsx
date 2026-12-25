@@ -169,7 +169,7 @@ describe.each(['theme-maison-dawn', 'theme-maison-night'])('%s', (theme) => {
 it('every chip and segment is at least 44 px tall, chosen is primary, and the label and help sit where the spec puts them', () => {
   expect(rule('.ss-chip')).toMatch(/min-height: 44px/)
   expect(rule('.ss-seg-option')).toMatch(/min-height: 44px/)
-  expect(rule('.ss-chip[aria-pressed="true"], .ss-chip[aria-checked="true"]')).toMatch(/var\(--primary\b/)
+  expect(rule('.ss-chip[aria-pressed="true"], .ss-chip[aria-checked="true"], .ss-chip[aria-current]')).toMatch(/var\(--primary\b/)
   expect(rule('.ss-seg-option[aria-checked="true"]')).toMatch(/var\(--primary\b/)
   expect(rule('.ss-chip[aria-disabled="true"]')).toMatch(/var\(--muted\b/)
   expect(rule('.ss-seg-track')).toMatch(/padding: 2px/)
@@ -194,8 +194,8 @@ describe('Changed 2026-12-24 (proposed): depth, with the old look as the fallbac
   it('a pressed chip sinks, a chosen chip stays pressed, and a disabled chip takes no sheen', () => {
     expect(rule('.ss-chip:active:not([aria-disabled="true"])')).toMatch(/translateY\(var\(--press-move, 0\)\)/)
     expect(rule('.ss-chip:active:not([aria-disabled="true"])')).toMatch(/box-shadow: var\(--press, inset 0 0 0 1px var\(--input, #C5B399\)\)/)
-    expect(rule('.ss-chip[aria-pressed="true"], .ss-chip[aria-checked="true"]')).toMatch(/background-image: var\(--sheen-primary, none\)/)
-    expect(rule('.ss-chip[aria-pressed="true"], .ss-chip[aria-checked="true"]')).toMatch(/box-shadow: var\(--press, none\)/)
+    expect(rule('.ss-chip[aria-pressed="true"], .ss-chip[aria-checked="true"], .ss-chip[aria-current]')).toMatch(/background-image: var\(--sheen-primary, none\)/)
+    expect(rule('.ss-chip[aria-pressed="true"], .ss-chip[aria-checked="true"], .ss-chip[aria-current]')).toMatch(/box-shadow: var\(--press, none\)/)
     expect(rule('.ss-chip[aria-disabled="true"]')).toMatch(/background-image: none/)
   })
   it('the track is a well, with its inset edge when no depth is set; the chosen segment takes the sheen', () => {
