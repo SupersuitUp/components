@@ -28,9 +28,9 @@ louder than the words above them. This part shows what happened, and keeps the p
 | 2 | Nothing given, quiet | The smiley alone. For messages, where the row repeats. |
 | 3 | Given | The chips, then the smiley. |
 | 4 | Yours | Your chip is tinted with the accent. |
-| 5 | Open | The tray, above the smiley. Below it when the top of the window is near. |
+| 5 | Open | The tray, above the smiley. Below it when the top of the window, or of a pane that scrolls, is near. It is pulled back from the right edge. |
 | 6 | Any emoji | The tray is a field. What is not one emoji is ignored. |
-| 7 | Picks shown | The tray sits on the page, with no shadow. For a screen that is there to react. |
+| 7 | Picks shown | The tray sits on the page, with no shadow. For a screen that is there to react. A pick that only you gave is marked in the tray and has no chip. |
 | 8 | Given only | The chips, and no smiley. Nothing at all when nothing was given. |
 | 9 | Busy | Every button is off. |
 

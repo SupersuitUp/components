@@ -3,7 +3,7 @@
 // said, a tap takes yours back, Escape and a tap outside close the tray, and every target is 44 px.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { Reactions, type ReactionsProps } from '../../src/reactions/index.js'
 
@@ -102,6 +102,34 @@ describe('giving one and taking it back', () => {
   })
 })
 
+describe('where the tray opens', () => {
+  // jsdom lays nothing out, so each element here says where it is.
+  const at = (r: Partial<DOMRect>) => ({ top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({}), ...r }) as DOMRect
+  const place = (tray: Partial<DOMRect>, pane?: Partial<DOMRect>) => {
+    const real = Element.prototype.getBoundingClientRect
+    const spy = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      if (this.classList.contains('ss-react-tray')) return at(tray)
+      if (this.id === 'pane' && pane) return at(pane)
+      return real.call(this)
+    })
+    render(<div id="pane" style={pane ? { overflowY: 'auto' } : {}}><Reactions me="ana" names={names} marks={[]} quick={quick} onToggle={() => {}} /></div>)
+    open()
+    spy.mockRestore()
+    return screen.getByRole('group', { name: 'Choose a reaction' })
+  }
+  it('above the smiley when there is room, and below it near the top of the window', () => {
+    expect(place({ top: 300, left: 20, right: 336 })).not.toHaveAttribute('data-below')
+    cleanup()
+    expect(place({ top: 20, left: 20, right: 336 })).toHaveAttribute('data-below')
+  })
+  it('below it near the top of a pane that scrolls, which would cut it off', () => {
+    expect(place({ top: 160, left: 20, right: 336 }, { top: 200, left: 0, right: 900 })).toHaveAttribute('data-below')
+  })
+  it('pulled back from the right edge of the pane it is in', () => {
+    expect(place({ top: 300, left: 300, right: 616 }, { top: 0, left: 0, right: 600 }).style.marginLeft).toBe('-28px')
+  })
+})
+
 describe('any other emoji', () => {
   it('is offered only when the app says how to read one', () => {
     draw(); open()
@@ -132,6 +160,13 @@ describe('other shapes', () => {
     expect(container.querySelector('.ss-react-tray')).toHaveAttribute('data-inline')
     expect(screen.queryByRole('button', { name: 'React' })).toBeNull()
     expect(screen.getByRole('button', { name: '🎉 from Ben' })).toBeTruthy()
+  })
+  it('with the picks shown, one that only you gave is marked in the tray and not said twice', () => {
+    draw({ picksShown: true, marks: [{ by: 'ana', emoji: '❤️' }, { by: 'ana', emoji: '🔥' }, { by: 'ben', emoji: '🔥' }, { by: 'ana', emoji: '🎉' }] })
+    expect(screen.queryByRole('button', { name: '❤️ from you' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Remove ❤️' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: '🔥 from you and Ben' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '🎉 from you' })).toBeTruthy()
   })
   it('given only: what was given, with no smiley, and nothing at all when nothing was', () => {
     const { container, rerender } = draw({ givenOnly: true, marks: [{ by: 'ben', emoji: '🔥' }] })

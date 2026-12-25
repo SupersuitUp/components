@@ -57,6 +57,18 @@ const Plus = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13" /></svg>
 )
 
+/** Where the tray may go: inside the window under a header, and inside every pane around it that would cut it off. */
+function roomFor(el: HTMLElement) {
+  let top = 72, right = document.documentElement.clientWidth || window.innerWidth
+  for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
+    const { overflowX, overflowY } = getComputedStyle(n)
+    if (![overflowX, overflowY].some((o) => o && o !== 'visible')) continue
+    const r = n.getBoundingClientRect()
+    top = Math.max(top, r.top); right = Math.min(right, r.right)
+  }
+  return { top, right: right - 12 }
+}
+
 export function Reactions(p: ReactionsProps) {
   const w = { ...defaultReactionsWords, ...p.words }
   const [open, setOpen] = useState(false)
@@ -68,15 +80,17 @@ export function Reactions(p: ReactionsProps) {
 
   const peopleOf = (emoji: string) => [...new Set(p.marks.filter((m) => m.emoji === emoji).map((m) => m.by))]
   const given = [...new Set(p.marks.map((m) => m.emoji))]
+  // With the picks on the page, one only you gave is already marked there.
+  const chips = p.picksShown ? given.filter((e) => !p.quick.includes(e) || peopleOf(e).some((x) => x !== p.me)) : given
   const close = (refocus: boolean) => { setOpen(false); setTyping(false); setTyped(''); if (refocus) smiley.current?.focus() }
 
-  // Above the smiley, unless the window's top is too near; and pulled back when the window's right edge is.
+  // Above the smiley, unless the top is too near; and pulled back when the right edge is.
   useLayoutEffect(() => {
     const t = tray.current
     if (!open || !t) return
-    const r = t.getBoundingClientRect()
-    if (r.top < 72) t.dataset.below = ''
-    const over = r.right - (document.documentElement.clientWidth - 12)
+    const r = t.getBoundingClientRect(), room = roomFor(t)
+    if (r.top < room.top) t.dataset.below = ''
+    const over = r.right - room.right
     if (over > 0) t.style.marginLeft = `${-over}px`
     t.querySelector<HTMLElement>('button')?.focus({ preventScroll: true })
   }, [open])
@@ -123,7 +137,7 @@ export function Reactions(p: ReactionsProps) {
 
   return (
     <div ref={host} role="group" aria-label={w.given} className={['ss-react', p.className].filter(Boolean).join(' ')}>
-      {given.map((emoji) => {
+      {chips.map((emoji) => {
         const people = peopleOf(emoji)
         const mine = people.includes(p.me)
         const who = [...(mine ? [w.you] : []), ...people.filter((x) => x !== p.me).map((x) => p.names[x] ?? x)]
