@@ -108,6 +108,11 @@ describe('what a screen reader and a finger meet', () => {
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{ \.ss-print \{ transition: none; \} \}/)
   })
 
+  it('the ground behind a picture is the print\'s own paper, a shade darker, so a turned edge never shows a dark line at night', () => {
+    expect(rule('.ss-print-face')).toMatch(/background: color-mix\(in srgb, var\(--print, #FFFFFF\) 90%, #000\)/)
+    expect(rule('.ss-print-face')).not.toContain('--skeleton')
+  })
+
   it('the paper reads the theme\'s print role, white when none is set', () => {
     expect(rule('.ss-print')).toMatch(/background: var\(--print, #FFFFFF\)/)
     expect(rule('.ss-print-by')).toMatch(/var\(--print, #FFFFFF\)/)

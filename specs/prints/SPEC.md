@@ -58,7 +58,8 @@ What someone you love just shared is the one bold thing on a home. It arrives as
 
 ## Theme roles used
 
-`print`, `skeleton`, `background`, `foreground`. It draws a [face](../face/SPEC.md), so import the face stylesheet too.
+`print`, `background`, `foreground`. The ground behind a picture is the print's own paper, a shade darker: a dark ground
+showed as a jagged line along a turned edge at night. It draws a [face](../face/SPEC.md), so import the face stylesheet too.
 
 ## What it does not do
 

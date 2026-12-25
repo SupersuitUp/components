@@ -9,7 +9,7 @@
 .ss-print[data-at="0"] { z-index: 3; transform: rotate(-2.5deg); }
 .ss-print[data-at="1"] { z-index: 2; transform: translate(9%, -2%) rotate(5deg); }
 .ss-print[data-at="2"] { z-index: 1; transform: translate(3%, 5%) rotate(-8deg); }
-.ss-print-face { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 5px; background: var(--skeleton, #E6D6C2); }
+.ss-print-face { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 5px; background: color-mix(in srgb, var(--print, #FFFFFF) 90%, #000); }
 .ss-print-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ss-print-words { box-sizing: border-box; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; height: 100%; padding: 8px; background: var(--background, #F3E5D5); color: var(--foreground, #2A231B); font-size: 13px; line-height: 1.35; text-align: left; }
 .ss-print-mark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
