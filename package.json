@@ -1,6 +1,6 @@
 {
   "name": "@supersuit/components",
-  "version": "0.8.3",
+  "version": "0.9.0",
   "description": "The Supersuit component library: brand themes compiled to CSS (theme), one sound engine (sound), a measured depth check (check/depth), the @supersuit shadcn registry, and components with an approved spec, a React implementation and a conformance test (voice-field), and first-party usage analytics every app ships with (usage-analytics).",
   "type": "module",
   "exports": {
@@ -13,6 +13,11 @@
       "import": "./dist/voice-field/index.js"
     },
     "./voice-field/styles.css": "./dist/voice-field/styles.css",
+    "./reactions": {
+      "types": "./dist/reactions/index.d.ts",
+      "import": "./dist/reactions/index.js"
+    },
+    "./reactions/styles.css": "./dist/reactions/styles.css",
     "./row": {
       "types": "./dist/row/index.d.ts",
       "import": "./dist/row/index.js"
@@ -75,6 +80,55 @@
       "import": "./dist/push-opt-in/index.js"
     },
     "./push-opt-in/styles.css": "./dist/push-opt-in/styles.css",
+    "./appearance": {
+      "types": "./dist/appearance/index.d.ts",
+      "import": "./dist/appearance/index.js"
+    },
+    "./appearance/script": {
+      "types": "./dist/appearance/script.d.ts",
+      "import": "./dist/appearance/script.js"
+    },
+    "./appearance/styles.css": "./dist/appearance/styles.css",
+    "./button": {
+      "types": "./dist/button/index.d.ts",
+      "import": "./dist/button/index.js"
+    },
+    "./button/styles.css": "./dist/button/styles.css",
+    "./backdrop": {
+      "types": "./dist/backdrop/index.d.ts",
+      "import": "./dist/backdrop/index.js"
+    },
+    "./backdrop/styles.css": "./dist/backdrop/styles.css",
+    "./card": {
+      "types": "./dist/card/index.d.ts",
+      "import": "./dist/card/index.js"
+    },
+    "./card/styles.css": "./dist/card/styles.css",
+    "./disclosure": {
+      "types": "./dist/disclosure/index.d.ts",
+      "import": "./dist/disclosure/index.js"
+    },
+    "./disclosure/styles.css": "./dist/disclosure/styles.css",
+    "./face": {
+      "types": "./dist/face/index.d.ts",
+      "import": "./dist/face/index.js"
+    },
+    "./face/styles.css": "./dist/face/styles.css",
+    "./home-header": {
+      "types": "./dist/home-header/index.d.ts",
+      "import": "./dist/home-header/index.js"
+    },
+    "./home-header/styles.css": "./dist/home-header/styles.css",
+    "./prints": {
+      "types": "./dist/prints/index.d.ts",
+      "import": "./dist/prints/index.js"
+    },
+    "./prints/styles.css": "./dist/prints/styles.css",
+    "./switch-row": {
+      "types": "./dist/switch-row/index.d.ts",
+      "import": "./dist/switch-row/index.js"
+    },
+    "./switch-row/styles.css": "./dist/switch-row/styles.css",
     "./sound": {
       "types": "./dist/sound/index.d.ts",
       "import": "./dist/sound/index.js"
@@ -157,7 +211,7 @@
     "offline"
   ],
   "dependencies": {
-    "@supersuit/suggest-a-change": "^0.6.1"
+    "@supersuit/suggest-a-change": "^0.6.1 || ^0.7.0 || ^0.8.0 || ^0.9.0"
   },
   "peerDependencies": {
     "react": "^19.0.0",

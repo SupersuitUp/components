@@ -35,6 +35,9 @@ export interface HeaderAction {
   /** The link leaves the app: a plain `<a>` that opens in a new tab, with `rel="noopener noreferrer"`. */
   external?: boolean
   onClick?: () => void
+  /** On a desktop, the filled one of two or more. With none marked, all are quiet. A single action is the main one, unless
+   *  the screen says `main: false`: Share on a page of prose must not be its loudest thing. */
+  main?: boolean
 }
 export interface MenuItem {
   label: string
@@ -46,7 +49,7 @@ export interface PageHeaderProps {
   title: string
   /** The screen's fixed parent. `label` is the parent's name ("Home", "Expenses"); without it Back says "Back". */
   back?: { href: string; label?: string }
-  /** The screen's own buttons: icon buttons on a phone, filled pills with their word on a desktop. */
+  /** The screen's own buttons: icon buttons on a phone, pills with their word on a desktop, at most one of them filled. */
   actions?: HeaderAction[]
   /** The library's `Bell`, drawn first among the buttons and kept a round 44 px button on a desktop too. Added
    *  2026-12-06 (the shared notification bell). */
@@ -148,14 +151,15 @@ function More({ w, items }: { w: PageHeaderWords; items: MenuItem[] }) {
   )
 }
 
-function Action({ a, Link }: { a: HeaderAction; Link: ElementType }) {
+function Action({ a, Link, quiet }: { a: HeaderAction; Link: ElementType; quiet: boolean }) {
+  const q = quiet ? '' : undefined
   const inner = <>{a.icon}<span className="ss-ph-action-word">{a.label}</span></>
   if (a.href != null && a.external) {
-    return <a href={a.href} target="_blank" rel="noopener noreferrer" className="ss-ph-action" aria-label={a.label} onClick={a.onClick}>{inner}</a>
+    return <a href={a.href} target="_blank" rel="noopener noreferrer" className="ss-ph-action" data-quiet={q} aria-label={a.label} onClick={a.onClick}>{inner}</a>
   }
   return a.href != null
-    ? <Link href={a.href} className="ss-ph-action" aria-label={a.label} onClick={a.onClick}>{inner}</Link>
-    : <button type="button" className="ss-ph-action" aria-label={a.label} onClick={a.onClick}>{inner}</button>
+    ? <Link href={a.href} className="ss-ph-action" data-quiet={q} aria-label={a.label} onClick={a.onClick}>{inner}</Link>
+    : <button type="button" className="ss-ph-action" data-quiet={q} aria-label={a.label} onClick={a.onClick}>{inner}</button>
 }
 
 export function PageHeader(p: PageHeaderProps) {
@@ -175,17 +179,19 @@ export function PageHeader(p: PageHeaderProps) {
   const title = <H className="ss-ph-title" title={p.title}>{p.title}</H>
   const end = (
     <span className="ss-ph-end">
-      {p.bell}
-      {p.actions?.map((a, i) => <Action key={i} a={a} Link={Link} />)}
-      {signedIn && <More w={w} items={items} />}
+      {p.pane !== 'list' && p.bell}
+      {p.actions?.map((a, i) => <Action key={i} a={a} Link={Link} quiet={a.main === undefined ? p.actions!.length > 1 : !a.main} />)}
+      {/* Two panes on a desktop need one bell and one More, so the list's are kept together for the stylesheet to place. */}
+      {p.pane === 'list' ? <span className="ss-ph-tools">{p.bell}{signedIn && <More w={w} items={items} />}</span> : signedIn && <More w={w} items={items} />}
     </span>
   )
   const cls = ['ss-ph', p.className].filter(Boolean).join(' ')
+  const rule = (attr: string) => (p.ruleWidth ? { [attr]: '', style: { '--ss-ph-rule-width': p.ruleWidth } as CSSProperties } : {})
 
   if (desktop) {
     return (
       <header className={cls} data-form="desktop" data-pane={p.pane}
-        {...(p.ruleWidth ? { 'data-rule-width': '', style: { '--ss-ph-rule-width': p.ruleWidth } as CSSProperties } : {})}>
+        {...rule('data-rule-width')}>
         <div className="ss-ph-row">
           {p.deep && p.back && (
             <Link href={p.back.href} className="ss-ph-crumb" aria-label={backName}><ChevronLeft size={18} />{p.back.label ?? w.back}</Link>
@@ -196,8 +202,11 @@ export function PageHeader(p: PageHeaderProps) {
       </header>
     )
   }
+  // The server cannot know the window's width, so inside the shell it always sends this form. `data-in-shell` lets the
+  // stylesheet draw it as the title row from 1024 px, so the first paint on a desktop is already the final one.
   return (
-    <header className={cls} data-form="phone" data-pane={p.pane} data-quiet={p.quietTitle ? '' : undefined}>
+    <header className={cls} data-form="phone" data-pane={p.pane} data-quiet={p.quietTitle ? '' : undefined}
+      {...(shell.inShell ? { 'data-in-shell': '', 'data-deep': p.deep && p.back ? '' : undefined, ...rule('data-desktop-rule') } : {})}>
       <div className="ss-ph-row">
         {p.back
           ? <Link href={p.back.href} className="ss-ph-back" aria-label={backName}><ChevronLeft />{p.back.label ?? w.back}</Link>

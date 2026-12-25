@@ -159,11 +159,11 @@ it('a three-way switch has one option in the tab order, and the arrow keys move 
   expect(within(g).getByRole('radio', { name: 'Off' })).toHaveAttribute('aria-checked', 'true')
 })
 
-it('targets are at least 44 px; the selected option and the switch are the accent', () => {
+it('targets are at least 44 px; the switch is the accent when on', () => {
   expect(rule('.ss-nset-option')).toMatch(/min-height: 44px/)
-  expect(rule('.ss-nset-option[aria-checked="true"]')).toMatch(/var\(--accent-ink/)
   expect(rule('.ss-nset-switch')).toMatch(/width: 51px/)
-  expect(rule('.ss-nset-switch[aria-checked="true"]')).toMatch(/var\(--accent-ink/)
+  expect(rule('.ss-nset-switch[aria-checked="true"]')).toMatch(/background: var\(--switch-on, var\(--accent-ink/)
+  expect(rule('.ss-nset-switch[aria-checked="true"]::after'), 'the dot shows on its track at night').toMatch(/background: var\(--switch-dot-on, #FFFFFF\)/)
   expect(rule('.ss-nset-btn')).toMatch(/min-height: 44px/)
 })
 
@@ -171,4 +171,61 @@ it('from 1024 px each kind\'s switch sits at the right of its name', () => {
   const i = css.indexOf('@media (min-width: 1024px) {')
   expect(i).toBeGreaterThan(-1)
   expect(css.slice(i)).toMatch(/\.ss-nset-row\[data-kind\] \{[^}]*grid-template-columns: minmax\(0, 1fr\) auto/)
+})
+
+describe('Changed 2026-12-24 (proposed): sentence-case headings and raised cards', () => {
+  it('a section heading is 15 px semibold in sentence case, not small capitals', () => {
+    expect(rule('.ss-nset-head')).toMatch(/margin: 22px var\(--ss-gutter, 16px\) 10px; font-size: 15px; font-weight: 600/)
+    expect(rule('.ss-nset-head')).not.toMatch(/text-transform|letter-spacing/)
+    expect(rule('.ss-nset-head')).toMatch(/color: var\(--muted-foreground\b/)
+  })
+  it('a card takes the sheen and the first height; with no depth set it keeps its 1 px edge', () => {
+    expect(rule('.ss-nset-card')).toMatch(/background-image: var\(--sheen-surface, none\); box-shadow: var\(--elev-1, 0 0 0 1px var\(--border, #D9CDBB\)\)/)
+  })
+  it('the selected option is a raised key with ink words, so a page of twelve kinds has no twelve filled blocks', () => {
+    const chosen = rule('.ss-nset-option[aria-checked="true"]')
+    expect(chosen).toMatch(/background: var\(--raised, var\(--card, #FAF7F2\)\)/)
+    expect(chosen).toMatch(/color: var\(--foreground, #2A231B\); font-weight: 600/)
+    expect(chosen).not.toMatch(/accent/)
+    expect(rule('.ss-nset-option')).toMatch(/color: var\(--muted-foreground, #665B4D\)/)
+  })
+  it('the quiet hours switch is the switch row\'s: a clear off track and a white thumb', () => {
+    expect(rule('.ss-nset-switch')).toMatch(/background: var\(--track-off, var\(--input, #C5B399\)\)/)
+    expect(css).toMatch(/\.ss-nset-switch::after \{[^}]*background: #FFFFFF/)
+  })
+  it('the sections sit on the page\'s edge, whatever its width', () => {
+    for (const r of ['.ss-nset-card', '.ss-nset-note', '.ss-nset-head']) expect(rule(r)).toMatch(/var\(--ss-gutter, 16px\)/)
+  })
+})
+
+describe('Changed 2026-12-25: many kinds are grouped by tile', () => {
+  const many: NoticeKindSetting[] = [
+    { id: 'r', name: 'Replies to you', detail: 'When someone replies', value: 'buzz', group: 'Cowitness' },
+    { id: 'm', name: 'New moments', detail: 'When someone shares', value: 'buzz', group: 'Cowitness' },
+    { id: 'i', name: 'Saves', detail: 'Saves to the board', value: 'off', group: 'Inspo' },
+    { id: 'p', name: 'New prayers', detail: 'When someone asks', value: 'bell', group: 'Pray' },
+    { id: 'q', name: 'Prayed', detail: 'When someone prays', value: 'buzz', group: 'Pray' },
+  ]
+  it('each group is one row that says how it is set, and opens to its kinds', () => {
+    const onKind = vi.fn()
+    render(<NoticeSettings {...props({ kinds: many, onKind })} />)
+    const section = screen.getByRole('region', { name: 'What buzzes your phone' })
+    const group = (name: string) => within(section).getByRole('button', { name: new RegExp(`^${name}`) })
+    expect(group('Cowitness').textContent).toBe('CowitnessAll buzz')
+    expect(group('Pray').textContent).toBe('Pray1 buzz, 1 bell only')
+    expect(within(section).queryAllByRole('radiogroup').map((g) => g.getAttribute('aria-label')), 'one kind alone needs no door').toEqual(['Saves'])
+    fireEvent.click(group('Cowitness'))
+    expect(group('Cowitness')).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.click(within(within(section).getByRole('radiogroup', { name: 'New moments' })).getByRole('radio', { name: 'Bell only' }))
+    expect(onKind).toHaveBeenCalledWith('m', 'bell')
+  })
+  it('a kind alone in its tile says which tile it is', () => {
+    render(<NoticeSettings {...props({ kinds: many })} />)
+    expect(screen.getByRole('radiogroup', { name: 'Saves' }).closest('.ss-nset-row')!.textContent).toContain('Inspo')
+  })
+  it('no groups given: every kind is on the page, as before', () => {
+    const { container } = render(<NoticeSettings {...props()} />)
+    expect(container.querySelectorAll('[role="radiogroup"]')).toHaveLength(3)
+    expect(container.querySelector('.ss-nset-group')).toBeNull()
+  })
 })

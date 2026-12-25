@@ -1,0 +1,14 @@
+/* @supersuit/components/appearance: System, Light or Dark (spec 2026-12-24). Import choice-chips/styles.css too.
+ * The samples are fixed colours, so both looks stay visible whichever one is on. */
+.ss-looks .ss-chips-set { max-width: 26rem; }
+.ss-looks .ss-chip { flex: 1 0 5rem; justify-content: center; position: relative; padding: 10px 6px 8px; border-radius: 16px; }
+/* The samples are pictures, so the chosen one is ringed rather than filled. */
+.ss-looks .ss-chip[aria-checked="true"] { background: var(--raised, var(--card, #FAF7F2)); background-image: var(--sheen-quiet, none); color: var(--foreground, #2A231B); font-weight: 600; box-shadow: 0 0 0 2px var(--accent-ink, #2B3B50), var(--btn-quiet, 0 0 0 #0000); }
+.ss-looks .ss-chip-tick { color: var(--accent-ink, #2B3B50); position: absolute; top: 5px; right: 5px; width: 14px; margin: 0; }
+.ss-look { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ss-look-swatch { position: relative; display: block; width: 46px; height: 32px; border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1px rgb(128 116 96 / 0.3); }
+.ss-look-swatch::before, .ss-look-swatch::after { content: ""; position: absolute; inset: 0; }
+.ss-look-swatch::before { background: linear-gradient(#FFFFFF, #FFFFFF) 7px 8px / 32px 9px no-repeat, linear-gradient(#D9CFC2, #D9CFC2) 7px 21px / 22px 4px no-repeat, #F2EBE1; }
+.ss-look-swatch::after { background: linear-gradient(#3B4550, #3B4550) 7px 8px / 32px 9px no-repeat, linear-gradient(#66717D, #66717D) 7px 21px / 22px 4px no-repeat, #1B232C; }
+.ss-look-swatch[data-look="light"]::after { display: none; }
+.ss-look-swatch[data-look="system"]::after { clip-path: polygon(62% 0, 100% 0, 100% 100%, 38% 100%); }

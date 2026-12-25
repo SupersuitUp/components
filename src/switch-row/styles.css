@@ -1,0 +1,21 @@
+/* @supersuit/components/switch-row: one setting, on or off (spec 2026-12-24). */
+.ss-switches { overflow: hidden; border-radius: 20px; background: var(--card, #FAF7F2); background-image: var(--sheen-surface, none); box-shadow: var(--elev-1, 0 0 0 1px var(--border, #D9CDBB)); }
+.ss-switch-row { position: relative; font-family: var(--font-text, "DM Sans", system-ui, sans-serif); color: var(--foreground, #2A231B); }
+.ss-switches > .ss-switch-row + .ss-switch-row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--border, #D9CDBB); }
+.ss-switch-target { box-sizing: border-box; width: 100%; min-height: 60px; display: flex; align-items: center; gap: 16px; margin: 0; padding: 12px 16px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.ss-switch-target:active:not(:disabled) { background: var(--muted, #EFE4D6); }
+.ss-switch-target:focus { outline: none; }
+.ss-switch-target:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: -3px; border-radius: 20px; }
+.ss-switch-target:disabled { cursor: default; }
+.ss-switch-target:disabled .ss-switch { opacity: 0.45; }
+.ss-switch-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ss-switch-label { font-size: 17px; line-height: 22px; font-weight: 500; }
+.ss-switch-help { font-size: 14px; line-height: 19px; color: var(--muted-foreground, #665B4D); }
+.ss-switch { flex: none; position: relative; width: 52px; height: 32px; border-radius: 16px; background: var(--track-off, var(--input, #C5B399)); box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.18); transition: background-color 180ms ease; }
+.ss-switch-thumb { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 3px 8px rgb(0 0 0 / 0.2); transition: transform 200ms cubic-bezier(0.3, 1.3, 0.5, 1); }
+.ss-switch-row[data-on] .ss-switch { background: var(--switch-on, var(--accent-fill, var(--primary, #22324A))); }
+.ss-switch-row[data-on] .ss-switch-thumb { transform: translateX(20px); background: var(--switch-dot-on, #FFFFFF); }
+.ss-switch-status { margin: 0; font-size: 14px; line-height: 19px; color: var(--muted-foreground, #665B4D); }
+.ss-switch-status:not(:empty) { padding: 0 16px 12px; }
+.ss-switch-status[data-state="failed"] { color: var(--destructive, #9F4B3F); }
+@media (prefers-reduced-motion: reduce) { .ss-switch, .ss-switch-thumb { transition: none; } }

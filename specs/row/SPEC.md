@@ -138,3 +138,13 @@ Additive, for the [notice list](../notice-list/SPEC.md), approved by Gary Sheng 
 - **A badge on the lead.** An avatar or photo lead may carry a `badge`: a 20 px circle at its bottom right, `card` fill and a 1 px `border` edge, holding a small icon (the tile's icon on a notice). The lead's 40 px size does not change.
 - Test: `test/row/conformance.test.tsx`, "Changed 2026-12-06".
 - **0.7.10: the lead clips again.** 0.7.9 dropped the lead's clip to let the badge hang over its edge, and a scaled picture (an app's `.ss-row-lead img { transform: scale(1.5) }`) spilled out of the circle. The avatar or photo now sits in a round inner clip (`.ss-row-lead-clip`, `overflow: hidden`); the badge is its sibling, 7 px out at the right and 6 px at the bottom, and initials drop to 13 px when a badge is present so the badge never covers them.
+
+## Changed 2026-12-24
+
+Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. The text above stands.
+
+- **Depth.** A card list takes `--sheen-surface` and `--elev-1`, with the 1 px `border` edge as the fallback. **The depth shows only when the theme sets it.** `appTheme` sets it, and so does any theme that sets the depth variables. With none set, each rule below falls back to the look it had before.
+- **The icon lead's ground** reads `--icon-ground` (the card with a little of the accent in it), with `muted` as the fallback.
+- **The note is 13 px, was 12 px.** Nothing a person must read is smaller.
+- Test: `test/row/conformance.test.tsx`, "Changed 2026-12-24".
+- **A face as the lead.** `lead={{ face }}` draws what the app hands in, at 40 px, with no ground of its own. An app passes `<Face person tone size={40} />` from the [face](../face/SPEC.md), so a person has the same face in a row as everywhere else. It may carry the same `badge` at its bottom right. The face is decoration: the row's name is still its words. An app that uses it imports `face/styles.css`.

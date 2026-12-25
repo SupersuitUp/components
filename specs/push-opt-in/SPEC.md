@@ -78,3 +78,13 @@ As in the tables above. {app} is the app's name.
 2. **The prompt only after a tap on Turn on.** Pluma decided this; a note changes it.
 
 Approved: Gary Sheng, 2026-12-06, approved with the shared notification bell design.
+
+## Changed 2026-12-24
+
+Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. The text above stands.
+
+- **The card's ground is `card`, was `muted`.** It takes `--sheen-surface` and `--elev-1`, with the same inset 1 px `border` edge as the fallback. The ground change shows with or without depth.
+- **The buttons have 14 px corners, were pills**, to match the [button](../button/SPEC.md). This shows with or without depth.
+- **Depth.** The main button takes `--sheen-primary` and `--btn-primary`, and `--press` while pressed. The quiet button takes no shadow. **The depth shows only when the theme sets it.** `appTheme` sets it, and so does any theme that sets the depth variables. With none set, each rule below falls back to the look it had before.
+- Test: `test/push-opt-in/conformance.test.tsx`, "Changed 2026-12-24".
+- **Reduced motion.** With reduced motion a pressed button does not move down.

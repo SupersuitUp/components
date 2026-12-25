@@ -10,7 +10,7 @@ import { resolve } from 'node:path'
 import { StrictMode, useState } from 'react'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { AppShell, HomeColumns, ShellSheet, type ShellTile } from '../../src/app-shell/index.js'
+import { AppShell, HomeColumns, ShellBody, ShellSheet, type ShellTile } from '../../src/app-shell/index.js'
 import { PageHeader } from '../../src/page-header/index.js'
 
 const css = readFileSync(resolve(__dirname, '../../src/app-shell/styles.css'), 'utf8')
@@ -141,6 +141,19 @@ describe.each(['theme-maison-dawn', 'theme-maison-night'])('%s', (theme) => {
     expect(rule('.ss-shell-ld:not([data-open]) .ss-shell-detail')).toMatch(/display: none/)
   })
 
+  it('6b. phone, a person who cannot swipe or press Escape (a screen reader, a switch) still has a Close, last in the sheet and not drawn', () => {
+    windowWidth(390)
+    const onClose = vi.fn()
+    render(<AppShell {...shell}><ShellSheet open title="New expense" onClose={onClose}><button type="button">Save</button></ShellSheet></AppShell>)
+    const dialog = screen.getByRole('dialog', { name: 'New expense' })
+    const buttons = within(dialog).getAllByRole('button')
+    expect(buttons.map((b) => b.textContent)).toEqual(['Save', 'Close'])
+    expect(buttons[0]).toHaveFocus()
+    expect(buttons[1].className).toBe('ss-sheet-close-said')
+    fireEvent.click(buttons[1])
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
   it('7. desktop, a sheet becomes a centred dialog: Close, Escape and the scrim close it, focus is trapped and given back', () => {
     windowWidth(1440)
     const onClose = vi.fn()
@@ -178,7 +191,8 @@ describe.each(['theme-maison-dawn', 'theme-maison-night'])('%s', (theme) => {
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }))
     expect(onClose).toHaveBeenCalledTimes(3)
     expect(rule('.ss-sheet[data-form="dialog"]')).toMatch(/width: min\(560px/)
-    expect(rule('.ss-sheet[data-form="dialog"]')).toMatch(/border-radius: 18px/)
+    // 22 px since 2026-12-24 (spec, "Changed 2026-12-24"); the spec of 2026-12-02 drew 18 px.
+    expect(rule('.ss-sheet[data-form="dialog"]')).toMatch(/border-radius: 22px/)
   })
 
   it('8. side menu with counts: filled when something waits, outlined for a total, numbers only; the More folder only while it waits', () => {
@@ -297,5 +311,60 @@ describe('Changed 2026-12-03: a tile may give the side menu its own icon (gap fo
     render(<TileGrid appName="Cofounders" tiles={two} />)
     expect(screen.getByTestId('grid-family')).toBeInTheDocument()
     expect(screen.queryByTestId('menu-family')).toBeNull()
+  })
+})
+
+describe('Changed 2026-12-24 (proposed): a wide page, the page body, one gutter, depth', () => {
+  it('`wide` lets a desktop page grow to 78rem; without it a page keeps 52rem', () => {
+    windowWidth(1440)
+    const { container, rerender } = render(<AppShell {...shell} wide><h1>Photos</h1></AppShell>)
+    const frame = container.querySelector('.ss-shell') as HTMLElement
+    expect(frame.dataset.wide).toBe('')
+    rerender(<AppShell {...shell}><h1>Photos</h1></AppShell>)
+    expect(frame.dataset.wide).toBeUndefined()
+    expect(desktopBlock()).toMatch(/\.ss-shell-page \{ max-width: 52rem; margin: 0;/)
+    expect(desktopBlock()).toMatch(/\.ss-shell\[data-wide\] \.ss-shell-page \{ max-width: 78rem; \}/)
+  })
+
+  it('every page starts at the same left edge, and its header is as wide on a narrow page as on a wide one', () => {
+    // A page of prose used to sit in the middle, so a title and the bell moved sideways from screen to screen.
+    expect(desktopBlock()).not.toMatch(/\.ss-shell-page \{[^}]*margin: 0 auto/)
+    expect(desktopBlock()).toMatch(/\.ss-shell-page > \.ss-ph \{ width: min\(78rem, calc\(100vw - 240px\)\); \}/)
+    // A page that is only an empty state shows it in the middle of the window, not of the prose column.
+    expect(desktopBlock()).toMatch(/\.ss-shell-page:has\(\[data-empty-page\]\),\s*\.ss-shell-page:has\(> \.ss-ph \+ \.ss-empty:last-child\)[^{]*\{ max-width: 78rem; \}/)
+    expect(desktopBlock()).toMatch(/\.ss-shell-main \{[^}]*overflow-x: hidden/) // a scrollbar that takes room is not in 100vw
+  })
+
+  it('what a page draws inside the detail pane starts at the pane\'s own edge, under its title', () => {
+    expect(desktopBlock()).toMatch(/\.ss-shell-detail-body \{ --ss-gutter: 0px;/)
+  })
+
+  it('ShellBody holds what is under a header: the page\'s gutter, and one distance between things', () => {
+    windowWidth(390)
+    const { container } = render(<AppShell {...shell}><ShellBody className="own"><p>One</p><p>Two</p></ShellBody></AppShell>)
+    const body = container.querySelector('.ss-shell-body') as HTMLElement
+    expect(body.classList.contains('own')).toBe(true)
+    expect(body.children).toHaveLength(2)
+    expect(rule('.ss-shell-body')).toMatch(/gap: 20px; padding: 0 var\(--ss-gutter, 16px\) 32px/)
+    expect(desktopBlock()).toMatch(/\.ss-shell-body \{ gap: 24px; padding-top: 24px; \}/)
+  })
+
+  it('the shell sets the gutter once: 16 px, and 32 px from 1024 px', () => {
+    expect(rule('.ss-shell')).toMatch(/--ss-gutter: 16px/)
+    expect(desktopBlock()).toMatch(/\.ss-shell \{ --ss-gutter: 32px;/)
+  })
+
+  it('the sheet and the dialog take the depth, and keep their old shadow when no depth is set', () => {
+    expect(rule('.ss-sheet')).toMatch(/box-shadow: var\(--elev-3, 0 -12px 30px -16px rgb\(0 0 0 \/ 0\.35\)\)/)
+    expect(rule('.ss-sheet[data-form="dialog"]')).toMatch(/box-shadow: var\(--elev-3, 0 0 0 1px var\(--border, #D9CDBB\), 0 30px 60px -20px rgb\(0 0 0 \/ 0\.4\)\)/)
+  })
+
+  it('the person at the foot of the menu can be drawn as their face, in the colour the app gives them', () => {
+    windowWidth(1440)
+    const { container } = render(<AppShell {...shell} person={{ name: 'Ada Lovelace', face: <i data-testid="ada" /> }}><p>Home</p></AppShell>)
+    const who = container.querySelector('.ss-shell-who') as HTMLElement
+    expect(within(who).getByTestId('ada')).toBeTruthy()
+    expect(who.querySelector('.ss-shell-who-av')).toBeNull()
+    expect(who.textContent).toBe('Ada Lovelace')
   })
 })

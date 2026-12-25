@@ -107,3 +107,12 @@ Two themes. The recording red and the answering teal are the same in both.
 | Font | DM Sans | DM Sans |
 
 The React implementation draws all of these from `--vf-*` variables, listed in the README.
+
+## Changed 2026-12-25
+
+Status of this section: proposed 2026-12-25, waiting for the maintainer's yes. The text above stands.
+
+- **Room for an app's own button.** `tools` draws one or more 44 px icon buttons inside the box, beside the mic. A reply
+  that can carry a picture had that button loose under the box. While "Send the recording too" shows, the buttons and the
+  mic take the row under it.
+- Test: `src/voice-field/voice-field.test.tsx`, "tools".

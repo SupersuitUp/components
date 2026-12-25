@@ -1,0 +1,17 @@
+/* @supersuit/components/home-header: the top of an app's home (spec 2026-12-24). */
+.ss-home { box-sizing: border-box; padding: 14px var(--ss-gutter, 16px) 0; font-family: var(--font-text, "DM Sans", system-ui, sans-serif); color: var(--foreground, #2A231B); }
+.ss-home-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.ss-home-text { flex: 1; min-width: 0; }
+.ss-home-name { margin: 0; font-family: var(--font-display, "Instrument Serif", Georgia, serif); font-weight: var(--display-weight, 400); font-size: 36px; line-height: 1.08; letter-spacing: var(--display-tracking, -0.018em); overflow-wrap: break-word; }
+.ss-home-name[data-size="medium"] { font-size: 30px; }
+.ss-home-name[data-size="small"] { font-size: 25px; line-height: 1.14; }
+.ss-home-line { margin: 5px 0 0; font-size: 15px; line-height: 1.4; color: var(--muted-foreground, #665B4D); }
+.ss-home-end { flex: none; display: flex; align-items: center; margin: -2px -8px 0 0; }
+.ss-home-action { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--foreground, #2A231B); font: inherit; cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.ss-home-action svg { width: 23px; height: 23px; }
+@media (hover: hover) { .ss-home-action:hover { background: var(--muted, #EFE4D6); } }
+.ss-home-action:active { background: var(--muted, #EFE4D6); }
+.ss-home-action:focus { outline: none; }
+.ss-home-action:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: -2px; }
+.ss-home > .ss-people { margin: 16px -12px 0; }
+@media (min-width: 1024px) { .ss-shell .ss-home { padding-top: 32px; } .ss-shell .ss-home-name { font-size: 44px; } .ss-shell .ss-home-name[data-size="small"] { font-size: 34px; } .ss-shell .ss-home-action[data-in-menu] { display: none; } }

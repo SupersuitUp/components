@@ -110,10 +110,11 @@ describe.each(['theme-maison-dawn', 'theme-maison-night'])('%s', (theme) => {
     expect(rule('.ss-tile-name')).toMatch(/font-size: 17px/)
   })
 
-  it('7. pressed: the square shrinks to 97% over 150 ms with the muted fill; reduced motion keeps only the fill', () => {
+  it('7. pressed: the square shrinks to 97% with the muted fill; reduced motion keeps only the fill', () => {
     expect(rule('.ss-tile:active .ss-tile-square')).toMatch(/transform: scale\(0\.97\)/)
     expect(rule('.ss-tile:active .ss-tile-square')).toMatch(/background: var\(--muted/)
-    expect(rule('.ss-tile-square')).toMatch(/transition: transform 150ms/)
+    // 120 ms since 2026-12-24 (spec, "Changed 2026-12-24"); the spec of 2026-12-02 said 150 ms.
+    expect(rule('.ss-tile-square')).toMatch(/transition: transform 120ms/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{[^@]*\.ss-tile:active \.ss-tile-square \{ transform: none; \}/)
   })
 
@@ -305,5 +306,17 @@ describe('Changed 2026-12-03: a More-folder tile marked new comes out of the fol
     const nav = screen.getByRole('navigation', { name: 'Cofounders' })
     expect(within(nav).getByRole('link', { name: 'Journey, new' })).toBeInTheDocument()
     expect(within(nav).queryByRole('link', { name: /Notes/ })).toBeNull()
+  })
+})
+
+describe('Changed 2026-12-24 (proposed): depth, with the old look as the fallback', () => {
+  it('a square takes the sheen and the first height, and the pressed shadow; with no depth set it keeps its inset edge', () => {
+    expect(rule('.ss-tile-square')).toMatch(/background-image: var\(--sheen-surface, none\)/)
+    expect(rule('.ss-tile-square')).toMatch(/box-shadow: var\(--elev-1, inset 0 0 0 1px var\(--border, #D9CDBB\)\)/)
+    expect(rule('.ss-tile:active .ss-tile-square')).toMatch(/box-shadow: var\(--press, inset 0 0 0 1px var\(--border, #D9CDBB\)\)/)
+  })
+  it('the More folder\'s small squares read icon-ground, and a loading square takes no sheen', () => {
+    expect(rule('.ss-tile-mini')).toMatch(/background: var\(--icon-ground, var\(--muted, #EFE4D6\)\)/)
+    expect(rule('.ss-tile-skeleton .ss-tile-square')).toMatch(/background-image: none/)
   })
 })

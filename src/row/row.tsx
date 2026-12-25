@@ -20,8 +20,9 @@ export const defaultRowWords: RowWords = {
 }
 
 /** An avatar or photo lead may carry a `badge`: a small icon in a 20 px circle at its bottom right (2026-12-06, the
- *  notice list's tile icon). */
-export type RowLead = { initials: string; tone?: 'primary' | 'accent'; badge?: ReactNode } | { src: string; alt?: string; badge?: ReactNode } | { icon: ReactNode }
+ *  notice list's tile icon). A `face` lead (2026-12-24) draws what the app hands in, at 40 px, with no ground of its
+ *  own: pass `<Face person tone size={40} />`, so a person has the same face in a row as everywhere else. */
+export type RowLead = { initials: string; tone?: 'primary' | 'accent'; badge?: ReactNode } | { src: string; alt?: string; badge?: ReactNode } | { icon: ReactNode } | { face: ReactNode; badge?: ReactNode }
 export type RowEnd = { count: number } | { chevron: true } | { time: string; label?: string }
 
 export interface RowProps {
@@ -61,6 +62,7 @@ function Badge({ badge }: { badge?: ReactNode }) {
 function Lead({ lead }: { lead: RowLead }) {
   // The clip keeps the picture inside the round frame (an app may scale `.ss-row-lead img`); the badge sits outside it.
   const badged = 'badge' in lead && lead.badge != null ? '' : undefined
+  if ('face' in lead) return <span className="ss-row-lead" data-lead="face" data-badge={badged} aria-hidden="true">{lead.face}<Badge badge={lead.badge} /></span>
   if ('initials' in lead) return <span className="ss-row-lead" data-lead="avatar" data-tone={lead.tone ?? 'primary'} data-badge={badged} aria-hidden="true"><span className="ss-row-lead-clip">{lead.initials}</span><Badge badge={lead.badge} /></span>
   if ('src' in lead) return <span className="ss-row-lead" data-lead="photo" data-badge={badged} aria-hidden="true"><span className="ss-row-lead-clip"><img src={lead.src} alt={lead.alt ?? ''} /></span><Badge badge={lead.badge} /></span>
   return <span className="ss-row-lead" data-lead="icon" aria-hidden="true">{lead.icon}</span>

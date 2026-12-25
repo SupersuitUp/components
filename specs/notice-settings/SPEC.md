@@ -90,3 +90,29 @@ Three sections, each a heading (12 px semibold, uppercase, `muted-foreground`) o
 3. **No pop-up on open**: the phone's prompt comes only from Turn on.
 
 Approved: Gary Sheng, 2026-12-06, approved with the shared notification bell design.
+
+## Changed 2026-12-24
+
+Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. The text above stands.
+
+- **Section headings are 15 px semibold in sentence case, were 12 px capitals.** The colour stays `muted-foreground`. This shows with or without depth.
+- **A heading has 22 px above it and 10 px under it, was 18 px and 8 px.**
+- **Depth.** Each card takes `--sheen-surface` and `--elev-1`, with the 1 px `border` edge as the fallback. **The depth shows only when the theme sets it.** `appTheme` sets it, and so does any theme that sets the depth variables. With none set, each rule below falls back to the look it had before.
+- **The selected option of the three-way switch is a raised key with ink words, was an accent block.** A page holds a dozen
+  of these switches, and a dozen filled blocks were louder than the names they belong to. The other two options are quiet
+  words. All three are 14 px, were 13 px.
+- **The quiet hours switch looks like the [switch row](../switch-row/SPEC.md)'s:** `--track-off` when off, a white thumb.
+- **The sections sit on the page's edge** (`--ss-gutter`: 16 px on a phone, 32 px in the desktop shell), were 16 px at every
+  width. An app that padded its wrapper on a desktop to line them up takes that padding out.
+- The quiet hours switch takes `--switch-on` for its track and `--switch-dot-on` for its dot while it is on (2026-12-25), so the dot shows at night.
+- Test: `test/notice-settings/conformance.test.tsx`, "Changed 2026-12-24".
+
+## Changed 2026-12-25 (proposed)
+
+An app with forty kinds of news had a settings page 5,700 px tall.
+
+- **Kinds are grouped by their tile.** Give each kind a `group` ("Cowitness"). A tile with several kinds is one row: its name, how it is set ("All buzz", or "3 buzz, 1 bell only"), and an arrow. It opens to its kinds, each with the same three-way switch.
+- A kind alone in its tile keeps its own row, and its line names the tile.
+- With no `group` given nothing changes.
+- The words are `groupLine`.
+- Test: `test/notice-settings/conformance.test.tsx`, "Changed 2026-12-25".

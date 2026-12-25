@@ -7,7 +7,7 @@
 // width; the breakpoint is 1024 px.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PageHeader, ShellContext, DESKTOP_QUERY, useDesktop, type BackRevealRule } from '../../src/page-header/index.js'
 
@@ -222,7 +222,7 @@ describe('the floating Back never covers the screen (found 2026-12-04 on a phone
 describe('the list pane keeps its title readable (screenshot 2026-12-02: "Meetin…" beside "New meeting")', () => {
   it('draws the list pane action as a round icon with its word hidden but read', () => {
     const css = readFileSync(resolve(__dirname, '../../src/page-header/styles.css'), 'utf8')
-    expect(css).toMatch(/\[data-pane="list"\] \.ss-ph-action \{ width: 44px; padding: 0; \}/)
+    expect(css).toMatch(/\[data-pane="list"\] \.ss-ph-action \{ width: 44px; padding: 0; margin-left: 0; \}/)
     expect(css).toMatch(/\[data-pane="list"\] \.ss-ph-action-word \{ position: absolute;[^}]*clip: rect\(0 0 0 0\)/)
   })
 })
@@ -304,5 +304,99 @@ describe('Changed 2026-12-13: the desktop line narrows to a column (gap found on
     const header = container.querySelector('header.ss-ph') as HTMLElement
     expect(header.dataset.form).toBe('phone')
     expect(header.hasAttribute('data-rule-width')).toBe(false)
+  })
+})
+
+describe('Changed 2026-12-24 (proposed): one gutter and depth, with the old look as the fallback', () => {
+  it('the phone title hangs from the page\'s gutter, 16 px when nothing sets one, with 14 px under it', () => {
+    expect(rule('.ss-ph-title')).toMatch(/margin: 4px var\(--ss-gutter, 16px\) 14px/)
+  })
+  it('the desktop row starts at the gutter, 32 px when nothing sets one', () => {
+    expect(rule('.ss-ph[data-form="desktop"] .ss-ph-row')).toMatch(/padding: 0 20px 0 var\(--ss-gutter, 32px\)/)
+  })
+  it('the More menu takes the third height, and keeps its old shadow when no depth is set', () => {
+    expect(rule('.ss-ph-menu')).toMatch(/box-shadow: var\(--elev-3, 0 0 0 1px var\(--border, #D9CDBB\), 0 18px 36px -16px rgb\(0 0 0 \/ 0\.35\)\)/)
+  })
+  it('the desktop action button takes the main button\'s depth, and none when no depth is set', () => {
+    expect(rule('.ss-ph[data-form="desktop"] .ss-ph-action')).toMatch(/background-image: var\(--sheen-primary, none\); box-shadow: var\(--btn-primary, none\)/)
+    expect(rule('.ss-ph[data-form="desktop"] .ss-ph-action')).toMatch(/min-height: 44px/)
+  })
+})
+
+describe('Changed 2026-12-24 (proposed): one filled button in a desktop title row', () => {
+  const how = { label: 'How to update', icon: <i />, href: '/how' }
+  const log = { label: 'Activity', icon: <i />, href: '/log' }
+  const looks = () => screen.getAllByRole('link').filter((a) => a.classList.contains('ss-ph-action')).map((a) => [a.textContent, a.hasAttribute('data-quiet')])
+  it('one action is quiet when the screen says it is not the main one, and in a list pane it is a plain icon', () => {
+    render(<Desk><PageHeader title="A poem" actions={[{ label: 'Share a private link', icon: <svg />, href: '/share', main: false }]} /></Desk>)
+    expect(looks()).toEqual([['Share a private link', true]])
+    expect(rule('.ss-ph[data-form="desktop"][data-pane="list"] .ss-ph-action[data-quiet]')).toMatch(/background: transparent; box-shadow: none/)
+    expect(rule('.ss-ph[data-form="phone"][data-in-shell][data-pane="list"] .ss-ph-action[data-quiet]')).toMatch(/background: transparent; box-shadow: none/)
+  })
+  it('a long title gives way to the buttons, and a button keeps clear of the bell\'s count', () => {
+    expect(rule('.ss-ph[data-form="desktop"] .ss-ph-end')).toMatch(/flex: none/)
+    expect(rule('.ss-ph[data-form="desktop"] .ss-ph-action')).toMatch(/margin-left: 10px/)
+    expect(rule('.ss-ph[data-form="desktop"][data-pane="list"] .ss-ph-action')).toMatch(/margin-left: 0/)
+  })
+  it('one action is the main one, as before', () => {
+    render(<Desk><PageHeader title="Projects" actions={[how]} /></Desk>)
+    expect(looks()).toEqual([['How to update', false]])
+  })
+  it('of two or more, only the one marked main is filled; with none marked, all are quiet', () => {
+    const { unmount } = render(<Desk><PageHeader title="Projects" actions={[how, log]} /></Desk>)
+    expect(looks()).toEqual([['How to update', true], ['Activity', true]])
+    unmount()
+    render(<Desk><PageHeader title="Projects" actions={[how, { ...log, main: true }]} /></Desk>)
+    expect(looks()).toEqual([['How to update', true], ['Activity', false]])
+  })
+  it('a quiet one is a raised key with ink words', () => {
+    expect(rule('.ss-ph[data-form="desktop"] .ss-ph-action[data-quiet]')).toMatch(/background: var\(--raised, var\(--card, #FAF7F2\)\); background-image: var\(--sheen-quiet, none\); box-shadow: var\(--btn-quiet, inset 0 0 0 1px var\(--border, #D9CDBB\)\); color: var\(--foreground/)
+  })
+})
+
+// Added 2026-12-25 (found on the Continent app: a slow load drew the phone's back row on a desktop, then jumped).
+describe('the first paint on a desktop is already the title row', () => {
+  const media = () => { const i = css.indexOf('@media (min-width: 1024px)'); expect(i, 'a desktop rule in styles.css').toBeGreaterThan(-1); return css.slice(i) }
+  it('the server\'s header says it is in the shell, and what the title row will need', () => {
+    const { container } = render(<Phone><PageHeader title="Lunch" back={{ href: '/expenses', label: 'Expenses' }} deep ruleWidth="608px" actions={[edit, { label: 'Share', icon: <svg />, main: true }]} /></Phone>)
+    const h = container.querySelector('header.ss-ph') as HTMLElement
+    expect(h.dataset.form).toBe('phone')
+    expect(h.dataset.inShell).toBe('')
+    expect(h.dataset.deep).toBe('')
+    expect(h.style.getPropertyValue('--ss-ph-rule-width')).toBe('608px')
+  })
+  it('outside the shell nothing changes: the phone form at every width', () => {
+    const { container } = render(<PageHeader title="Lunch" back={{ href: '/', label: 'Home' }} deep />)
+    const h = container.querySelector('header.ss-ph') as HTMLElement
+    expect(h.dataset.inShell).toBeUndefined()
+    expect(h.dataset.deep).toBeUndefined()
+  })
+  it('from 1024 px the stylesheet draws that header as the title row: one row, the title first, no Back but a crumb', () => {
+    const m = media()
+    const sel = '.ss-ph[data-form="phone"][data-in-shell]'
+    for (const s of [sel, `${sel} .ss-ph-row`, `${sel} .ss-ph-title`, `${sel} .ss-ph-back`, `${sel}[data-deep] .ss-ph-back`, `${sel} .ss-ph-action`]) expect(m, s).toContain(`${s} {`)
+    expect(m).toMatch(/\[data-in-shell\] \.ss-ph-row \{[^}]*display: contents/)
+    expect(m).toMatch(/\[data-in-shell\] \.ss-ph-back \{[^}]*display: none/)
+  })
+})
+
+describe('one bell and one More on a desktop\'s two panes', () => {
+  const css = readFileSync(resolve(__dirname, '../../src/page-header/styles.css'), 'utf8')
+  it('the list pane holds them together, apart from the screen\'s own buttons, in the order a phone draws them', () => {
+    const { container } = render(<PageHeader title="Meetings" pane="list" bell={<a href="/n">Bell</a>} actions={[{ label: 'New', icon: <i />, onClick: () => {} }]} />)
+    const tools = container.querySelector('.ss-ph-tools')!
+    expect(tools.querySelector('a')).toHaveTextContent('Bell'); expect(tools.querySelector('.ss-ph-more')).not.toBeNull()
+    expect(tools.contains(screen.getByRole('button', { name: 'New' }))).toBe(false)
+    expect(css).toMatch(/\.ss-ph-tools \{ display: contents; \}/)
+    expect(css).toMatch(/\.ss-ph-tools > :not\(\.ss-ph-more-wrap\) \{ order: -1; \}/)
+    cleanup()
+    const other = render(<PageHeader title="Photos" bell={<a href="/n">Bell</a>} />)
+    expect(other.container.querySelector('.ss-ph-tools')).toBeNull()
+  })
+  it('with an item open the item\'s header has them, and with none open the list\'s stand in that same corner', () => {
+    const desktop = css.slice(css.indexOf('one bell and one More'))
+    expect(desktop).toMatch(/@media \(min-width: 1024px\)/)
+    expect(desktop).toMatch(/\.ss-shell-ld:has\(\.ss-ph\[data-pane="detail"\]\) \.ss-ph\[data-pane="list"\] \.ss-ph-tools \{ display: none; \}/)
+    expect(desktop).toMatch(/\.ss-shell-ld:not\(\[data-open\]\) \.ss-ph\[data-pane="list"\] \.ss-ph-tools \{[^}]*position: absolute;[^}]*right: 20px/)
   })
 })

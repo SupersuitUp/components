@@ -139,3 +139,25 @@ Additive, found moving the Us and First Years templates onto the library. The ap
 
 - **`ShellTile.menuIcon`.** A tile may give the side menu its own icon, for when the grid's picture (a painted drawing) would turn to a smudge at 20 px. The side menu draws `menuIcon` when it is given, else `icon`. The tile grid keeps `icon`.
 - **A More-folder tile marked new shows in the side menu**, under the separator, as one that waits does (read "{Name}, new"). Same shared rule as the [tile grid](../tile-grid/SPEC.md).
+
+## Changed 2026-12-24
+
+Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. The text above stands.
+
+- **`wide`.** On a desktop a page of pictures or a board may grow to 78rem in place of 52rem. A page of prose keeps 52rem.
+- **`ShellBody`.** What sits under a page's header: the page's gutter at the sides, 20 px between things (24 px from 1024 px, with 24 px above), and 32 px below. A title and the cards under it then share one edge.
+- **`--ss-gutter`.** The shell sets the page's side gutter once: 16 px, and 32 px from 1024 px. The [page header](../page-header/SPEC.md)'s title and the [home header](../home-header/SPEC.md) read it. Outside the shell they keep 16 px.
+- **One left edge on a desktop** (2026-12-25). A page of prose sat in the middle of the window and a wide page did not, so
+  the title and the bell moved sideways from screen to screen. Every page now starts at the same left edge, and a page's
+  header is as wide on a page of prose as on a wide one: the bell and More stay in one corner of the window.
+- **The detail pane is its own edge** (2026-12-25). Inside it the gutter is nothing, so what is written for a page starts
+  under the pane's title and not 32 px in.
+- **An empty page is empty in the middle** (2026-12-25). On a desktop, a page with nothing under its header but one empty
+  state shows it in the middle of the window, not in the middle of the 52rem column. A part from another package that draws
+  its own empty state says so with `data-empty-page`, and the page grows the same way.
+- **Depth.** The bottom sheet and the desktop dialog take `--elev-3`. **The depth shows only when the theme sets it.** `appTheme` sets it, and so does any theme that sets the depth variables. With none set, each rule below falls back to the look it had before.
+- **The desktop dialog's corners are 22 px, were 18 px.** This shows with or without depth.
+- **`person.face`** draws the signed-in person at the foot of the side menu as the app draws them elsewhere, a [face](../face/SPEC.md)
+  at 30 px. Without it, the plain circle with their initials stays.
+- Test: `test/app-shell/conformance.test.tsx`, "Changed 2026-12-24".
+- **A Close on the phone's sheet**, last in it and not drawn until it has the keyboard's focus. A swipe down, a tap outside and Escape are out of reach for a screen reader or a switch, and the sheet had no other way out. The dialog on a desktop is unchanged.

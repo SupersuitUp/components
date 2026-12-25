@@ -26,10 +26,10 @@
 .ss-tile:focus { outline: none; }
 .ss-tile-square {
   position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center; aspect-ratio: 1; overflow: hidden;
-  border-radius: 22px; background: var(--card, #FAF7F2); box-shadow: inset 0 0 0 1px var(--border, #D9CDBB);
-  transition: transform 150ms ease, background-color 150ms ease;
+  border-radius: 22px; background: var(--card, #FAF7F2); background-image: var(--sheen-surface, none); box-shadow: var(--elev-1, inset 0 0 0 1px var(--border, #D9CDBB));
+  transition: transform 120ms ease, background-color 150ms ease, box-shadow 120ms ease;
 }
-.ss-tile:active .ss-tile-square { transform: scale(0.97); background: var(--muted, #EFE4D6); }
+.ss-tile:active .ss-tile-square { transform: scale(0.97); background: var(--muted, #EFE4D6); box-shadow: var(--press, inset 0 0 0 1px var(--border, #D9CDBB)); }
 .ss-tile:focus-visible .ss-tile-square { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; overflow: visible; }
 .ss-tile-icon { display: flex; color: var(--primary, #22324A); }
 .ss-tile-icon svg { width: 34px; height: 34px; stroke-width: 1.5; }
@@ -61,12 +61,12 @@
 
 /* ---------- the More folder ---------- */
 .ss-tile-folder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 8%; padding: 14%; align-content: start; }
-.ss-tile-mini { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 8px; background: var(--muted, #EFE4D6); color: var(--primary, #22324A); }
+.ss-tile-mini { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 8px; background: var(--icon-ground, var(--muted, #EFE4D6)); color: var(--primary, #22324A); }
 .ss-tile-mini svg { width: 16px; height: 16px; }
 
 /* ---------- loading ---------- */
 .ss-tile-skeleton { display: flex; flex-direction: column; gap: 8px; }
-.ss-tile-skeleton .ss-tile-square { background: var(--skeleton, #E6D6C2); box-shadow: none; }
+.ss-tile-skeleton .ss-tile-square { background: var(--skeleton, #E6D6C2); background-image: none; box-shadow: none; }
 .ss-tile-bar { align-self: center; width: 60%; height: 12px; margin-top: 3px; border-radius: 6px; background: var(--skeleton, #E6D6C2); }
 
 /* ---------- large: 2 columns, for older relatives ---------- */

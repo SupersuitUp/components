@@ -136,3 +136,33 @@ Additive, approved by Gary Sheng on 2026-12-06 with the shared notification bell
 
 - **A bell slot.** `bell` takes the library's [bell](../bell/SPEC.md) and draws it first among the screen's buttons, before the actions and More. It stays a round 44 px button on a phone and on a desktop: the desktop pill is for a screen's own action with a word, and the bell has a count in place of a word.
 - Test: `test/page-header/conformance.test.tsx`, "the bell slot".
+
+## Changed 2026-12-24
+
+Status of this section: proposed 2026-12-24, waiting for the maintainer's yes. The text above stands.
+
+- **One gutter.** The phone title's side margin and the desktop row's left padding read `--ss-gutter`, which the [app shell](../app-shell/SPEC.md) sets. The fallbacks are the old sizes: 16 px and 32 px.
+- **The phone title has 14 px under it, was 12 px.** This shows with or without depth.
+- **Depth.** The More menu takes `--elev-3`. The desktop action button takes `--sheen-primary` and `--btn-primary`. **The depth shows only when the theme sets it.** `appTheme` sets it, and so does any theme that sets the depth variables. With none set, each rule below falls back to the look it had before.
+- **At most one filled button in a desktop title row.** With two or more actions, only the one marked `main` is filled; with none
+  marked, all are raised quiet keys. A single action is filled, as before. On a phone nothing changes.
+- Test: `test/page-header/conformance.test.tsx`, "Changed 2026-12-24".
+
+## Changed 2026-12-25
+
+Status of this section: proposed 2026-12-25, waiting for the maintainer's yes. The text above stands.
+
+- **The first paint on a desktop is the title row.** The server cannot measure the window, so inside the app shell it sends
+  the phone's markup at every width. A slow load on a desktop showed the phone's Back row for a moment and then jumped.
+  From 1024 px the stylesheet now draws that markup as the title row, in the same place and at the same size, until the
+  page is live. Outside the app shell nothing changes.
+- Test: `test/page-header/conformance.test.tsx`, "the first paint on a desktop is already the title row". Demo:
+  `demo/page-header/first-paint.html`, each state as first painted and as settled, one above the other.
+- **One bell and one More for two panes.** On a desktop a list and its detail stand side by side, and both headers drew the
+  bell and More. With an item open its header has them, at the right; with none open the list's stand in that same corner,
+  so they never move. The list pane keeps its own buttons. On a phone nothing changes.
+- Test: `test/page-header/conformance.test.tsx`, "one bell and one More on a desktop's two panes".
+- **A single action may be quiet.** `main: false` on it gives the raised quiet key, or a plain icon in a list pane. Left out, a
+  single action is filled, as before.
+- **A long title gives way to the buttons.** On a desktop the buttons never shrink, and a button stands 10 px clear of the
+  bell's count.

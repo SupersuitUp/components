@@ -23,7 +23,7 @@ test('counts each member, each tile open (not each screen inside it) and the tim
   expect(s.neverOpened).toEqual([{ id: 'sheets', label: 'Board' }])
   expect(s.quiet.map((m) => m.key)).toEqual(['cy'])
   expect(s.devices).toEqual({ phone: 3, desktop: 1 })
-  expect(s.actions).toEqual([{ action: 'button: Witness', path: '/cowitness/1', count: 1, members: 1 }])
+  expect(s.actions).toEqual([{ action: 'button: Witness', path: '/cowitness/1', count: 1, members: 1, who: ['ada'] }])
   expect(s.byDay.map((d) => d.day)).toEqual(['2026-12-03', '2026-12-04'])
 })
 

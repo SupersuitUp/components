@@ -1,0 +1,40 @@
+/* @supersuit/components/face: a person, in a colour that is theirs everywhere (spec 2026-12-24).
+ * The eight colours share one lightness and one strength, so no person is louder than another, and white letters read at
+ * 4.5 to 1 or better on each (test/face). They are fixed, not the app's theme: a person is not a brand colour. */
+.ss-face { position: relative; flex: none; display: inline-flex; width: var(--ss-face, 40px); height: var(--ss-face, 40px); border-radius: 50%; }
+.ss-face-clip {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%;
+  background: var(--ss-tone, #6B5B4B); color: #FFFFFF; font-family: var(--font-text, "DM Sans", system-ui, sans-serif); font-weight: 600;
+  font-size: calc(var(--ss-face, 40px) * 0.38); line-height: 1; letter-spacing: 0.01em;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(0 0 0 / 0.14);
+}
+.ss-face img { width: 100%; height: 100%; object-fit: cover; }
+.ss-face[data-tone="0"] { --ss-tone: #A8503F; }
+.ss-face[data-tone="1"] { --ss-tone: #8A6420; }
+.ss-face[data-tone="2"] { --ss-tone: #5B7330; }
+.ss-face[data-tone="3"] { --ss-tone: #2F7763; }
+.ss-face[data-tone="4"] { --ss-tone: #2C7188; }
+.ss-face[data-tone="5"] { --ss-tone: #4A66A6; }
+.ss-face[data-tone="6"] { --ss-tone: #7A57A0; }
+.ss-face[data-tone="7"] { --ss-tone: #A04A78; }
+.ss-face[data-rest] { --ss-tone: var(--muted, #EFE4D6); }
+.ss-face[data-rest] .ss-face-clip { color: var(--foreground, #2A231B); }
+.ss-face[data-fresh]::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--accent-ink, #2B3B50); }
+.ss-face-badge { position: absolute; right: -5px; bottom: -4px; box-sizing: border-box; min-width: 20px; height: 20px; padding: 0 3px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: var(--card, #FAF7F2); color: var(--foreground, #2A231B); box-shadow: 0 0 0 1px var(--border, #D9CDBB); font-size: 11px; }
+.ss-face-badge svg { width: 12px; height: 12px; }
+.ss-faces { display: inline-flex; align-items: center; vertical-align: middle; }
+.ss-faces .ss-face { box-shadow: 0 0 0 2px var(--card, #FAF7F2); }
+.ss-faces .ss-face + .ss-face { margin-left: calc(var(--ss-face, 28px) * -0.22); }
+
+/* ---------- the people, at the top of the home ---------- */
+.ss-people { list-style: none; margin: 0; padding: 6px 4px 2px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; font-family: var(--font-text, "DM Sans", system-ui, sans-serif); }
+.ss-people::-webkit-scrollbar { display: none; }
+.ss-people > li { flex: none; }
+.ss-people-one { box-sizing: border-box; width: 76px; display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 2px 0 4px; color: var(--foreground, #2A231B); text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform 120ms ease; }
+a.ss-people-one:active { transform: scale(0.95); }
+.ss-people-one:focus { outline: none; }
+.ss-people-one:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 1px; border-radius: 16px; }
+.ss-people-name { max-width: 100%; padding: 0 2px; box-sizing: border-box; font-size: 14px; line-height: 1.2; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ss-people-end { display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--muted-foreground, #665B4D); box-shadow: var(--well, inset 0 0 0 1px var(--border, #D9CDBB)); }
+.ss-people-end svg { width: 24px; height: 24px; }
+@media (prefers-reduced-motion: reduce) { .ss-people-one { transition: none; } a.ss-people-one:active { transform: none; } }

@@ -66,7 +66,25 @@ it('nothing pops up on its own: the steps open only from Show me how', () => {
 
 it('the card and its buttons follow the spec', () => {
   expect(rule('.ss-optin')).toMatch(/border-radius: 16px/)
-  expect(rule('.ss-optin')).toMatch(/var\(--muted/)
+  // The card ground since 2026-12-24 (spec, "Changed 2026-12-24"); the spec of 2026-12-06 said the muted ground.
+  expect(rule('.ss-optin')).toMatch(/background: var\(--card\b/)
   expect(rule('.ss-optin-btn')).toMatch(/min-height: 44px/)
   expect(rule('.ss-optin-btn')).toMatch(/var\(--primary/)
+})
+
+describe('Changed 2026-12-24 (proposed): a raised card and a raised button', () => {
+  it('the card takes the sheen and the first height; with no depth set it keeps its inset edge', () => {
+    expect(rule('.ss-optin')).toMatch(/background: var\(--card, #FAF7F2\); background-image: var\(--sheen-surface, none\)/)
+    expect(rule('.ss-optin')).toMatch(/box-shadow: var\(--elev-1, inset 0 0 0 1px var\(--border, #D9CDBB\)\)/)
+  })
+  it('the button has 14 px corners and the main button\'s depth; pressed it sinks; the quiet one takes no shadow', () => {
+    expect(rule('.ss-optin-btn')).toMatch(/border-radius: 14px/)
+    expect(rule('.ss-optin-btn')).toMatch(/background-image: var\(--sheen-primary, none\); box-shadow: var\(--btn-primary, none\)/)
+    expect(rule('.ss-optin-btn:active')).toMatch(/translateY\(var\(--press-move, 0\)\); box-shadow: var\(--press, none\)/)
+    expect(rule('.ss-optin-btn[data-quiet]')).toMatch(/box-shadow: none/)
+  })
+})
+
+it('Changed 2026-12-24 (proposed): with reduced motion a pressed button does not move', () => {
+  expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{[^@]*\.ss-optin-btn:active \{ transform: none; \}/)
 })

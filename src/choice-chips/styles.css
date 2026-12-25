@@ -15,24 +15,37 @@
 .ss-chips-set { display: flex; flex-wrap: wrap; gap: 8px; }
 .ss-chip {
   box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0; padding: 0 16px;
-  border: 0; border-radius: 999px; background: var(--card, #FAF7F2); color: var(--foreground, #2A231B);
-  box-shadow: inset 0 0 0 1px var(--input, #C5B399); font: inherit; font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer;
+  border: 0; border-radius: 999px; background: var(--raised, var(--card, #FAF7F2)); background-image: var(--sheen-quiet, none); color: var(--foreground, #2A231B);
+  box-shadow: var(--btn-quiet, inset 0 0 0 1px var(--input, #C5B399)); font: inherit; font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
-.ss-chip[aria-pressed="true"], .ss-chip[aria-checked="true"] { background: var(--primary, #22324A); color: var(--primary-foreground, #F3EDE3); box-shadow: none; }
-.ss-chip[aria-disabled="true"] { background: var(--muted, #EFE4D6); color: var(--placeholder, #A39C93); box-shadow: none; cursor: default; }
+.ss-chip:active:not([aria-disabled="true"]) { transform: translateY(var(--press-move, 0)); box-shadow: var(--press, inset 0 0 0 1px var(--input, #C5B399)); }
+.ss-chip[aria-pressed="true"], .ss-chip[aria-checked="true"], .ss-chip[aria-current] { background: var(--primary, #22324A); background-image: var(--sheen-primary, none); color: var(--primary-foreground, #F3EDE3); box-shadow: var(--press, none); }
+.ss-chip[aria-disabled="true"] { background: var(--muted, #EFE4D6); background-image: none; color: var(--placeholder, #A39C93); box-shadow: none; cursor: default; }
 .ss-chip:focus { outline: none; }
 .ss-chip:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 2px; }
+/* Chips that are links: a filter whose choice is in the address. */
+.ss-chip-links { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.ss-chip-links .ss-chip { flex: none; text-decoration: none; }
+/* A row that scrolls fades at the page's edge, so a chip cut by it reads as more to come and never as a broken word. The
+ * end of the row has room for the fade, so the last chip is whole. */
+.ss-chip-links[data-scroll] {
+  flex-wrap: nowrap; margin-inline: calc(-1 * var(--ss-gutter, 16px)); padding: 4px 36px 10px var(--ss-gutter, 16px); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--ss-gutter, 16px), #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--ss-gutter, 16px), #000 calc(100% - 36px), transparent);
+}
+.ss-chip-links[data-scroll]::-webkit-scrollbar { display: none; }
+.ss-chip-count { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; opacity: 0.75; }
+.ss-chip-count[data-needs-you] { box-sizing: border-box; min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--destructive, #9B3B2E); color: var(--destructive-foreground, #FFFFFF); font-weight: 600; text-align: center; opacity: 1; }
 .ss-chip-tick { flex: none; width: 16px; height: 16px; margin-left: -4px; }
 
 /* Pick one: the segmented track. It never wraps or scrolls inside itself. */
-.ss-seg-track { box-sizing: border-box; display: inline-flex; flex-wrap: nowrap; overflow: hidden; max-width: none; gap: 2px; padding: 2px; border-radius: 999px; background: var(--muted, #EFE4D6); box-shadow: inset 0 0 0 1px var(--border, #D9CDBB); }
+.ss-seg-track { box-sizing: border-box; display: inline-flex; flex-wrap: nowrap; overflow: hidden; max-width: none; gap: 2px; padding: 2px; border-radius: 999px; background: var(--muted, #EFE4D6); box-shadow: var(--well, inset 0 0 0 1px var(--border, #D9CDBB)); }
 .ss-seg-option {
   box-sizing: border-box; flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin: 0; padding: 0 16px;
   border: 0; border-radius: 999px; background: transparent; color: var(--foreground, #2A231B); font: inherit; font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
-.ss-seg-option[aria-checked="true"] { background: var(--primary, #22324A); color: var(--primary-foreground, #F3EDE3); box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); }
+.ss-seg-option[aria-checked="true"] { background: var(--primary, #22324A); background-image: var(--sheen-primary, none); color: var(--primary-foreground, #F3EDE3); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 3px rgb(0 0 0 / 0.28); }
 .ss-seg-option[aria-disabled="true"] { color: var(--placeholder, #A39C93); cursor: default; }
 .ss-seg-option:focus { outline: none; }
 .ss-seg-option:focus-visible { outline: 2px solid var(--ring, #2B3B50); outline-offset: 1px; }

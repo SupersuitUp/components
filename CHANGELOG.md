@@ -1,5 +1,163 @@
 # Changelog
 
+## 0.9.0 (2026-12-24)
+
+The app look: day and night worked out from an app's own five colours, nine new parts, and depth in the existing ones.
+The nine new specs and the changes to the older parts are proposed and wait for the maintainer's yes
+(`specs/<name>/SPEC.md`, each with `proposed-2026-12-24.png`).
+
+**What an app must know**
+
+- **The depth shows only when the theme sets it.** An app that uses `appTheme`, or a theme that sets the depth variables
+  (`--elev-1` to `--elev-3`, `--btn-primary`, `--btn-accent`, `--btn-quiet`, `--press`, `--press-move`, `--well`, the four
+  `--sheen-*`), gets raised cards and keys that sink. An app that sets none of them keeps the flat look it had, apart
+  from the few changes listed under "Shows in every app".
+- **Two headings changed.** The small headings in the notice list ("Today", "Earlier") and the notice settings are
+  15 px semibold in sentence case. They were 12 px capitals.
+- **New subpaths**, each with its own `styles.css`: `appearance` (and `appearance/script`, safe on a server), `button`,
+  `card`, `disclosure`, `face`, `home-header`, `prints`, `reactions`, `switch-row`. `appTheme` is in `@supersuit/components/theme`.
+- **How an app adds dark mode:**
+  1. In `<head>`, first: `<style dangerouslySetInnerHTML={{ __html: appTheme(colours) }} />`, with the app's five
+     colours (`bg`, `ink`, `muted`, `accent`, `hairline`).
+  2. In `<head>`: `<script dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPT }} />`, so a person's choice is on the
+     page before the first paint.
+  3. `suppressHydrationWarning` on `<html>`, which that script marks with `data-appearance`.
+  4. `<AppearanceSync />` once in the layout. It draws nothing; it follows the device and other tabs.
+  5. `<AppearanceChoice />` on the Settings page: System, Light or Dark, kept on the device.
+
+  With step 1 alone, the app already follows the device's light or dark mode. `appTheme(colours, { night: false })`
+  gives the day alone.
+
+- **On a desktop every page starts at the same left edge.** A page without `wide` sat in the middle. Its header now runs as
+  wide as on a wide page, so the title, the bell and More never move. An app that set `ruleWidth` for a centred column
+  can drop it.
+- **A list beside its detail shows one bell and one More**, in the top right corner. Nothing to do: `pane="list"` and
+  `pane="detail"` say which header is which.
+- **A screen's one button may be quiet**: `actions={[{ ..., main: false }]}`. In a list pane that is a plain icon. A long
+  desktop title now gives way to the buttons, and a button stands clear of the bell's count.
+- **Inside the detail pane `--ss-gutter` is 0**, on a desktop. The pane has its own edge. Remove any class that undid the
+  second step in.
+
+**New**
+
+- **theme:** `appTheme(colours, options)` returns one stylesheet: the day on `:root`, the night for a device in dark
+  mode, and the same night for a person who chose Dark. The night page takes the hue of the app's own ink, so no two
+  apps share one black; an app may hand in its own night colours. Quiet text is moved toward the ink only as far as it
+  must be to read at 4.5 to 1 on the page, a card and a filled ground, and an accent fill is deepened only until its
+  words read. Also exported: `appThemeVars`, `nightOf`, `readable`, `fillOf`, `wordsOn`. Measured for five sample apps,
+  by day and by night, in `test/theme/app.test.ts`.
+- **appearance:** `AppearanceChoice`, `AppearanceSync`, `useAppearance`, `setAppearance`, `APPEARANCE_SCRIPT`,
+  `APPEARANCE_KEY`. System is the default and follows the device; Light and Dark stay put. The choice is the device's
+  (`localStorage`, key `app.appearance`), and a device that refuses storage keeps it for the visit.
+- **button:** `Button` and `ButtonRow`. Five looks (`main`, `accent`, `second`, `quiet`, `danger`), three sizes, none
+  shorter than 44 px, a count, and busy. A link when it has an `href`.
+- **card:** `Card`, raised or a well, with a picture, a heading, one quiet line, its buttons, and one quiet control in
+  the corner.
+- **disclosure:** `Disclosure`, a heading that opens anything under it. The row's `Fold` stays the part for rows.
+- **face:** `Face`, `Faces` and `People`, with `faceTone`, `faceTones` and `initialsOf`. Each person has one of eight
+  fixed colours, worked out from their id.
+- **choice-chips:** `ChipLinks`, a filter whose choice is in the address: links that look like chips, with a count or a flag.
+- **home-header:** `HomeHeader`, the top of an app's home: the name in three sizes, a line, round buttons and the bell.
+- **home-header:** `more`, the app's own menu, always the last of the buttons. An app that handed its menu in with the bell moves it here.
+- **prints:** `Prints`, up to three photo prints in a stack with the face of who shared on the corner.
+- **reactions:** `Reactions`, what people gave a thing. At rest it is the given ones as small chips and one smiley; the
+  picks wait in a tray that opens on that same row, so it covers no words. The app owns the picks and the rule for any other emoji (`readEmoji`).
+- **switch-row:** `SwitchRow` and `SwitchList`. The whole row is the switch, and a failed save is said in place. A switch
+  that is on takes `--switch-on` and `--switch-dot-on` from `appTheme`: a white dot by day, a dark one on a glowing track
+  at night, 3 to 1 at least.
+- **app-shell:** `person.face` draws the signed-in person in the side menu as their face. `wide` lets a desktop page grow to 78rem. `ShellBody` holds what is under a header. The shell sets
+  `--ss-gutter` (16 px, 32 px from 1024 px), which the page header and the home header read.
+- **voice-field:** `tools` puts an app's own small buttons inside the box, beside the mic (add a picture). Its recorder comes from `@supersuit/suggest-a-change` 0.6 to 0.9, so an app that uses any of them installs
+  one copy of it, never two.
+- **backdrop:** `<Backdrop />`, first in `<body>`, puts soft light behind a whole app in its own colours, by day and by
+  night. It drifts by `transform` alone, stands still under reduced motion, and no text reads worse on it. `appTheme` now
+  also writes `--light-1` to `--light-3`; where a text colour stood right at its limit on the page, it is a shade deeper.
+  An app's own `body { background }` hides it: set the page colour on `html` alone.
+- **app-shell:** a sheet on a phone holds a Close that a screen reader or a switch can find. It is not drawn. A test that
+  reads every button in an open sheet finds one more.
+- **demo:** `npx vite demo/app-look` draws the parts together in five sample apps, by day and by night.
+
+**Depth in the existing parts** (each falls back to its old look when the theme sets no depth)
+
+- **row, tile-grid, notice-settings, push-opt-in:** cards take `--sheen-surface` and `--elev-1`.
+- **choice-chips:** a chip is a raised key (`--raised`, `--btn-quiet`) that sinks; the track is a `--well`.
+- **page-header, empty-state, push-opt-in:** the filled button takes `--sheen-primary` and `--btn-primary`.
+- **app-shell, page-header:** the sheet, the dialog and the More menu take `--elev-3`.
+- **row, tile-grid, empty-state:** an icon's ground reads `--icon-ground`, then `--muted`.
+
+**Shows in every app, with or without depth**
+
+- **notice-list, notice-settings:** the heading change above. In the notice settings a heading also has 22 px above it
+  and 10 px under it (was 18 px and 8 px).
+- **notice-settings:** the selected option of each three-way switch is a raised key with ink words, was an accent block; the
+  quiet hours switch looks like the switch row's; and the sections sit on the page's edge (`--ss-gutter`), so an app that
+  padded its wrapper on a desktop takes that padding out.
+- **page-header:** a desktop title row has at most one filled button. Of two or more actions, mark the main one with
+  `main: true`; the rest, or all when none is marked, are quiet keys. One action is filled, as before.
+- **usage-analytics/report:** the members' notice is under the report (was above it), facts are joined by commas (were
+  middle dots), the sections are raised cards, the 7, 30 and 90 day links are 44 px chips, and nothing is under 13 px.
+- **row:** the note under a row is 13 px (was 12 px).
+- **push-opt-in:** the card's ground is `card` (was `muted`), and its buttons have 14 px corners (were pills).
+- **app-shell:** the desktop dialog has 22 px corners (was 18 px).
+- **page-header:** the phone title has 14 px under it (was 12 px).
+- **tile-grid:** a tile's press takes 120 ms (was 150 ms).
+- **choice-chips:** the chosen segment has a light top line and a slightly stronger shadow.
+
+**Fixed while writing the tests**
+
+- **button:** a busy button that is a link could still be pressed. It now drops the press and carries `aria-busy` and
+  `aria-disabled`, as a busy button does.
+- **home-header:** an action marked `external` now opens in a new tab as a plain link, as it does in the page header.
+- **app-shell:** `ShellBody` was written but not exported, so an app could not import it. It is exported now.
+
+**Settled on 2026-12-24 after the first pass, and proposed with the rest**
+
+- **theme, fonts:** `appTheme` wrote `--font-display: inherit` and `--font-text: inherit`. On a variable that does not
+  mean "the page's font": it made the variable empty, and every part fell back to the library's own faces. Each is now
+  written only when the app passes `display` or `text`. **An app that wants its own type passes its families**, such as
+  `text: GeistSans.style.fontFamily`.
+- **face:** `faceTones` gives colours in the order handed in, and no longer sorts. **Hand in everyone in the order they
+  joined**, and nobody's colour changes when someone joins. `People` takes `everyone`, as `Faces` does, so a home that
+  draws the freshest person first does not recolour anyone. A photo that fails to load gives way to the initials.
+  `person.initials` draws letters the app already has. `Faces` takes `words` (`and`, `more`, `nobody`).
+- **row:** a `{ face }` lead draws an app's `<Face>` at 40 px, with the badge at its bottom right.
+- **notice-list:** each avatar is the person's `Face`, in their own colour, where every avatar was the same dark
+  circle. `avatar` may carry `id` and `name`; the list takes `tones`. **An app must now import `face/styles.css` with
+  the notice list.**
+- **prints:** `words.voiceNote` replaces "A voice note".
+- **button:** a count is read after the words with a comma ("See what is new, 3"), never joined to the last word.
+- **switch-row, theme:** the off track reads a new role, `--track-off`, then `--input`. `appTheme` sets it at 3 to 1 or
+  better against the card, with the white thumb at 3 to 1 or better on it, by day and by night.
+- **theme:** quiet text also reads at 4.5 to 1 on a selected row (`--secondary`); in one sample app it was 4.34. An
+  accent icon reads at 3 to 1 on its ground; in one sample app it was 2.83. `depth: 0` is truly flat: no sheen, no
+  shadow, no ledge under a button, and a hairline where a card or a quiet button was raised.
+- **empty-state, push-opt-in:** with reduced motion a pressed button does not move.
+- **home-header:** the name no longer balances its lines, which split "A Made-up Family" at its hyphen. The bell is
+  first among its buttons, as in the page header.
+
+**Known, not fixed here** (each is an open question in its spec)
+
+- **prints:** a long slip shows part of a sixth line under the ellipsis.
+- **Page header: no jump on a desktop.** Inside the app shell the server sends the phone's header at every width, and a slow
+  load showed it on a desktop before the title row replaced it. The stylesheet now draws it as the title row from the
+  first paint. An app changes nothing. A header in the shell carries `data-in-shell` (and `data-deep` for a crumb).
+
+**Added 2026-12-25**
+
+- **Reactions** take `face`, so a chip shows who gave it, and `addOnly`, the smiley alone at the end of a line.
+- **Notice settings** take a `group` for each kind. A tile with several kinds is one row that opens.
+- **The analytics report says things the way a person does:** "Dec 12", "2 people, 6 screens", "Inside Cowitness",
+  "New note". It showed "12-12", "2 people, 6", "/cowitness/demo-snap-3" and "button: New note". An app that changed the
+  days before handing them over takes that out. `PageUsage` and `ActionUsage` carry `who`, the members they count.
+- **Digits in a Georgia heading have their full height.** Georgia's 0 reads as the letter o. `appTheme` gives the ten
+  digits to a serif already on the device wherever a display family falls back to Georgia.
+- **A switch that is on has a white dot at night too**, on a track deep enough to show it.
+- **A main button that is not ready is its own colour, faded.** It was a grey block.
+- **A row of chips that scrolls fades at the edge.**
+- **A row of buttons** never breaks a word: a button gets no narrower than its longest one.
+- **App shell:** a page with nothing on it but an empty state shows it in the middle of the window on a desktop.
+- **Home header:** an action with `inMenu` leaves on a desktop, where the side menu holds it.
+
 ## 0.8.3 (2026-12-18)
 
 - **loading:** the laptop in the quill loaders keeps a real laptop's shape, 16 wide for 10 tall; it was drawn about 2.3 wide

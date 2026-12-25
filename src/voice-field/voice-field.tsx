@@ -91,6 +91,8 @@ export interface VoiceFieldProps {
   attachDefault?: boolean
   /** Drawn inside the box before the words (a search magnifier). */
   leading?: ReactNode
+  /** An app's own small buttons inside the box, beside the mic: a 44 px icon button with a name (add a picture). */
+  tools?: ReactNode
   autoFocus?: boolean
   /** The key that works the mic, set on it as data-key-hint. */
   micKey?: string
@@ -114,7 +116,7 @@ export interface VoiceFieldProps {
   retryMs?: number
 }
 
-export function VoiceField({ store, id: fieldId, member, label, value, onChange, placeholder, multiline = false, rows, type = 'text', transcribe, onHeard, onKept, onHearing, disabled, persist = true, startTake, onSend, sendDisabled, sendLabel, keepAudio = false, attachRecording, attachDefault = true, leading, autoFocus, micKey, toast = voiceToast, words: wordsIn, reach = defaultReach, isUnreachable = () => true, newKey = newTakeKey, status = true, savedTakes = true, Mic = Recorder, className, inputClassName, sendClassName, labelClassName, retryMs = RETRY_MS }: VoiceFieldProps) {
+export function VoiceField({ store, id: fieldId, member, label, value, onChange, placeholder, multiline = false, rows, type = 'text', transcribe, onHeard, onKept, onHearing, disabled, persist = true, startTake, onSend, sendDisabled, sendLabel, keepAudio = false, attachRecording, attachDefault = true, leading, tools, autoFocus, micKey, toast = voiceToast, words: wordsIn, reach = defaultReach, isUnreachable = () => true, newKey = newTakeKey, status = true, savedTakes = true, Mic = Recorder, className, inputClassName, sendClassName, labelClassName, retryMs = RETRY_MS }: VoiceFieldProps) {
   // The id everything is kept under: the member's own (store.ts memberFieldId). The DOM ids use it too, which is harmless.
   const id = memberFieldId(fieldId, member)
   useEffect(() => {
@@ -340,6 +342,7 @@ export function VoiceField({ store, id: fieldId, member, label, value, onChange,
       ) : null}
       {status ? <div className="vf-status" role="status" aria-live="polite">{statusLine}</div> : null}
       {status && held ? <div className="vf-progress" aria-hidden="true"><i /></div> : null}
+      {tools != null ? <div className="vf-tools">{tools}</div> : null}
       <Mic store={store} questionId={`field:${id}`} takeKey={newKey} startTake={startTake} size="inline"
         onTake={(r: Recorded) => void send(r, false)} disabled={disabled} busy={held} done={done} label={words.say(label)} keyHint={micKey}
         toast={toast} words={wordsIn} badge={!status} onState={setMic} />

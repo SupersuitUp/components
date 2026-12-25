@@ -35,8 +35,9 @@ export interface TileUsage {
   members: number
   lastAt: string | null
 }
-export interface PageUsage { path: string; views: number; timeMs: number; members: number }
-export interface ActionUsage { action: string; path: string; count: number; members: number }
+/** `who`: the keys of the members counted in `members`, so a screen that joins rows never counts a person twice. */
+export interface PageUsage { path: string; views: number; timeMs: number; members: number; who?: string[] }
+export interface ActionUsage { action: string; path: string; count: number; members: number; who?: string[] }
 export interface DayUsage { day: string; views: number; actions: number; members: number }
 
 export interface UsageSummary {
@@ -191,8 +192,8 @@ export function summarizeUsage(events: readonly UsageEvent[], o: SummarizeOption
     tiles: tileList,
     neverOpened,
     deleteCandidates: staleTiles(events, o.tiles ?? [], until, STALE_DAYS).map((t) => ({ id: t.id, label: t.label })),
-    pages: [...pages.values()].map(({ _members, ...p }) => ({ ...p, members: _members.size })).sort((a, b) => b.views - a.views || a.path.localeCompare(b.path)),
-    actions: [...actions.values()].map(({ _members, ...a }) => ({ ...a, members: _members.size })).sort((a, b) => b.count - a.count || a.action.localeCompare(b.action)),
+    pages: [...pages.values()].map(({ _members, ...p }) => ({ ...p, members: _members.size, who: [..._members] })).sort((a, b) => b.views - a.views || a.path.localeCompare(b.path)),
+    actions: [...actions.values()].map(({ _members, ...a }) => ({ ...a, members: _members.size, who: [..._members] })).sort((a, b) => b.count - a.count || a.action.localeCompare(b.action)),
     byDay: [...byDay.values()].map(({ _members, ...d }) => ({ ...d, members: _members.size })).sort((a, b) => a.day.localeCompare(b.day)),
   }
 }

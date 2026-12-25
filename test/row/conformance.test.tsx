@@ -9,6 +9,7 @@ import { useState } from 'react'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { Fold, Row, RowList } from '../../src/row/index.js'
+import { Face, faceTone } from '../../src/face/index.js'
 
 const css = readFileSync(resolve(__dirname, '../../src/row/styles.css'), 'utf8')
 const rule = (sel: string) => { const i = css.indexOf(`${sel} {`); expect(i, `${sel} is in styles.css`).toBeGreaterThan(-1); return css.slice(i, css.indexOf('}', i)) }
@@ -182,7 +183,7 @@ describe('Changed 2026-12-06 (for the notice list)', () => {
     const { container } = render(<RowList><Row href="/n/1" title="Cal shared a simulation" second="Open to read it" note="For you" end={{ time: '1h' }} /></RowList>)
     expect(container.querySelector('.ss-row-note')?.textContent).toBe('For you')
     expect(screen.getByRole('link')).toHaveAccessibleName('Cal shared a simulation, Open to read it, For you, 1h')
-    expect(rule('.ss-row-note')).toMatch(/font-size: 12px/)
+    expect(rule('.ss-row-note')).toMatch(/font-size: 13px/)
   })
 
   it('an avatar lead may carry a 20 px badge at its bottom right', () => {
@@ -214,5 +215,46 @@ describe('0.7.10: the lead clips again (0.7.9 regression)', () => {
     expect((container.querySelector('.ss-row-lead') as HTMLElement).dataset.badge).toBe('')
     expect(rule('.ss-row-lead[data-badge] .ss-row-lead-clip')).toMatch(/font-size: 13px/)
     expect(rule('.ss-row-lead-badge')).toMatch(/right: -7px/)
+  })
+})
+
+describe('Changed 2026-12-24 (proposed): depth, with the old look as the fallback', () => {
+  it('a card list takes the sheen and the first height; with no depth set it keeps its 1 px edge', () => {
+    expect(rule('.ss-rows[data-look="card"]')).toMatch(/background-image: var\(--sheen-surface, none\)/)
+    expect(rule('.ss-rows[data-look="card"]')).toMatch(/box-shadow: var\(--elev-1, 0 0 0 1px var\(--border, #D9CDBB\)\)/)
+  })
+  it('the icon lead\'s ground reads icon-ground, and muted when a theme has none', () => {
+    expect(rule('.ss-row-lead[data-lead="icon"]')).toMatch(/background: var\(--icon-ground, var\(--muted, #EFE4D6\)\)/)
+  })
+})
+
+describe('Changed 2026-12-24 (proposed): a face as the lead', () => {
+  it('a face lead draws what the app hands in, at 40 px, with no ground of its own', () => {
+    const { container } = render(<RowList><Row href="/p/teo" title="Teo" second="Wrote about the lake house" lead={{ face: <Face person={{ id: 'teo', name: 'Teo' }} tone={2} size={40} /> }} /></RowList>)
+    const li = container.querySelector('li') as HTMLElement
+    const lead = li.querySelector('.ss-row-lead') as HTMLElement
+    expect(lead.dataset.lead).toBe('face')
+    expect(li.dataset.lead, 'the divider starts after the lead, as for any lead').toBe('')
+    const face = lead.querySelector('.ss-face') as HTMLElement
+    expect(face.dataset.tone).toBe('2')
+    expect(face.style.getPropertyValue('--ss-face')).toBe('40px')
+    expect(css).toMatch(/\n\.ss-row-lead \{[^}]*width: 40px; height: 40px/)
+    expect(css, 'only the avatar, photo and icon leads paint a ground').not.toMatch(/\.ss-row-lead\[data-lead="face"\][^{]*\{[^}]*background/)
+    expect(css).not.toMatch(/\n\.ss-row-lead \{[^}]*background/)
+  })
+  it('the face is decoration: the row\'s name is still its words, read once', () => {
+    render(<RowList><Row href="/p/teo" title="Teo" second="Wrote about the lake house" lead={{ face: <Face person={{ id: 'teo', name: 'Teo' }} label="Teo" /> }} /></RowList>)
+    expect(screen.getByRole('link')).toHaveAccessibleName('Teo, Wrote about the lake house')
+    expect(screen.queryByRole('img')).toBeNull()
+  })
+  it('a face lead may carry the small badge at its bottom right, outside the face', () => {
+    const { container } = render(<RowList><Row href="/n/1" title="Teo replied" lead={{ face: <Face person={{ id: 'teo', name: 'Teo' }} />, badge: <svg data-testid="tile" /> }} /></RowList>)
+    const lead = container.querySelector('.ss-row-lead') as HTMLElement
+    const badge = lead.querySelector('.ss-row-lead-badge') as HTMLElement
+    expect(within(badge).getByTestId('tile')).toBeTruthy()
+    expect(badge.parentElement).toBe(lead)
+    expect(lead.querySelector('.ss-face')?.contains(badge)).toBe(false)
+    expect(lead.dataset.badge).toBe('')
+    expect((lead.querySelector('.ss-face') as HTMLElement).dataset.tone).toBe(String(faceTone('teo')))
   })
 })
